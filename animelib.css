@@ -1,0 +1,492 @@
+/* Phase 4 anime library page — Viro tokens, Kanit, glass pills. */
+
+.al-page {
+    display: none;
+    padding: 6px 0 52px;
+    color: var(--vw-text, #eaeaea);
+}
+.al-page[hidden] {
+    display: none !important;
+}
+.al-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 0 0 4px;
+}
+.al-title {
+    margin: 0;
+    font-size: clamp(2rem, 3.8vw, 3.15rem);
+    font-weight: 300;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: var(--vw-text-strong, #fff);
+}
+.al-sub {
+    margin: 7px 0 0;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.58));
+    font-size: 0.95rem;
+    font-weight: 300;
+}
+.al-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+    padding-bottom: 2px;
+}
+.al-sort {
+    position: relative;
+}
+.al-sort-btn,
+.al-view-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 99px;
+    border: 1px solid var(--vw-chip-border, rgba(255, 255, 255, 0.16));
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.08));
+    color: var(--vw-text, #eaeaea);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+.al-sort-btn:hover,
+.al-view-btn:hover {
+    background: var(--vw-hover-strong, rgba(255, 255, 255, 0.14));
+    border-color: var(--vw-active-border, rgba(255, 255, 255, 0.2));
+}
+.al-sort-btn svg,
+.al-view-btn svg {
+    opacity: 0.72;
+}
+.al-rand-btn .al-rand-die {
+    display: inline-block;
+    font-size: 0.92rem;
+    line-height: 1;
+}
+.al-rand-btn.is-busy {
+    opacity: 0.75;
+    cursor: progress;
+}
+.al-rand-btn.is-busy .al-rand-die {
+    animation: alRandSpin 0.6s linear infinite;
+}
+@keyframes alRandSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+.al-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 7px);
+    z-index: 30;
+    min-width: 172px;
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--vw-border-strong, rgba(255, 255, 255, 0.15));
+    background: var(--vw-panel, #1a1a1a);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+.al-menu[hidden] {
+    display: none !important;
+}
+.al-menu-item {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--vw-text, #eaeaea);
+    text-align: left;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+.al-menu-item:hover,
+.al-menu-item.active {
+    background: var(--vw-hover-strong, rgba(255, 255, 255, 0.12));
+    color: var(--vw-text-strong, #fff);
+}
+.al-views {
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 99px;
+    border: 1px solid var(--vw-chip-border, rgba(255, 255, 255, 0.16));
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.06));
+}
+.al-view-btn {
+    width: 32px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+.al-view-btn.active {
+    background: var(--vw-hover-strong, rgba(255, 255, 255, 0.16));
+    color: var(--vw-text-strong, #fff);
+}
+.al-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 20px 0 2px;
+}
+.al-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 15px;
+    border-radius: 99px;
+    border: 1px solid var(--vw-chip-border, rgba(255, 255, 255, 0.16));
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.06));
+    color: var(--vw-text, #eaeaea);
+    font: inherit;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.al-pill:hover {
+    background: var(--vw-hover-strong, rgba(255, 255, 255, 0.13));
+}
+.al-pill.active {
+    background: var(--vw-accent-bg, #e5e7eb);
+    border-color: transparent;
+    color: var(--vw-accent-fg, #111);
+}
+.al-pill-more {
+    color: var(--vw-muted, rgba(255, 255, 255, 0.62));
+}
+.al-section {
+    margin: 27px 0 0;
+}
+.al-section-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 28px;
+    margin-bottom: 12px;
+}
+.al-head-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--vw-icon, rgba(255, 255, 255, 0.66));
+    flex: none;
+}
+.al-section-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--vw-text-strong, #fff);
+}
+.al-see,
+.al-scroll-btn {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border: 0;
+    border-radius: 99px;
+    background: transparent;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.62));
+    font: inherit;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+.al-see:hover,
+.al-scroll-btn:hover {
+    background: var(--vw-hover-strong, rgba(255, 255, 255, 0.1));
+    color: var(--vw-text-strong, #fff);
+}
+.al-scroll-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+    border: 1px solid var(--vw-chip-border, rgba(255, 255, 255, 0.14));
+}
+.al-cats {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 7px;
+    scroll-behavior: smooth;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), transparent 100%);
+}
+.al-cat {
+    position: relative;
+    flex: 0 0 260px;
+    width: 260px;
+    height: 150px;
+    padding: 0;
+    border: 1px solid var(--vw-border, rgba(255, 255, 255, 0.08));
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--vw-panel, #1a1a1a);
+    color: #fff;
+    text-align: left;
+    cursor: pointer;
+}
+.al-cat img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.6;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+}
+.al-cat:hover img {
+    transform: scale(1.06);
+    opacity: 0.7;
+}
+.al-cat-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.12));
+}
+.al-cat-content {
+    position: absolute;
+    left: 15px;
+    right: 12px;
+    bottom: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 1;
+}
+.al-cat-icon {
+    display: inline-flex;
+    color: #fff;
+    opacity: 0.9;
+}
+.al-cat-icon svg {
+    width: 26px;
+    height: 26px;
+}
+.al-cat-name {
+    font-size: 1.02rem;
+    font-weight: 500;
+    line-height: 1.1;
+}
+.al-cat-count {
+    font-size: 0.74rem;
+    color: rgba(255, 255, 255, 0.66);
+}
+.al-rail {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-start;
+    overflow-x: auto;
+    /* no side padding: railCapacity() math assumes the cards + gaps fit the
+       full rail width, so horizontal padding made rails overflow a few px */
+    padding: 2px 0 8px;
+    scroll-behavior: smooth;
+}
+.al-rail.is-scroll {
+    justify-content: flex-start;
+}
+.al-rail .al-poster {
+    flex: 0 0 var(--al-card-w, 170px);
+    width: var(--al-card-w, 170px);
+}
+.al-poster {
+    width: 100%;
+    flex: none;
+    border-radius: 10px;
+}
+/* Title: two readable lines, no leading gap, small scrim only behind text. */
+.al-poster .title {
+    white-space: normal;
+    padding: 12px 8px 8px;
+    background: linear-gradient(to top,
+        rgba(0, 0, 0, 0.93) 0%,
+        rgba(0, 0, 0, 0.68) 58%,
+        transparent 100%);
+    font-size: 0.72rem;
+    line-height: 1.25;
+    color: #fff;
+}
+.al-poster .al-title-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-width: 0;
+}
+.al-poster .badge {
+    top: 8px;
+    left: 8px;
+    right: auto;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.75);
+    font-size: 0.58rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+#anikoto-grid.al-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+#anikoto-grid .al-poster {
+    width: 100%;
+}
+.al-count {
+    margin-left: 2px;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.55));
+    font-size: 0.75rem;
+}
+.al-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+.al-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--vw-border, rgba(255, 255, 255, 0.07));
+    border-radius: 0;
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+    transition: background 0.18s ease;
+}
+.al-row:hover {
+    background: var(--vw-hover, rgba(255, 255, 255, 0.05));
+}
+.al-row img {
+    flex: none;
+    width: 52px;
+    height: 78px;
+    object-fit: cover;
+    border-radius: 8px;
+    background: var(--vw-panel-2, #0e0e0e);
+}
+.al-row-info {
+    flex: 1;
+    min-width: 0;
+}
+.al-row-title {
+    margin: 0;
+    color: var(--vw-text-strong, #fff);
+    font-size: 0.95rem;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.al-row-sub {
+    display: block;
+    margin-top: 4px;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.58));
+    font-size: 0.78rem;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.al-row-rating {
+    flex: none;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.62));
+    font-size: 0.82rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+.al-sentinel {
+    height: 26px;
+}
+.al-empty {
+    padding: 30px 0;
+    text-align: center;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.55));
+    font-size: 0.86rem;
+}
+.al-skeleton {
+    aspect-ratio: 2 / 3;
+    border-radius: 10px;
+    background: linear-gradient(90deg,
+        var(--vw-border, rgba(255, 255, 255, 0.04)) 25%,
+        var(--vw-hover-strong, rgba(255, 255, 255, 0.09)) 50%,
+        var(--vw-border, rgba(255, 255, 255, 0.04)) 75%);
+    background-size: 300% 100%;
+    animation: al-shimmer 1.5s infinite linear;
+}
+@keyframes al-shimmer {
+    0% { background-position: 300% 0; }
+    100% { background-position: -300% 0; }
+}
+
+/* Reveal-on-hover scrollbars, matching the platform surfaces. */
+.al-rail::-webkit-scrollbar,
+.al-cats::-webkit-scrollbar {
+    height: 8px;
+}
+.al-rail::-webkit-scrollbar-thumb,
+.al-cats::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 99px;
+}
+.al-rail:hover::-webkit-scrollbar-thumb,
+.al-cats:hover::-webkit-scrollbar-thumb {
+    background: var(--vw-border-strong, rgba(255, 255, 255, 0.15));
+}
+
+@media (max-width: 768px) {
+    .al-head {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 14px;
+    }
+    .al-controls {
+        width: 100%;
+        justify-content: flex-end;
+    }
+    .al-cat {
+        flex-basis: 190px;
+        width: 190px;
+        height: 118px;
+    }
+    .al-cat-content {
+        left: 11px;
+        right: 9px;
+        bottom: 10px;
+        gap: 3px;
+    }
+    .al-cat-icon svg {
+        width: 22px;
+        height: 22px;
+    }
+    .al-cat-name {
+        font-size: 0.9rem;
+    }
+    .al-cat-count {
+        font-size: 0.66rem;
+    }
+    #anikoto-grid.al-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 12px;
+    }
+    .al-poster .badge {
+        font-size: 0.5rem;
+        padding: 1px 5px;
+    }
+}

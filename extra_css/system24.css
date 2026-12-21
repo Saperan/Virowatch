@@ -1,0 +1,231 @@
+/* ============================================================
+   VIROWATCH — system24 theme  (v2.0)
+   TUI-style aesthetic inspired by refact0r/system24
+   ============================================================ */
+
+/* === Google Font import === */
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght=0,300;0,400;0,500;1,300&display=swap');
+
+/* ── Design tokens (mirrors system24 palette) ───────────────── */
+:root {
+  /* text */
+  --text-0: oklch(19% 0 0);
+  --text-1: oklch(95% 0 0);
+  --text-2: oklch(85% 0 0);
+  --text-3: oklch(75% 0 0);
+  --text-4: oklch(60% 0 0);
+  --text-5: oklch(40% 0 0);
+
+  /* backgrounds */
+  --bg-1: oklch(31% 0 0);
+  --bg-2: oklch(27% 0 0);
+  --bg-3: oklch(23% 0 0);
+  --bg-4: oklch(19% 0 0);
+
+  /* interaction */
+  --hover:    oklch(54% 0 0 / 0.10);
+  --active:   oklch(54% 0 0 / 0.20);
+  --active-2: oklch(54% 0 0 / 0.30);
+
+  /* accent — purple scale */
+  --accent-1: oklch(75% 0.12 310);
+  --accent-2: oklch(70% 0.12 310);
+  --accent-3: oklch(65% 0.12 310);
+  --accent-4: oklch(60% 0.12 310);
+  --accent-5: oklch(55% 0.12 310);
+
+  /* misc */
+  --red-2:    oklch(70% 0.13   0);
+  --green-2:  oklch(70% 0.12 170);
+  --yellow-2: oklch(75% 0.12  90);
+  --blue-2:   oklch(70% 0.11 215);
+}
+
+.bottom-text {
+  margin-bottom: 20px;
+  text-align: center;
+  opacity: 0.7;
+  font-size: 14px;
+  color: var(--text-4);
+}
+
+/* ── Reset & Base ──────────────────────────────────────────────── */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "DM Mono", monospace;
+}
+
+body {
+  background-color: var(--bg-4);
+  color: var(--text-2);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ── Scrollbar Styling ─────────────────────────────────────────── */
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-thumb { background: var(--bg-1); border: 2px solid var(--bg-4); }
+::-webkit-scrollbar-track { background: var(--bg-4); }
+
+.episode-container { overflow: visible; }
+
+/* ── Category Nav Bar ──────────────────────────────────────────── */
+.category-nav-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.cat-nav-btn {
+  padding: 5px 14px;
+  border: 1px solid var(--bg-1);
+  background: transparent;
+  color: var(--text-3);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.cat-nav-btn:hover {
+  background: var(--hover);
+  color: var(--text-1);
+}
+.cat-nav-btn.active {
+  background: var(--active);
+  border-color: var(--accent-2);
+  color: var(--accent-1);
+}
+
+/* ── Movie Grid ────────────────────────────────────────────────── */
+.movie-list-wrapper { margin-bottom: 20px; position: relative; z-index: 2; }
+.movie-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+}
+.movie-item {
+  width: 100%;
+  aspect-ratio: 2/3;
+  background-color: var(--bg-3);
+  overflow: hidden;
+  cursor: pointer;
+  position: relative;
+  border: 1px solid var(--bg-1);
+  transition: all 0.2s ease;
+}
+.movie-item:hover {
+  border-color: var(--text-1);
+  background-color: var(--bg-2);
+}
+.movie-item img { width: 100%; height: 100%; object-fit: cover; }
+.movie-item p {
+  position: absolute;
+  bottom: 0; width: 100%;
+  background: var(--bg-4);
+  font-size: 0.8rem;
+  color: var(--text-2);
+  text-align: center;
+  padding: 6px 4px;
+  border-top: 1px solid var(--bg-1);
+}
+
+/* ── Modal Layout ──────────────────────────────────────────────── */
+.episode-container {
+  position: fixed; inset: 0; z-index: 200;
+  background: var(--bg-4);
+  display: flex; flex-direction: column; overflow: hidden;
+  border: 2px solid var(--accent-3);
+}
+body.modal-open { overflow: hidden; }
+
+.modal-header {
+  display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  background: var(--bg-3); border-bottom: 1px solid var(--bg-1);
+}
+.modal-back-btn {
+  padding: 5px 12px; border: 1px solid var(--bg-1);
+  background: var(--bg-4); color: var(--text-1); cursor: pointer;
+}
+.modal-back-btn:hover { background: var(--hover); border-color: var(--accent-2); }
+.modal-title { flex: 1; font-size: 0.95rem; color: var(--text-1); }
+
+.modal-body { flex: 1; display: flex; overflow: hidden; min-height: 0; }
+.sidebar { width: 250px; flex-shrink: 0; overflow-y: auto; background: var(--bg-3); border-left: 1px solid var(--bg-1); padding: 12px; }
+.episode {
+  padding: 10px; margin-bottom: 8px;
+  background: var(--bg-4); border: 1px solid var(--bg-1);
+  color: var(--text-2); cursor: pointer;
+}
+.episode:hover { border-color: var(--text-3); }
+.episode.active { background: var(--active); border-color: var(--accent-2); color: var(--accent-1); }
+
+/* ── Player ────────────────────────────────────────────────────── */
+.player { flex: 1; background: #000; display: flex; flex-direction: column; position: relative; }
+iframe#videoPlayer { flex: 1; width: 100%; border: none; }
+.spinner {
+  position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%);
+  width: 48px; height: 48px; border: 2px dashed var(--accent-2); border-radius: 50%;
+  animation: spin 1.5s linear infinite; display: none;
+}
+.player-controls { display: flex; align-items: center; gap: 8px; padding: 10px; background: var(--bg-3); border-top: 1px solid var(--bg-1); flex-wrap: wrap; }
+.button {
+  padding: 8px 18px; border: 1px solid var(--bg-1);
+  background: var(--bg-4); color: var(--text-1); cursor: pointer;
+}
+.button:hover { border-color: var(--accent-2); background: var(--hover); }
+.button.dubbed-toggle.active { background: var(--active); color: var(--accent-1); font-weight: 500; }
+
+#downloadContainer { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 15px; }
+
+.fade-out { opacity: 0; transition: opacity 0.3s ease; }
+.fade-transition { opacity: 0; transition: opacity 0.3s ease; }
+.fade-transition.show { opacity: 1; }
+
+@keyframes spin { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes simpleAppear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+.section-animate { animation: fadeInUp 0.5s ease forwards; }
+
+#seasonSelector {
+  background: var(--bg-4); color: var(--text-2); border: 1px solid var(--bg-1);
+  padding: 10px 14px; margin-bottom: 10px; width: 100%; font-size: 1rem; cursor: pointer;
+}
+#seasonSelector:hover, #seasonSelector:focus { border-color: var(--accent-2); outline: none; }
+
+.player,
+.sidebar,
+.movie-item,
+.button,
+.episode,
+#seasonSelector {
+  opacity: 0; animation: simpleAppear 0.6s ease-out forwards; transition: all 0.2s ease;
+}
+
+@media (max-width: 768px) {
+  .movie-list { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+  .modal-body { flex-direction: column; }
+  .sidebar { width: 100%; border-left: none; border-top: 1px solid var(--bg-1); max-height: 180px; }
+}
+
+/* ── Virowatch 3a home tokens (rail/header/hero — see virohome.css) ── */
+html[data-vw-theme][data-vw-theme] {
+    --vw-bg: var(--bg-4);
+    --vw-bg-rgb: 23, 23, 23;
+    --vw-panel: var(--bg-3);
+    --vw-panel-2: var(--bg-4);
+    --vw-text: var(--text-2);
+    --vw-text-strong: var(--text-1);
+    --vw-icon: var(--text-3);
+    --vw-muted: var(--text-4);
+    --vw-muted-2: var(--text-4);
+    --vw-border: var(--bg-1);
+    --vw-border-strong: var(--accent-4);
+    --vw-active-border: var(--accent-2);
+    --vw-hover: var(--hover);
+    --vw-hover-strong: var(--active);
+    --vw-accent-bg: var(--accent-2);
+    --vw-accent-fg: var(--text-0);
+    --vw-glow: oklch(70% 0.12 310 / 0.3);
+    --vw-glow-strong: oklch(70% 0.12 310 / 0.5);
+    --vw-input-border-focus: var(--accent-2);
+}

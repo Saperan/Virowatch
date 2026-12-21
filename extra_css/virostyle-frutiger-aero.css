@@ -1,0 +1,234 @@
+/* ================================================================
+   Virowatch — Frutiger Aero Theme (v2.0)
+   Aqua Glass · Skeuomorphism · Glossy Accent Glows
+   ================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Trebuchet+MS&family=Segoe+UI:wght@300;400;600;700&display=swap');
+
+/* ── CSS Variables ─────────────────────────────────────────────── */
+:root {
+  --aero-sky-top:       #b8e0f7;
+  --aero-sky-mid:       #d4eefa;
+  --aero-sky-bottom:    #eaf6ff;
+  --aero-glass-bg:      rgba(255, 255, 255, 0.45);
+  --aero-glass-border:  rgba(255, 255, 255, 0.7);
+  --aero-glass-shadow:  rgba(0, 110, 220, 0.18);
+  --aero-green:         #5dba3a;
+  --aero-green-dark:    #3e8a25;
+  --aero-green-glow:    rgba(93, 186, 58, 0.45);
+  --aero-blue:          #1e7ec8;
+  --aero-blue-light:    #5bb8f5;
+  --aero-blue-glow:     rgba(30, 126, 200, 0.4);
+  --aero-teal:          #28b5c0;
+  --aero-text:          #1a3a4a;
+  --aero-text-muted:    #4a7088;
+  --aero-text-light:    #2d5a72;
+  --aero-active-bg:     rgba(30, 126, 200, 0.25);
+  --aero-active-border: rgba(30, 126, 200, 0.6);
+  --aero-scrollbar:     rgba(91, 184, 245, 0.7);
+  --aero-font:          "Segoe UI", "Trebuchet MS", Tahoma, sans-serif;
+}
+
+.bottom-text {
+  margin-bottom: 20px;
+  text-align: center;
+  opacity: 0.8;
+  font-size: 14px;
+  color: var(--aero-text-muted);
+  font-weight: 600;
+}
+
+/* ── Reset & Base ──────────────────────────────────────────────── */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: var(--aero-font);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 60% 0%, rgba(180, 230, 255, 0.7) 0%, transparent 60%),
+    radial-gradient(ellipse at 10% 80%, rgba(160, 220, 140, 0.35) 0%, transparent 50%),
+    linear-gradient(180deg, var(--aero-sky-top) 0%, var(--aero-sky-mid) 40%, var(--aero-sky-bottom) 100%);
+  background-attachment: fixed;
+  color: var(--aero-text);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ── Scrollbars ────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to right, var(--aero-blue-light), var(--aero-blue));
+  border: 2px solid #fff; border-radius: 5px;
+}
+::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.4); }
+
+.episode-container { overflow: visible; }
+
+/* ── Category Nav Bar ──────────────────────────────────────────── */
+.category-nav-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.cat-nav-btn {
+  padding: 7px 18px; border-radius: 99px; border: 1px solid #b0d4ec;
+  background: linear-gradient(to bottom, #ffffff 0%, #e2f1fa 100%);
+  color: var(--aero-text-light); font-size: 0.88rem; font-weight: 600;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05), inset 0 1px 0 #fff;
+  cursor: pointer; transition: all 0.2s;
+}
+.cat-nav-btn:hover {
+  background: linear-gradient(to bottom, #ffffff 0%, #cee6f5 100%);
+  border-color: var(--aero-blue-light);
+}
+.cat-nav-btn.active {
+  background: linear-gradient(to bottom, #6ec3f9 0%, #1e7ec8 100%);
+  border-color: #155b93; color: #fff; text-shadow: 0 -1px 0 rgba(0,0,0,0.2);
+  box-shadow: 0 0 10px var(--aero-blue-glow), inset 0 1px 1px rgba(255,255,255,0.4);
+}
+
+/* ── Movie Grid ────────────────────────────────────────────────── */
+.movie-list-wrapper { margin-bottom: 20px; position: relative; z-index: 2; }
+.movie-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px;
+}
+.movie-item {
+  width: 100%; aspect-ratio: 2/3;
+  border-radius: 16px; box-shadow: 0 6px 16px var(--aero-glass-shadow);
+  overflow: hidden; cursor: pointer; position: relative;
+  border: 2px solid #fff;
+  background: var(--aero-glass-bg);
+  transition: all 0.25s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+.movie-item:hover {
+  transform: scale(1.06) translateY(-2px);
+  box-shadow: 0 10px 24px rgba(30, 126, 200, 0.25);
+  border-color: rgba(255,255,255,0.95);
+}
+.movie-item img { width: 100%; height: 100%; object-fit: cover; }
+.movie-item p {
+  position: absolute; bottom: 0; width: 100%;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 0.85rem; font-weight: 600; color: var(--aero-text); text-align: center;
+  padding: 8px 4px; border-top: 1px solid rgba(255,255,255,0.6);
+  backdrop-filter: blur(4px);
+}
+
+/* ── Episode Modal ─────────────────────────────────────────────── */
+.episode-container {
+  position: fixed; inset: 0; z-index: 200;
+  background: linear-gradient(135deg, #e4f3fc 0%, #cae5f5 100%);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+body.modal-open { overflow: hidden; }
+
+.modal-header {
+  display: flex; align-items: center; gap: 12px; padding: 12px 18px;
+  background: rgba(255, 255, 255, 0.65); border-bottom: 1px solid var(--aero-glass-border);
+  backdrop-filter: blur(12px); box-shadow: 0 2px 10px var(--aero-glass-shadow);
+}
+.modal-back-btn {
+  padding: 6px 14px; border-radius: 8px; font-weight: 600;
+  background: #fff; border: 1px solid #b8d4e8; color: var(--aero-text-light); cursor: pointer;
+}
+.modal-back-btn:hover { background: linear-gradient(to bottom, #fff, #cee6f5); }
+.modal-title { flex: 1; font-size: 1.05rem; font-weight: 700; color: var(--aero-text); }
+
+.modal-body { flex: 1; display: flex; overflow: hidden; min-height: 0; }
+.sidebar { width: 260px; flex-shrink: 0; overflow-y: auto; background: rgba(255,255,255,0.45); border-left: 1px solid var(--aero-glass-border); padding: 12px; }
+.episode {
+  padding: 10px; border-radius: 8px; margin-bottom: 10px;
+  background: #fff; border: 1px solid #c8dceb;
+  color: var(--aero-text); font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.episode:hover { background: #f0f7fc; border-color: var(--aero-blue-light); }
+.episode.active {
+  background: linear-gradient(to bottom, #6ec3f9 0%, #1e7ec8 100%);
+  border-color: #155b93; color: white; text-shadow: 0 -1px 0 rgba(0,0,0,0.2);
+}
+
+/* ── Player ────────────────────────────────────────────────────── */
+.player { flex: 1; background: #000; display: flex; flex-direction: column; position: relative; }
+iframe#videoPlayer { flex: 1; width: 100%; border: none; }
+.spinner {
+  position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%);
+  width: 50px; height: 50px; border: 4px solid rgba(255,255,255,0.3); border-top-color: var(--aero-blue); border-radius: 50%;
+  animation: spin 1s linear infinite; display: none;
+}
+.player-controls { display: flex; align-items: center; gap: 8px; padding: 12px; background: rgba(255,255,255,0.5); border-top: 1px solid var(--aero-glass-border); flex-wrap: wrap; }
+.button {
+  padding: 9px 22px; border-radius: 25px; font-weight: 700;
+  background: linear-gradient(to bottom, #ffffff 0%, #eaeaea 30%, #dcdcdc 50%, #f1f1f1 100%);
+  color: var(--aero-text); border: 1px solid #b5b5b5;
+  cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.15), inset 0 1px 0 #fff;
+}
+.button:hover { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,100,220,0.2), inset 0 1px 0 #fff; border-color: #888; }
+.button.dubbed-toggle.active {
+  background: linear-gradient(to bottom, #aae26a 0%, #5dba3a 100%);
+  border-color: #3e8a25; color: #fff; text-shadow: 0 -1px 0 rgba(0,0,0,0.2);
+}
+
+#downloadContainer { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 15px; }
+
+.fade-out { opacity: 0; transition: opacity 0.3s; }
+.fade-transition { opacity: 0; transition: opacity 0.3s; }
+.fade-transition.show { opacity: 1; }
+
+@keyframes spin { 100% { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes simpleAppear { from { opacity: 0; } to { opacity: 1; } }
+
+#seasonSelector {
+  background: #fff; color: var(--aero-text); font-weight: 600; border: 1px solid #b8d4e8; border-radius: 10px;
+  padding: 10px 14px; margin-bottom: 10px; width: 100%; font-size: 1rem; cursor: pointer; box-shadow: inset 0 1px 0 #fff, 0 2px 4px rgba(0,0,0,0.05);
+}
+#seasonSelector:hover { border-color: var(--aero-blue-light); background: #fbfdfe; }
+
+.player,
+.sidebar,
+.movie-item,
+.button,
+.episode,
+#seasonSelector {
+  opacity: 0; animation: simpleAppear 0.6s ease-out forwards;
+}
+
+@media (max-width: 768px) {
+  .movie-list { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
+  .modal-body { flex-direction: column; }
+  .sidebar { width: 100%; border-left: none; border-top: 1px solid var(--aero-glass-border); max-height: 180px; }
+}
+
+/* ── Virowatch 3a home tokens (rail/header/hero — see virohome.css) ── */
+html[data-vw-theme][data-vw-theme] {
+    --vw-bg: #d4eefa;
+    --vw-bg-rgb: 228, 243, 252;
+    --vw-panel: rgba(255, 255, 255, 0.62);
+    --vw-panel-2: rgba(234, 246, 255, 0.92);
+    --vw-text: #1a3a4a;
+    --vw-text-strong: #0d2836;
+    --vw-icon: #2d5a72;
+    --vw-muted: #4a7088;
+    --vw-muted-2: rgba(74, 112, 136, 0.85);
+    --vw-border: rgba(255, 255, 255, 0.7);
+    --vw-border-strong: rgba(30, 126, 200, 0.35);
+    --vw-active-border: rgba(30, 126, 200, 0.6);
+    --vw-hover: rgba(255, 255, 255, 0.55);
+    --vw-hover-strong: rgba(30, 126, 200, 0.18);
+    --vw-chip-bg: rgba(255, 255, 255, 0.5);
+    --vw-chip-border: rgba(30, 126, 200, 0.3);
+    --vw-input-bg: rgba(255, 255, 255, 0.85);
+    --vw-input-border: #a0c0d5;
+    --vw-input-border-focus: #1e7ec8;
+    --vw-accent-bg: #1e7ec8;
+    --vw-accent-fg: #ffffff;
+    --vw-glow: rgba(30, 126, 200, 0.3);
+    --vw-glow-strong: rgba(30, 126, 200, 0.5);
+}
+
+/* aero is a light theme but its filename lacks "light" — patch the two
+   dark-default bits virohome.css keys off that substring */
+html[data-vw-theme][data-vw-theme] {
+    --vw-faint: rgba(26, 58, 74, 0.4);
+}
+#hero .hero-art {
+    filter: blur(18px) brightness(1.05) saturate(1.05);
+}

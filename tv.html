@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-G7R/p/bVpnuGray+1yo0Ug1ZdmMwcPFODVYOgIJb4HQ=' 'sha256-FfWXVrYR6OydSEl4H7dfbcnDcdM4bq1OVTXRgQKMErc=' https://cdn.jsdelivr.net/npm/hls.js@1/ https://cdn.jsdelivr.net/npm/hls.js@1.6.16/ https://unpkg.com/mqtt@5.10.1/ https://rumble.com/embedJS/; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
+        <meta name="referrer" content="no-referrer" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Virowatch TV</title>
+        <link rel="preconnect" href="https://virobox.cc" />
+        <link rel="preconnect" href="https://s4.anilist.co" />
+        <link rel="preconnect" href="https://image.tmdb.org" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@100;300;400;500;700&display=swap" rel="stylesheet">
+        <meta name="description" content="Watch anime, movies, and shows free — no signup. Stream everything in one place." />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Virowatch" />
+        <meta property="og:title" content="Virowatch TV" />
+        <meta property="og:description" content="Watch anime, movies, and shows free — no signup. Stream everything in one place." />
+        <meta property="og:image" content="https://i.ibb.co/HfcvRBMD/virowatch-discord-icon-512.png" />
+        <meta property="og:url" content="https://virowatch.ddns.net/" />
+        <meta name="theme-color" content="#121212" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Virowatch TV" />
+        <meta name="twitter:description" content="Watch anime, movies, and shows free — no signup. Stream everything in one place." />
+        <meta name="twitter:image" content="https://i.ibb.co/HfcvRBMD/virowatch-discord-icon-512.png" />
+        <link rel="icon" href="https://i.ibb.co/HfcvRBMD/virowatch-discord-icon-512.png" />
+        <link rel="preconnect" href="https://megaplay.buzz" />
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+        <link rel="dns-prefetch" href="https://anikotoapi.site" />
+        <link rel="dns-prefetch" href="https://embedbandit.com" />
+        <link id="themeStylesheet" rel="stylesheet" href="virostyle.css?v=18" />
+        <link rel="stylesheet" href="stylegui.css?v=15" />
+        <script>
+            (function () {
+                var link = document.getElementById("themeStylesheet");
+                if (!link) return;
+                var THEME_V = "?v=18";
+                function withVer(href) {
+                    if (!href || /^(?:https?:|blob:|data:)/i.test(href)) return href;
+                    return href.split("?")[0] + THEME_V;
+                }
+                // TV build: desktop styles only — mobile variants make no sense
+                // on a TV, and "auto" must never pick the mobile stylesheet.
+                var THEME_HREF = {
+                    auto: null,
+                    "desktop-dark": "virostyle.css",
+                    "desktop-light": "virostyle-light.css",
+                    "mobile-dark": "virostyle.css",
+                    "mobile-light": "virostyle-light.css",
+                };
+                function resolveHref(key) {
+                    if (key === "auto") return "virostyle.css";
+                    if (THEME_HREF[key] !== undefined) return THEME_HREF[key];
+                    // Custom Style GUI paths must stay relative .css paths; a
+                    // poisoned localStorage value must not load another origin.
+                    if (typeof key === "string" && !key.includes("..") &&
+                        /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9._-]+\.css$/i.test(key))
+                        return key;
+                    return "virostyle.css";
+                }
+                var saved = localStorage.getItem("theme");
+                if (!saved) {
+                    saved = "auto";
+                    localStorage.setItem("theme", saved);
+                }
+                var nextHref = withVer(resolveHref(saved));
+                if (link.getAttribute("href") !== nextHref) link.href = nextHref;
+                // content.js/stylegui.js re-apply the theme without a query;
+                // keep the cache-bust version on the theme link.
+                new MutationObserver(function () {
+                    var h = link.getAttribute("href");
+                    var v = withVer(h);
+                    if (v !== h) link.setAttribute("href", v);
+                }).observe(link, {
+                    attributes: true,
+                    attributeFilter: ["href"],
+                });
+                // Home UI reads this to pick light/dark design tokens
+                document.documentElement.setAttribute(
+                    "data-vw-theme",
+                    link.getAttribute("href") || "",
+                );
+                // TV build: remote navigation is the only mode — no detection
+                // popup, no session-only auto-detection. tv-nav.js reads this.
+                localStorage.setItem("vw_tv", "1");
+            })();
+        </script>
+        <link
+            rel="icon"
+            href="https://i.ibb.co/HfcvRBMD/virowatch-discord-icon-512.png"
+            type="image/png"
+        />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Kanit:wght@100;300;400;500;700&family=Rajdhani:wght@300;500;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="virohome.css?v=40" />
+        <link rel="stylesheet" href="custom-player.css?v=20" />
+        <link rel="stylesheet" href="vitv.css?v=15" />
+        <link rel="stylesheet" href="searchui.css?v=11" />
+        <link rel="stylesheet" href="animelib.css?v=11" />
+        <link rel="stylesheet" href="movielib.css?v=1" />
+        <link rel="stylesheet" href="ui-motion.css?v=3" />
+        <link rel="stylesheet" href="settings.css?v=5" />
+    </head>
+    <body class="vw-tv">
+        <!-- ── Settings popup (replaces the old slide-in sidebar) ── -->
+        <div id="vwSettings" class="vws-overlay" aria-hidden="true">
+            <div
+                class="vws-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Settings"
+            >
+                <div class="vws-header">
+                    <img
+                        src="https://i.ibb.co/HfcvRBMD/virowatch-discord-icon-512.png"
+                        alt=""
+                        class="vws-logo"
+                    />
+                    <div>
+                        <div class="vws-title">Settings</div>
+                        <div class="vws-sub">Virowatch</div>
+                    </div>
+                    <button
+                        id="vwSettingsClose"
+                        type="button"
+                        class="vws-close"
+                        aria-label="Close"
+                    >
+                        ×
+                    </button>
+                </div>
+                <nav class="vws-body" id="vwSettingsNav">
+                    <div class="vws-section">
+                        <span class="app-sidebar-theme-label"
+                            >🎨 Appearance</span
+                        >
+                        <div class="sg-search-wrap">
+                            <svg
+                                class="sg-search-icon"
+                                viewBox="0 0 20 20"
+                                fill="none"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <circle
+                                    cx="8.5"
+                                    cy="8.5"
+                                    r="5.5"
+                                    stroke="currentColor"
+                                    stroke-width="1.6"
+                                />
+                                <line
+                                    x1="13"
+                                    y1="13"
+                                    x2="16.5"
+                                    y2="16.5"
+                                    stroke="currentColor"
+                                    stroke-width="1.6"
+                                    stroke-linecap="round"
+                                />
+                            </svg>
+                            <input
+                                type="text"
+                                id="sgSearch"
+                                class="sg-search"
+                                placeholder="Search styles…"
+                                autocomplete="off"
+                                spellcheck="false"
+                            />
+                        </div>
+                        <div id="sgGrid" class="sg-grid"></div>
+                    </div>
+                    <div class="vws-section">
+                        <span class="app-sidebar-theme-label">Custom CSS</span>
+                        <input
+                            type="file"
+                            id="app-custom-css-file"
+                            accept=".css,text/css"
+                            class="app-custom-css-file-input"
+                            hidden
+                        />
+                        <button
+                            type="button"
+                            id="app-import-css-btn"
+                            class="app-sidebar-import-btn"
+                        >
+                            Import CSS file
+                        </button>
+                        <div
+                            id="app-custom-css-list"
+                            class="app-sidebar-custom-list"
+                        ></div>
+                    </div>
+                    <div class="vws-section">
+                        <span class="app-sidebar-theme-label"
+                            >▶ Anime API</span
+                        >
+                        <div class="vws-api-hint">
+                            Which source anime episodes load with by default.
+                            You can still switch per-episode with the buttons
+                            under the player.
+                        </div>
+                        <div class="vws-api-list" id="vwApiList">
+                            <button
+                                type="button"
+                                class="vws-api-opt"
+                                data-api="cloudflare"
+                            >
+                                <span class="vws-api-radio"></span>
+                                <span class="vws-api-text">
+                                    <span class="vws-api-name"
+                                        >Cloudflare API</span
+                                    >
+                                    <span class="vws-api-desc"
+                                        >Best pick — works on any network. Can
+                                        slow down when busy.</span
+                                    >
+                                </span>
+                            </button>
+                            <button
+                                type="button"
+                                class="vws-api-opt"
+                                data-api="anikoto"
+                            >
+                                <span class="vws-api-radio"></span>
+                                <span class="vws-api-text">
+                                    <span class="vws-api-name"
+                                        >Anikoto API</span
+                                    >
+                                    <span class="vws-api-desc"
+                                        >Fastest when it works — blocked on
+                                        some networks (error 232011).</span
+                                    >
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="vws-section">
+                        <span class="app-sidebar-theme-label"
+                            >📡 Live sports</span
+                        >
+                        <label class="vws-toggle-row" for="pitsportAutoToggle">
+                            <span class="vws-toggle-text">
+                                <span class="vws-toggle-title"
+                                    >Auto-load PitSport</span
+                                >
+                                <span class="vws-toggle-sub"
+                                    >Fetch live sports on startup. Off = loads
+                                    the first time you open PitSport
+                                    Live.</span
+                                >
+                            </span>
+                            <input
+                                type="checkbox"
+                                id="pitsportAutoToggle"
+                                class="vws-switch"
+                            />
+                        </label>
+                    </div>
+                    <div class="vws-section">
+                        <span class="app-sidebar-theme-label"
+                            >▸ Continue watching</span
+                        >
+                        <label class="vws-toggle-row" for="cwCountInput">
+                            <span class="vws-toggle-text">
+                                <span class="vws-toggle-title"
+                                    >Items in the rail</span
+                                >
+                                <span class="vws-toggle-sub"
+                                    >How many Continue watching entries the
+                                    left rail shows. Default is
+                                    3.</span
+                                >
+                            </span>
+                            <input
+                                type="number"
+                                id="cwCountInput"
+                                class="vws-num"
+                                min="1"
+                                step="1"
+                            />
+                        </label>
+                        <label class="vws-toggle-row" for="autoResumeToggle">
+                            <span class="vws-toggle-text">
+                                <span class="vws-toggle-title"
+                                    >Resume where you left off</span
+                                >
+                                <span class="vws-toggle-sub"
+                                    >Opening a title you've watched before
+                                    (search, grids, watchlist) jumps straight
+                                    back to your last episode instead of
+                                    episode 1.</span
+                                >
+                            </span>
+                            <input
+                                type="checkbox"
+                                id="autoResumeToggle"
+                                class="vws-switch"
+                            />
+                        </label>
+                    </div>
+                    <div class="vws-section">
+                        <span class="app-sidebar-theme-label"
+                            >⚗️ Experimental</span
+                        >
+                        <label class="vws-toggle-row" for="epGridToggle">
+                            <span class="vws-toggle-text">
+                                <span class="vws-toggle-title"
+                                    >Episode block grid</span
+                                >
+                                <span class="vws-toggle-sub"
+                                    >Shows with 30+ episodes show episodes as
+                                    #1 #2… blocks instead of names, so you can
+                                    jump to a specific one faster.
+                                    Experimental.</span
+                                >
+                            </span>
+                            <input
+                                type="checkbox"
+                                id="epGridToggle"
+                                class="vws-switch"
+                            />
+                        </label>
+                    </div>
+                    <div class="vws-section">
+                        <span class="app-sidebar-theme-label"
+                            >📺 TV mode</span
+                        >
+                        <label class="vws-toggle-row" for="tvModeToggle">
+                            <span class="vws-toggle-text">
+                                <span class="vws-toggle-title"
+                                    >Remote navigation (TV / console)</span
+                                >
+                                <span class="vws-toggle-sub"
+                                    >Arrows move the highlight, OK selects.
+                                    Hold any button ~4 seconds to reset back
+                                    to the home page if you get stuck.</span
+                                >
+                            </span>
+                            <input
+                                type="checkbox"
+                                id="tvModeToggle"
+                                class="vws-switch"
+                            />
+                        </label>
+                    </div>
+                    <div class="vws-section">
+                        <span class="app-sidebar-theme-label">Links</span>
+                        <a
+                            href="https://discord.gg/6Dp792s53D"
+                            target="_blank"
+                            rel="noopener"
+                            class="app-sidebar-import-btn app-sidebar-content-request"
+                        >
+                            <span
+                                class="app-sidebar-btn-icon"
+                                aria-hidden="true"
+                            >
+                                <img
+                                    src="https://i.ibb.co/HfcvRBMD/virowatch-discord-icon-512.png"
+                                    alt=""
+                                />
+                            </span>
+                            <span class="app-sidebar-btn-text"
+                                >Viro Discord</span
+                            >
+                        </a>
+                        <button
+                            id="refreshPageBtn"
+                            type="button"
+                            class="app-sidebar-import-btn"
+                        >
+                            Hard Refresh
+                        </button>
+                        <div class="bottom-text">
+                            Press if New Content doesnt show up
+                        </div>
+                    </div>
+                    <div class="vws-section vws-legal">
+                        <div class="vw-tos">
+                            <div class="vw-tos-hero">
+                                <div class="vw-tos-hero-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 7h14"/><path d="M5 7l-2.5 6a3 3 0 0 0 5 0L5 7z"/><path d="M19 7l-2.5 6a3 3 0 0 0 5 0L19 7z"/><path d="M8 21h8"/></svg>
+                                </div>
+                                <div class="vw-tos-hero-copy">
+                                    <span class="vw-tos-kicker">Legal &amp; contact</span>
+                                    <h3>Terms of service</h3>
+                                    <p class="vw-tos-updated">Last updated 18 December 2026 · Using Virowatch means you accept these terms.</p>
+                                </div>
+                            </div>
+                            <div class="vw-tos-layout">
+                                <aside class="vw-tos-rail" aria-label="Legal contact">
+                                    <div class="vw-tos-card">
+                                        <span class="vw-tos-kicker">Takedown &amp; legal</span>
+                                        <h4>Contact the operator</h4>
+                                        <p>Include the title and a link to the content in question. We respond as soon as possible.</p>
+                                        <a href="mailto:Virowatch19@inbox.lv?subject=Takedown%20request" class="vw-tos-mail vws-legal-mail">
+                                            <span aria-hidden="true">✉</span><span>Virowatch19@inbox.lv</span>
+                                        </a>
+                                        <button type="button" class="vw-tos-copy" id="vwCopyLegalMail">Copy email address</button>
+                                    </div>
+                                    <div class="vw-tos-card">
+                                        <span class="vw-tos-kicker">Community</span>
+                                        <h4>Viro Discord</h4>
+                                        <p>Community, support and Viro updates live on the Viro Discord server.</p>
+                                        <a href="https://discord.gg/6Dp792s53D" target="_blank" rel="noopener" class="vw-tos-link">Open Viro Discord <span aria-hidden="true">→</span></a>
+                                    </div>
+                                    <div class="vw-tos-card vw-tos-card--quiet">
+                                        <span class="vw-tos-kicker">Plain language</span>
+                                        <p>Virowatch is an index and player. It does not host, upload or store any media. Every title, poster and stream belongs to its third-party source.</p>
+                                    </div>
+                                </aside>
+                                <div class="vw-tos-sections">
+                                    <article class="vw-tos-item">
+                                        <span class="vw-tos-num">01</span>
+                                        <div>
+                                            <h4>What Virowatch is</h4>
+                                            <p>Virowatch is a lightweight discovery and playback interface for anime, movies and TV shows. It does not host, own, upload or store any media. Titles, artwork, descriptions and episode data come from public metadata services such as AniList and TMDB, and streams are delivered by independent third-party providers. Virowatch has no control over, and takes no responsibility for, content hosted by those services.</p>
+                                        </div>
+                                    </article>
+                                    <article class="vw-tos-item">
+                                        <span class="vw-tos-num">02</span>
+                                        <div>
+                                            <h4>Accounts</h4>
+                                            <p>A ViroBox / Viro account is optional. You can use Virowatch as a guest with your watchlist and preferences stored in this browser. If you sign in, one account per person applies, and you are responsible for your credentials and for everything done through your account. Watchlist, ratings, progress and profile syncing are handled by the ViroBox account service.</p>
+                                        </div>
+                                    </article>
+                                    <article class="vw-tos-item">
+                                        <span class="vw-tos-num">03</span>
+                                        <div>
+                                            <h4>Acceptable use</h4>
+                                            <p>Do not use Virowatch for illegal activity, malware, abuse, automated loops, scraping that overloads the service, or attempts to bypass limits, security or access controls. Respect local law and the rights of others.</p>
+                                        </div>
+                                    </article>
+                                    <article class="vw-tos-item">
+                                        <span class="vw-tos-num">04</span>
+                                        <div>
+                                            <h4>Copyright &amp; takedowns</h4>
+                                            <p>Anyone can contact the operator about content they believe infringes their rights. Send a notice with the title, the page or stream link, and a short explanation. Valid notices are reviewed and actioned as soon as possible; repeat or persistent complaints may result in removal or access restrictions. Knowingly false notices are themselves a violation.</p>
+                                        </div>
+                                    </article>
+                                    <article class="vw-tos-item">
+                                        <span class="vw-tos-num">05</span>
+                                        <div>
+                                            <h4>Third-party services</h4>
+                                            <p>Playback, metadata, accounts and community features rely on third parties such as streaming providers, AniList, TMDB, ViroBox and Discord. Each has its own terms and privacy rules. Third-party services may change, limit, geo-block or disappear at any time, and Virowatch cannot guarantee that any title or source will stay available.</p>
+                                        </div>
+                                    </article>
+                                    <article class="vw-tos-item">
+                                        <span class="vw-tos-num">06</span>
+                                        <div>
+                                            <h4>Watchlist &amp; data</h4>
+                                            <p>Guest watchlists, ratings, dates, preferences and caches are stored in your browser's local storage and IndexedDB. If you connect a Viro account, watchlist entries and profile information are synced to ViroBox so they can follow you across devices. Clearing site data removes local state. We do not sell personal data.</p>
+                                        </div>
+                                    </article>
+                                    <article class="vw-tos-item">
+                                        <span class="vw-tos-num">07</span>
+                                        <div>
+                                            <h4>Availability &amp; changes</h4>
+                                            <p>Virowatch is provided as-is and on a best-effort basis. Features, sources, layouts and availability may change or be removed without notice; no uptime, durability or recovery guarantee is given. Keep your own records of anything important.</p>
+                                        </div>
+                                    </article>
+                                    <article class="vw-tos-item">
+                                        <span class="vw-tos-num">08</span>
+                                        <div>
+                                            <h4>Removal &amp; bans</h4>
+                                            <p>The operator may remove or hide any title, link, source or feature, and may restrict or suspend access at any time, with or without notice — in particular for legal complaints, abuse, security issues or violations of these terms.</p>
+                                        </div>
+                                    </article>
+                                    <article class="vw-tos-item">
+                                        <span class="vw-tos-num">09</span>
+                                        <div>
+                                            <h4>Liability</h4>
+                                            <p>To the fullest extent permitted by law, the operator is not liable for any loss of data, lost access, service interruption or damages arising from the use of, or inability to use, Virowatch or any third-party content.</p>
+                                        </div>
+                                    </article>
+                                    <article class="vw-tos-item">
+                                        <span class="vw-tos-num">10</span>
+                                        <div>
+                                            <h4>Changes to these terms</h4>
+                                            <p>These terms may be updated as the site and its dependencies evolve. The date above changes with them, and continued use of Virowatch after an update means you accept the revised terms.</p>
+                                        </div>
+                                    </article>
+                                    <article class="vw-tos-item">
+                                        <span class="vw-tos-num">11</span>
+                                        <div>
+                                            <h4>Contact</h4>
+                                            <p>For takedowns, legal questions, security reports or general contact, reach out by email at Virowatch19@inbox.lv or through the Viro Discord. Please include enough detail for us to locate the item in question.</p>
+                                        </div>
+                                    </article>
+                                </div>
+                            </div>
+                            <div class="vw-tos-foot">
+                                Virowatch does not host or store any media. These terms are written in plain language for Virowatch's own services; ViroBox and each third-party provider remain governed by their own terms.
+                            </div>
+                        </div>
+                    </div>
+<!-- watchlist.js appends its Watchlist section here -->
+                </nav>
+            </div>
+        </div>
+
+        <!-- ── Slim rail — hover to expand; continue watching lives here ── -->
+        <nav class="rail">
+            <div class="rail-brand" id="railBrand">
+                <img
+                    src="https://i.ibb.co/HfcvRBMD/virowatch-discord-icon-512.png"
+                    alt="Virowatch"
+                />
+                <span class="rail-label">Virowatch</span>
+            </div>
+            <button
+                class="rail-item active"
+                id="railHomeBtn"
+                data-rail-id="home"
+                type="button"
+                title="Home"
+            >
+                <span class="icon">⌂</span
+                ><span class="rail-label">Home</span>
+            </button>
+            <button
+                class="rail-item"
+                data-cat="movies"
+                type="button"
+                title="Movies & Series"
+            >
+                <span class="icon">▣</span
+                ><span class="rail-label">Movies & Series</span>
+            </button>
+            <button
+                class="rail-item"
+                data-cat="shows"
+                type="button"
+                title="Live"
+            >
+                <span class="icon">◉</span
+                ><span class="rail-label">Live</span>
+            </button>
+            <button
+                class="rail-item"
+                data-cat="anime"
+                type="button"
+                title="Anime"
+            >
+                <span class="icon">❋</span
+                ><span class="rail-label">Anime</span>
+            </button>
+            <button
+                class="rail-item"
+                id="railWatchlistBtn"
+                data-rail-id="watchlist"
+                type="button"
+                title="Watchlist"
+            >
+                <span class="icon">✓</span
+                ><span class="rail-label">Watchlist</span>
+            </button>
+
+            <!-- continue watching (filled by virohome.js) -->
+            <div class="rail-cw" id="railCw" style="display: none">
+                <div class="rail-cw-head">
+                    <span class="rail-label">Continue watching</span>
+                    <span class="collapsed-icon">▶</span>
+                </div>
+                <div class="rail-cw-items" id="railCwItems"></div>
+            </div>
+
+            <div class="rail-spacer"></div>
+            <button
+                class="rail-item"
+                id="railAniListBtn"
+                type="button"
+                title="Account"
+            >
+                <span class="icon" id="railAniListIcon">◍</span
+                ><span class="rail-label" id="railAniListLabel">Account</span>
+            </button>
+            <button
+                class="rail-item"
+                id="railSettingsBtn"
+                type="button"
+                title="Settings &amp; themes"
+            >
+                <span class="icon">⚙</span
+                ><span class="rail-label">Settings &amp; themes</span>
+            </button>
+        </nav>
+
+        <main class="main">
+            <!-- ── Sticky header ── -->
+            <header class="header">
+                <span class="brand" id="headerBrand">Virowatch TV</span>
+                <div class="search-area">
+                    <div class="search-field">
+                        <span class="glass">⌕</span>
+                        <input
+                            type="text"
+                            id="searchInput"
+                            placeholder="Search Anime, Movies, Shows, Paste IMDB ID..."
+                        />
+                        <button
+                            id="searchClear"
+                            class="search-clear-btn"
+                            type="button"
+                            aria-label="Clear search"
+                        >
+                            ×
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- ── Home: hero (featured = newest #1) + newest grid + live sports ── -->
+            <div id="hero">
+                <section class="hero" id="heroBanner">
+                    <div class="hero-art" id="heroArt"></div>
+                    <div class="hero-scrim"></div>
+                    <div class="hero-content">
+                        <span class="hero-kicker">Newest added</span>
+                        <h1 class="hero-title" id="heroTitle"></h1>
+                        <div class="hero-tags" id="heroTags"></div>
+                        <div class="hero-actions">
+                            <button
+                                class="btn-primary"
+                                id="heroWatchBtn"
+                                type="button"
+                            >
+                                ▶ Watch now
+                            </button>
+                            <button
+                                class="btn-ghost"
+                                id="heroWlBtn"
+                                type="button"
+                            >
+                                + Watchlist
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="home-toggle" id="homeToggle">
+                    <button type="button" class="home-tab active" data-tab="newest">Newest added</button>
+                    <button type="button" class="home-tab" data-tab="recommended">Recommended</button>
+                </div>
+                <div class="home-slider" id="homeSlider">
+                    <section class="home-section newest-section" data-panel="newest">
+                        <div id="newestAddedList" class="poster-grid"></div>
+                    </section>
+                    <section class="home-section recommended-section" data-panel="recommended">
+                        <div id="recommendedList" class="poster-grid">
+                            <p style="grid-column:1/-1;text-align:center;padding:40px 0;opacity:.45;">Recommendation engine coming next — your watchlist + history will power it.</p>
+                        </div>
+                    </section>
+                </div>
+                <div style="display:flex;justify-content:flex-end;padding:8px 32px 0;">
+                    <a class="more" id="newestSeeAll" style="font-size:12px;color:var(--vw-muted);cursor:pointer;">see all →</a>
+                </div>
+
+                <!-- Airing soon strip (filled by airing.js from AniList) -->
+                <section
+                    class="sports airing"
+                    id="airingStrip"
+                    style="display: none"
+                ></section>
+
+                <!-- Live sports strip (filled by virohome.js from PitSport) -->
+                <section
+                    class="sports"
+                    id="sportsStrip"
+                    style="display: none"
+                ></section>
+            </div>
+
+            <div
+                class="movie-list-wrapper"
+                id="movieListWrapper"
+                style="display: none"
+            >
+                <div class="movie-list" id="movieList"></div>
+            </div>
+
+            <div
+                class="episode-container"
+                id="episodeContainer"
+                style="display: none"
+            >
+                <!-- Modal header: back · title · dubbed -->
+                <div class="modal-header">
+                    <a href="#" class="modal-back-btn" id="backToCategory"
+                        >← Back</a
+                    >
+                    <span id="nowPlayingTitle" class="modal-title"></span>
+                    <div class="modal-header-actions">
+                        <a
+                            href="#"
+                            class="button"
+                            id="popOutBtn"
+                            title="Pop out — keep watching in a floating window while you browse"
+                            >⧉ Pop out</a
+                        >
+                        <a href="#" class="button dubbed-toggle">Dubbed</a>
+                    </div>
+                </div>
+                <!-- Modal body: video player + episode sidebar -->
+                <div class="modal-body">
+                    <div class="player">
+                        <div id="videoSpinner" class="spinner"></div>
+                        <iframe
+                            id="videoPlayer"
+                            src="about:blank"
+                            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                            class="fade-out"
+                        ></iframe>
+                        <div class="player-controls">
+                            <a href="#" class="button" id="prevEpisode"
+                                >← Prev</a
+                            >
+                            <a href="#" class="button" id="nextEpisode"
+                                >Next →</a
+                            >
+                            <div id="downloadContainer"></div>
+                        </div>
+                    </div>
+                    <div class="sidebar" id="episodeSidebar">
+                        <div id="seasonSelectorContainer"></div>
+                        <div id="episodeListContainer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Footer disclaimer ── -->
+            <footer class="footer">
+                Virowatch — All Rights Reserved to Original content Authors<br />All
+                content hosted on this website are from third-party sources
+                from the internet - Virowatch does not host anything by itself.
+            </footer>
+        </main>
+
+        <script defer src="src/core/storage.js?v=1"></script>
+        <script defer src="src/core/source-registry.js?v=2"></script>
+        <script defer src="src/core/resolver.js?v=1"></script>
+        <script defer src="src/core/player.js?v=2"></script>
+        <script defer src="popup-guard.js?v=2"></script>
+        <script defer src="viro-select.js?v=2"></script>
+        <script defer src="anikoto-loader.js?v=26"></script>
+        <script defer src="content.js?v=67"></script>
+        <script defer src="custom-player-ui.js?v=23"></script>
+        <script defer src="vidnest-loader.js?v=22"></script>
+        
+        <script src="deeplink.js?v=6" defer></script>
+        <script defer src="iptv.js?v=4"></script>
+        <script defer src="sidebar.js?v=7"></script>
+        <script defer src="anime-api.js?v=11"></script>
+        <script defer src="search.js?v=7"></script>
+        <script defer src="viro-crypto.js?v=2"></script>
+        <script defer src="library.js?v=6"></script>
+        <script defer src="animelib.js?v=27"></script>
+        <script defer src="bandit-player.js?v=28"></script>
+        <script defer src="movielib.js?v=6"></script>
+        <script defer src="watchlist.js?v=20"></script>
+        <script defer src="virohome.js?v=43"></script>
+        <script>
+            (function () {
+                var lazy = [
+                    "megaplay-backup.js?v=32",
+                    "viro-account.js?v=22",
+                    "stylegui.js?v=16",
+                    "searchui.js?v=18",
+                    "tv-nav.js?v=11",
+                    "kazoqueue-sync.js?v=3",
+                    "pitsport-live.js?v=30",
+                    "recommendations.js?v=6",
+                    "popout-player.js?v=3",
+                    "rumble-party.js?v=3",
+                    "hover-info.js?v=14",
+                    "airing.js?v=8",
+                    "history.js?v=1",
+                    "anilist.js?v=10",
+                    "randomizer.js?v=8",
+                    "watchparty.js?v=5",
+                    "social.js?v=23"
+                ];
+                function load() {
+                    lazy.forEach(function (src) {
+                        var s = document.createElement("script");
+                        s.src = src;
+                        s.async = false;
+                        document.body.appendChild(s);
+                    });
+                }
+                if (document.readyState === "loading") {
+                    document.addEventListener("DOMContentLoaded", function () { setTimeout(load, 0); }, { once: true });
+                } else {
+                    setTimeout(load, 0);
+                }
+            })();
+        </script>
+    </body>
+</html>

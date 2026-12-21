@@ -1,0 +1,1137 @@
+/* === Virowatch Mobile - Light mode === */
+.bottom-text {
+    margin-bottom: 20px;
+    text-align: center;
+    opacity: 0.7;
+    font-size: 14px;
+    color: #444;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Kanit", sans-serif;
+}
+
+body {
+    background-color: #f5f5f5;
+    color: #1a1a1a;
+    overflow-x: hidden;
+    line-height: 1.6;
+}
+
+/* === Scrollbar Styling === */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-thumb {
+    background: #b0b0b0;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-track {
+    background: #e8e8e8;
+}
+
+.episode-container {
+    overflow: visible;
+}
+
+.movie-list-wrapper {
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 2;
+}
+
+.movie-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: 10px;
+    padding: 5px 0;
+}
+
+.movie-item {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2/3;
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.3s ease;
+    border: 1px solid #eee;
+}
+.movie-item:hover {
+    transform: scale(1.07);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+.movie-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+    transition: opacity 0.3s ease;
+}
+.movie-item p {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    background: rgba(255, 255, 255, 0.92);
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: #333;
+    text-align: center;
+    padding: 6px 4px;
+    border-radius: 0 0 12px 12px;
+    backdrop-filter: blur(3px);
+    border-top: 1px solid #eee;
+}
+
+/* === Episode Modal (fullscreen overlay) === */
+.episode-container {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: #f5f5f5;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+body.modal-open {
+    overflow: hidden;
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.85);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    flex-shrink: 0;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+.modal-back-btn {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    color: rgba(0, 0, 0, 0.75);
+    font-family: "Kanit", sans-serif;
+    font-size: 0.88rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s;
+    -webkit-tap-highlight-color: transparent;
+}
+.modal-back-btn:hover {
+    background: rgba(0, 0, 0, 0.12);
+}
+.modal-title {
+    flex: 1;
+    font-family: "Kanit", sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.8);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.modal-header-actions {
+    flex-shrink: 0;
+    display: flex;
+    gap: 8px;
+}
+.modal-body {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+    min-height: 0;
+}
+.sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    overflow-y: auto;
+    background: #ececec;
+    border-left: 1px solid rgba(0, 0, 0, 0.08);
+    padding: 12px;
+}
+.episode {
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid #eee;
+    color: #333;
+}
+.episode:hover {
+    transform: scale(1.03);
+    background-color: #f5f5f5;
+    border-color: #ddd;
+}
+.episode.active {
+    background: #e0e0e0;
+    border-color: #ccc;
+}
+
+/* === Player Container === */
+.player {
+    flex: 1;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    position: relative;
+}
+
+iframe#videoPlayer {
+    flex: 1;
+    width: 100%;
+    min-height: 200px;
+    border: none;
+    background-color: #000;
+    transition: opacity 0.3s ease;
+}
+
+.spinner {
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    border: 4px solid #ddd;
+    border-top-color: #666;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    display: none;
+    z-index: 10;
+}
+
+/* === Player Controls Bar === */
+.player-controls {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.9);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    flex-wrap: wrap;
+}
+.button-home {
+    width: 100%;
+    text-align: center;
+}
+#downloadContainer .button {
+    width: 100%;
+    text-align: center;
+}
+
+.button {
+    padding: 5px 10px;
+    border-radius: 25px;
+    background: linear-gradient(145deg, #fff, #f0f0f0);
+    color: #333;
+    font-size: 1rem;
+    text-decoration: none;
+    border: 1px solid #ddd;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+.button:hover {
+    background: #f0f0f0;
+    transform: translateY(-2px);
+    border-color: #ccc;
+}
+.button.dubbed-toggle.active {
+    background: #555;
+    color: white;
+    font-weight: bold;
+    border-color: #555;
+}
+
+#downloadContainer {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+    width: 100%;
+}
+
+.fade-out {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.fade-transition {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.fade-transition.show {
+    opacity: 1;
+}
+
+@keyframes spin {
+    100% {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.section-animate {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+@media (max-width: 768px) {
+    .movie-list {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 10px;
+    }
+    .modal-body {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        max-height: 180px;
+        flex-shrink: 0;
+    }
+    .modal-header {
+        padding: 8px 12px;
+        gap: 8px;
+    }
+    .modal-title {
+        font-size: 0.88rem;
+    }
+    .modal-back-btn {
+        padding: 5px 10px;
+        font-size: 0.82rem;
+    }
+    .player-controls {
+        padding: 8px 10px;
+        gap: 6px;
+    }
+}
+
+html {
+    scroll-behavior: smooth;
+}
+p,
+span,
+label,
+button,
+input,
+textarea,
+div,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+}
+
+#seasonSelector, #epRangeSelector {
+    background: #fff;
+    color: #333;
+    font-weight: 300;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    width: 100%;
+    font-size: 1rem;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition:
+        background-color 0.3s ease,
+        transform 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+#seasonSelector:hover, #epRangeSelector:hover,
+#seasonSelector:focus, #epRangeSelector:focus {
+    background-color: #f5f5f5;
+    outline: none;
+    transform: scale(1.02);
+    border-color: #ccc;
+}
+
+.movie-item,
+.button,
+.episode,
+#seasonSelector, #epRangeSelector {
+    opacity: 0;
+    animation: simpleAppear 0.8s ease-out forwards;
+    transition: all 0.2s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+@keyframes simpleAppear {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* =====================================================
+   VIROWATCH CSS PATCH � add to ALL theme CSS files
+   These replace the inline styles removed from the HTML
+   ===================================================== */
+
+/* === Card grids - bigger posters, fill the content width ===
+   Anikoto injects its own <style>; higher specificity here
+   wins over those rules without touching their loader files. */
+body .vidnest-grid {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+body #anikoto-grid {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 16px;
+}
+@media (max-width: 768px) {
+    body .vidnest-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 12px;
+    }
+    body #anikoto-grid {
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 10px;
+    }
+}
+
+/* A11y: muted text on #f5f5f5 / #ffffff panels (footer, settings, API picker) */
+body {
+    --vw-muted: rgba(0, 0, 0, 0.62);
+    --vw-muted-2: rgba(0, 0, 0, 0.55);
+}
+/* A11y: random pick button hit target >= 24x24 (markup lives in randomizer.js) */
+#randBtn {
+    min-width: 28px;
+    min-height: 28px;
+    padding: 4px;
+}
+
+/* A11y: audited muted labels - footer, settings sub, API desc, API skip */
+body .main .footer,
+body .vws-api-desc,
+body .vws-api-skip {
+    color: rgba(0, 0, 0, 0.55);
+}
+body .vws-sub {
+    color: rgba(0, 0, 0, 0.62);
+}
+
+/* CLS: reserve async home areas so late content does not shift the page */
+#newestAddedList.poster-grid,
+#recommendedList.poster-grid {
+    min-height: 240px;
+}
+/* Category grids: one reserved row while a loader fills them. */
+#movieList.movie-list,
+.vidnest-grid,
+#anikoto-grid {
+    min-height: 260px;
+}
+@media (max-width: 768px) {
+    #newestAddedList.poster-grid,
+    #recommendedList.poster-grid {
+        min-height: 192px;
+    }
+    #movieList.movie-list,
+    .vidnest-grid,
+    #anikoto-grid {
+        min-height: 220px;
+    }
+}
+
+/* =====================================================
+   VW-FULLPAGE-SETTINGS v1 - Virobox-style full page
+   Same rules in all 4 theme files. Colors use --vw-* tokens.
+   ===================================================== */
+
+#vwSettings.vws-fullpage {
+    padding: 0;
+    align-items: stretch;
+    justify-content: stretch;
+    background: var(--vw-panel-2, #0e0e0e);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+#vwSettings.vws-fullpage .vws-modal {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    background: var(--vw-panel-2, #0e0e0e);
+    box-shadow: none;
+    transform: none;
+}
+#vwSettings.vws-fullpage .vws-header {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 22px clamp(16px, 3vw, 40px) 8px;
+    border-bottom: 0;
+}
+#vwSettings.vws-fullpage .vws-logo,
+#vwSettings.vws-fullpage .vws-sub {
+    display: none;
+}
+#vwSettings.vws-fullpage .vws-title {
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+#vwSettings.vws-fullpage .vws-close.vws-back {
+    margin-left: auto;
+    width: auto;
+    height: auto;
+    padding: 8px 20px;
+    border-radius: 99px;
+    border: 1px solid var(--vw-chip-border, rgba(255, 255, 255, 0.16));
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.06));
+    color: var(--vw-text, #eaeaea);
+    font-family: "Kanit", sans-serif;
+    font-size: 0.82rem;
+    font-weight: 400;
+    line-height: 1.2;
+}
+#vwSettings.vws-fullpage .vws-close.vws-back:hover {
+    background: var(--vw-hover-strong, rgba(255, 255, 255, 0.14));
+    color: var(--vw-text-strong, #fff);
+}
+#vwSettings.vws-fullpage .vws-page {
+    display: flex;
+    gap: clamp(18px, 3vw, 44px);
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 6px clamp(16px, 3vw, 40px) 0;
+    flex: 1;
+    min-height: 0;
+}
+#vwSettings.vws-fullpage .vws-page-nav {
+    flex: 0 0 214px;
+    min-width: 0;
+    overflow-y: auto;
+    padding: 4px 0 40px;
+}
+#vwSettings.vws-fullpage .vws-navgroup {
+    margin-bottom: 14px;
+}
+#vwSettings.vws-fullpage .vws-navgroup-label {
+    padding: 6px 14px 5px;
+    font-family: "Kanit", sans-serif;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--vw-faint, rgba(255, 255, 255, 0.3));
+}
+#vwSettings.vws-fullpage .vws-navlink {
+    display: block;
+    width: 100%;
+    margin: 2px 0;
+    padding: 9px 14px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: none;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.55));
+    font-family: "Kanit", sans-serif;
+    font-size: 0.88rem;
+    font-weight: 300;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.18s, color 0.18s, border-color 0.18s;
+}
+#vwSettings.vws-fullpage .vws-navlink:hover {
+    background: var(--vw-hover, rgba(255, 255, 255, 0.05));
+    color: var(--vw-text-strong, #fff);
+}
+#vwSettings.vws-fullpage .vws-navlink.on {
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.08));
+    border-color: var(--vw-chip-border, rgba(255, 255, 255, 0.14));
+    color: var(--vw-text-strong, #fff);
+}
+#vwSettings.vws-fullpage .vws-page-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+}
+#vwSettings.vws-fullpage .vws-body {
+    width: 100%;
+    max-width: 980px;
+    padding: 4px 4px 48px;
+}
+#vwSettings.vws-fullpage .vws-section,
+#vwSettings.vws-fullpage .vws-site-card,
+#vwSettings.vws-fullpage .app-sidebar-custom-section {
+    margin: 0 0 14px;
+    padding: 18px 20px 16px;
+    background: var(--vw-panel, #1a1a1a);
+    border: 1px solid var(--vw-border, rgba(255, 255, 255, 0.08));
+    border-radius: 14px;
+}
+#vwSettings.vws-fullpage .vws-section > .app-sidebar-theme-label,
+#vwSettings.vws-fullpage .vws-site-card > .app-sidebar-theme-label {
+    padding: 0 0 14px;
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+}
+#vwSettings.vws-fullpage .vws-subhead {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--vw-border, rgba(255, 255, 255, 0.08));
+}
+#vwSettings.vws-fullpage .sg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 420px;
+}
+
+/* Account cards: same card language as the site sections. */
+#vwSettings .vwa-setblock {
+    margin: 0 0 14px;
+    padding: 0 20px 12px;
+    background: var(--vw-panel, #1a1a1a);
+    border: 1px solid var(--vw-border, rgba(255, 255, 255, 0.08));
+    border-radius: 14px;
+}
+#vwSettings .vwa-sethead {
+    padding: 16px 0 10px;
+    border-bottom: 1px solid var(--vw-border, rgba(255, 255, 255, 0.08));
+}
+#vwSettings .vwa-set-title {
+    margin: 0;
+    font-family: "Kanit", sans-serif;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.5));
+}
+#vwSettings .vwa-set-hint {
+    margin-top: 3px;
+    font-family: "Kanit", sans-serif;
+    font-size: 0.7rem;
+    line-height: 1.4;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.45));
+}
+#vwSettings .vwa-setrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-width: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--vw-border, rgba(255, 255, 255, 0.06));
+    font-family: "Kanit", sans-serif;
+}
+#vwSettings .vwa-setrow:last-child {
+    border-bottom: 0;
+    padding-bottom: 4px;
+}
+#vwSettings .vwa-setrow-stack {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+}
+#vwSettings .vwa-setlabel {
+    flex: 1;
+    min-width: 0;
+}
+#vwSettings .vwa-setname {
+    font-size: 0.85rem;
+    font-weight: 300;
+    color: var(--vw-text, #eaeaea);
+}
+#vwSettings .vwa-sethint {
+    margin-top: 2px;
+    font-size: 0.68rem;
+    line-height: 1.4;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.45));
+}
+#vwSettings .vwa-setrow-end {
+    align-items: center;
+}
+#vwSettings .vwa-input {
+    padding: 9px 14px;
+    background: var(--vw-input-bg, rgba(255, 255, 255, 0.07));
+    border: 1px solid var(--vw-input-border, rgba(255, 255, 255, 0.1));
+    border-radius: 99px;
+    color: var(--vw-text, #eaeaea);
+    font-family: "Kanit", sans-serif;
+    font-size: 0.82rem;
+    font-weight: 300;
+    outline: none;
+    box-sizing: border-box;
+}
+#vwSettings .vwa-input:focus {
+    border-color: var(--vw-active-border, rgba(255, 255, 255, 0.28));
+}
+#vwSettings .vwa-setrow .vwa-input {
+    width: 260px;
+    flex: none;
+    border-radius: 9px;
+}
+#vwSettings .vwa-textarea {
+    width: 100%;
+    min-height: 78px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    resize: vertical;
+    line-height: 1.45;
+}
+#vwSettings .vwa-setactions {
+    display: flex;
+    justify-content: flex-end;
+    padding-top: 11px;
+}
+#vwSettings .vwa-setactions .app-sidebar-import-btn,
+#vwSettings .vwa-setrow .app-sidebar-import-btn,
+#vwSettings .vwa-inline .app-sidebar-import-btn {
+    width: auto;
+    margin: 0;
+    padding: 7px 16px;
+    flex: none;
+}
+#vwSettings .vwa-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    min-width: 0;
+}
+#vwSettings .vwa-inline .vwa-input {
+    width: 190px;
+}
+#vwSettings .vwa-inline-link {
+    color: var(--vw-text, #eaeaea);
+    text-decoration: underline;
+}
+#vwSettings .vwa-status {
+    min-height: 1.2em;
+    margin: 8px 0;
+    font-family: "Kanit", sans-serif;
+    font-size: 0.72rem;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.45));
+}
+#vwSettings .vwa-status.err {
+    color: #ff8a8a;
+}
+#vwSettings .vwa-status.ok {
+    color: #8affb0;
+}
+#vwSettings .vwa-muted {
+    font-family: "Kanit", sans-serif;
+    font-size: 0.68rem;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.45));
+}
+#vwSettings .vwa-label {
+    display: block;
+    margin: 0 0 5px 4px;
+    font-family: "Kanit", sans-serif;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.45));
+}
+#vwSettings .vwa-token {
+    margin: 12px 0 4px;
+    padding: 12px;
+    background: var(--vw-input-bg, rgba(255, 255, 255, 0.05));
+    border: 1px solid var(--vw-border-strong, rgba(255, 255, 255, 0.16));
+    border-radius: 12px;
+}
+#vwSettings .vwa-token-code {
+    display: block;
+    margin: 6px 0 8px;
+    padding: 7px 9px;
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.07));
+    border-radius: 8px;
+    color: var(--vw-text-strong, #fff);
+    font-family: monospace;
+    font-size: 0.76rem;
+    word-break: break-all;
+    user-select: all;
+}
+#vwSettings .vwa-setcheck {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 0;
+    font-family: "Kanit", sans-serif;
+    font-size: 0.78rem;
+    font-weight: 300;
+    color: var(--vw-text, #eaeaea);
+    cursor: pointer;
+}
+#vwSettings .vwa-setcheck.disabled {
+    opacity: 0.45;
+}
+#vwSettings .vwa-setpic {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.1));
+    color: var(--vw-text-strong, #fff);
+    font-family: "Kanit", sans-serif;
+    font-size: 1.1rem;
+}
+#vwSettings .vwa-setpic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+#vwSettings .vwa-setpic-bn {
+    width: 132px;
+    height: 53px;
+    border-radius: 8px;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.45));
+    font-size: 0.62rem;
+    text-align: center;
+}
+#vwSettings .vwa-picctl {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+#vwSettings .vwa-file {
+    display: none;
+}
+#vwSettings .vwa-mini {
+    padding: 4px 10px;
+    border: 1px solid var(--vw-chip-border, rgba(255, 255, 255, 0.16));
+    border-radius: 99px;
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.06));
+    color: var(--vw-text, #eaeaea);
+    font-family: "Kanit", sans-serif;
+    font-size: 0.66rem;
+    cursor: pointer;
+}
+#vwSettings .vwa-mini:hover {
+    background: var(--vw-hover-strong, rgba(255, 255, 255, 0.14));
+}
+#vwSettings .vwa-mini-btn {
+    padding: 7px 12px;
+    margin: 0;
+    font-size: 0.72rem;
+    flex: none;
+}
+#vwSettings .vwa-seg {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid var(--vw-border, rgba(255, 255, 255, 0.08));
+    border-radius: 99px;
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.06));
+}
+#vwSettings .vwa-seg-opt {
+    padding: 5px 11px;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.5));
+    font-family: "Kanit", sans-serif;
+    font-size: 0.7rem;
+    cursor: pointer;
+}
+#vwSettings .vwa-seg-opt.on {
+    background: var(--vw-hover-strong, rgba(255, 255, 255, 0.16));
+    color: var(--vw-text-strong, #fff);
+}
+#vwSettings .vwa-logout {
+    margin: 0;
+}
+#vwSettings .vwa-setnote {
+    margin-top: 2px;
+    padding-top: 9px;
+    border-top: 1px solid var(--vw-border, rgba(255, 255, 255, 0.06));
+    font-family: "Kanit", sans-serif;
+    font-size: 0.7rem;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.45));
+}
+#vwSettings .vwa-email {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+#vwSettings .vwa-email-addr {
+    font-variant-numeric: tabular-nums;
+}
+#vwSettings .vwa-email-badge {
+    color: var(--vw-muted, rgba(255, 255, 255, 0.45));
+    font-size: 0.7rem;
+    white-space: nowrap;
+}
+#vwSettings .vwa-eye {
+    padding: 2px 9px;
+    border: 1px solid var(--vw-chip-border, rgba(255, 255, 255, 0.16));
+    border-radius: 99px;
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.06));
+    color: var(--vw-text, #eaeaea);
+    font-family: "Kanit", sans-serif;
+    font-size: 0.64rem;
+    cursor: pointer;
+}
+#vwSettings .vwa-eye:hover {
+    background: var(--vw-hover-strong, rgba(255, 255, 255, 0.14));
+}
+#vwSettings .app-sidebar-import-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Account header card */
+#vwSettings .vws-account-hero {
+    padding: 16px 20px;
+}
+#vwSettings .vws-acct-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+#vwSettings .vws-acct-av {
+    width: 64px;
+    height: 64px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.1));
+    color: var(--vw-text-strong, #fff);
+    font-family: "Kanit", sans-serif;
+    font-size: 1.4rem;
+    font-weight: 500;
+}
+#vwSettings .vws-acct-av img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+#vwSettings .vws-acct-id {
+    flex: 1;
+    min-width: 0;
+}
+#vwSettings .vws-acct-name {
+    font-family: "Kanit", sans-serif;
+    font-size: 1.25rem;
+    line-height: 1.2;
+    color: var(--vw-text-strong, #fff);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#vwSettings .vws-acct-handle {
+    margin-top: 2px;
+    font-family: "Kanit", sans-serif;
+    font-size: 0.8rem;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.5));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#vwSettings .vws-pill {
+    flex: none;
+    padding: 8px 18px;
+    border: 1px solid var(--vw-chip-border, rgba(255, 255, 255, 0.16));
+    border-radius: 99px;
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.06));
+    color: var(--vw-text, #eaeaea);
+    font-family: "Kanit", sans-serif;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+#vwSettings .vws-pill:hover {
+    background: var(--vw-hover-strong, rgba(255, 255, 255, 0.14));
+    color: var(--vw-text-strong, #fff);
+}
+#vwSettings .vws-value {
+    color: var(--vw-text, #eaeaea);
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+}
+#vwSettings .vws-email {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+#vwSettings .vws-email-addr {
+    font-family: "Kanit", sans-serif;
+    font-size: 0.82rem;
+    color: var(--vw-text, #eaeaea);
+    font-variant-numeric: tabular-nums;
+}
+#vwSettings .vws-email-badge {
+    font-family: "Kanit", sans-serif;
+    font-size: 0.7rem;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.45));
+    white-space: nowrap;
+}
+#vwSettings .vws-eye {
+    padding: 3px 10px;
+    border: 1px solid var(--vw-chip-border, rgba(255, 255, 255, 0.16));
+    border-radius: 99px;
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.06));
+    color: var(--vw-text, #eaeaea);
+    font-family: "Kanit", sans-serif;
+    font-size: 0.66rem;
+    cursor: pointer;
+}
+#vwSettings .vws-eye:hover {
+    background: var(--vw-hover-strong, rgba(255, 255, 255, 0.14));
+}
+
+/* Playback toggle */
+#vwSettings .vws-openbeh {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid var(--vw-border, rgba(255, 255, 255, 0.08));
+    border-radius: 99px;
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.06));
+    flex: none;
+}
+#vwSettings .vws-openbeh-btn {
+    padding: 7px 16px;
+    border: 0;
+    border-radius: 99px;
+    background: none;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.55));
+    font-family: "Kanit", sans-serif;
+    font-size: 0.78rem;
+    cursor: pointer;
+}
+#vwSettings .vws-openbeh-btn.on {
+    background: var(--vw-hover-strong, rgba(255, 255, 255, 0.16));
+    color: var(--vw-text-strong, #fff);
+}
+
+@media (max-width: 820px) {
+    #vwSettings.vws-fullpage .vws-header {
+        padding: 16px 16px 4px;
+    }
+    #vwSettings.vws-fullpage .vws-title {
+        font-size: 1.25rem;
+    }
+    #vwSettings.vws-fullpage .vws-page {
+        flex-direction: column;
+        gap: 0;
+        padding: 0 12px;
+    }
+    #vwSettings.vws-fullpage .vws-page-nav {
+        flex: none;
+        overflow: visible;
+        padding: 2px 0 10px;
+    }
+    #vwSettings.vws-fullpage .vws-page-navlist {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+    }
+    #vwSettings.vws-fullpage .vws-navgroup {
+        display: contents;
+    }
+    #vwSettings.vws-fullpage .vws-navgroup-label {
+        display: none;
+    }
+    #vwSettings.vws-fullpage .vws-navlink {
+        width: auto;
+        flex: none;
+        white-space: nowrap;
+        padding: 7px 12px;
+        font-size: 0.8rem;
+    }
+    #vwSettings.vws-fullpage .vws-body {
+        max-width: none;
+        padding: 2px 2px 30px;
+    }
+    #vwSettings.vws-fullpage .sg-grid {
+        grid-template-columns: 1fr;
+    }
+    #vwSettings .vwa-setrow {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    #vwSettings .vwa-setrow .vwa-input {
+        width: 100%;
+    }
+    #vwSettings .vwa-setrow .vwa-textarea {
+        width: 100%;
+    }
+    #vwSettings .vwa-inline {
+        width: 100%;
+    }
+    #vwSettings .vwa-inline .vwa-input {
+        flex: 1;
+        width: auto;
+    }
+    #vwSettings .vwa-picctl {
+        width: 100%;
+        justify-content: flex-start;
+    }
+    #vwSettings .vwa-setrow .vwa-seg {
+        width: 100%;
+        justify-content: flex-start;
+    }
+    #vwSettings .vws-acct-top {
+        flex-wrap: wrap;
+    }
+    #vwSettings .vws-acct-id {
+        flex-basis: calc(100% - 80px);
+    }
+    #vwSettings .vws-pill {
+        margin-left: 80px;
+    }
+    #vwSettings .vws-openbeh {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}

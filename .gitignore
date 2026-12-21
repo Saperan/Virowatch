@@ -1,0 +1,18 @@
+# local-only notes, evidence, screenshots and runtime artifacts
+PLAN.md
+WATCHLIST-PLAN.md
+SERVER-SPEED-PLAN.md
+DEEPLINK-SETUP.md
+PITSPORT-PPV-EVIDENCE.txt
+body.json
+cf-worker-prompt.md
+r12-*.png
+.well-known/kicya
+server/__pycache__/
+*.pyc
+__pycache__/
+*.log
+node_modules/
+test-*.html
+vw-autotest.html
+Virowatch 3a Home.html

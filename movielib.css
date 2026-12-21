@@ -1,0 +1,373 @@
+/* Movies & Series page — shares animelib's header/pill/rail surfaces. */
+
+.ml-page {
+    display: none;
+    padding: 6px 0 52px;
+    color: var(--vw-text, #eaeaea);
+}
+/* Keep the page head (title + type tabs) below the sticky site header while
+   the grid scrolls; otherwise the tabs slide under .search-area and its box
+   intercepts their clicks. */
+.ml-head {
+    position: sticky;
+    top: 75px;
+    z-index: 30;
+    margin: 0;
+    padding: 6px 0 10px;
+    background: rgba(var(--vw-bg-rgb, 18, 18, 18), 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+.ml-head .al-title {
+    white-space: nowrap;
+}
+.ml-controls {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.ml-seg {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 99px;
+    border: 1px solid var(--vw-chip-border, rgba(255, 255, 255, 0.16));
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.06));
+}
+.ml-seg-btn {
+    height: 30px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 99px;
+    background: transparent;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.62));
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+}
+.ml-seg-btn:hover {
+    color: var(--vw-text-strong, #fff);
+}
+.ml-seg-btn.active {
+    background: var(--vw-hover-strong, rgba(255, 255, 255, 0.16));
+    color: var(--vw-text-strong, #fff);
+}
+
+/* Poster cards: animelib anatomy plus year/rating/genre badges. */
+.ml-card .title {
+    position: static;
+    padding: 0;
+    background: none;
+    white-space: normal;
+    z-index: auto;
+}
+.ml-card-info {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 28px 9px 9px;
+    background: linear-gradient(to top,
+        rgba(0, 0, 0, 0.95) 0%,
+        rgba(0, 0, 0, 0.7) 58%,
+        transparent 100%);
+}
+.ml-card-title {
+    margin: 0;
+    font-size: 0.74rem;
+    line-height: 1.25;
+    color: #fff;
+}
+.ml-card-title-text {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-width: 0;
+}
+.ml-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    font-size: 0.62rem;
+    line-height: 1.2;
+    color: rgba(255, 255, 255, 0.7);
+}
+.ml-rate {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: rgba(255, 255, 255, 0.9);
+}
+.ml-rate svg {
+    width: 11px;
+    height: 11px;
+    fill: currentColor;
+    stroke: none;
+    opacity: 0.9;
+}
+.ml-card-genres {
+    display: inline-flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    min-width: 0;
+}
+.ml-genre {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 0.55rem;
+    line-height: 1.5;
+    white-space: nowrap;
+    max-width: 90px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ml-type-badge {
+    top: 8px;
+    left: 8px;
+    right: auto;
+    font-size: 0.55rem;
+    letter-spacing: 0.05em;
+}
+
+/* Trending = wide cinematic backdrop cards. */
+.al-rail .ml-wide {
+    flex: 0 0 var(--al-card-w, 320px);
+    width: var(--al-card-w, 320px);
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+}
+.ml-wide-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.ml-wide-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg,
+        rgba(0, 0, 0, 0.92) 0%,
+        rgba(0, 0, 0, 0.45) 45%,
+        rgba(0, 0, 0, 0.08) 100%);
+}
+.ml-wide-info {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 24px 12px 11px;
+}
+.ml-wide-title {
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.22;
+    font-weight: 500;
+    color: #fff;
+}
+.ml-wide-info .ml-card-meta {
+    font-size: 0.68rem;
+    gap: 8px;
+}
+.ml-wide-info .ml-genre {
+    font-size: 0.58rem;
+    background: rgba(255, 255, 255, 0.15);
+}
+.ml-wide .vwl-add-btn {
+    right: 7px;
+    top: 7px;
+}
+
+/* Grid + list browse. */
+#mlGrid.al-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 16px;
+    align-items: start;
+}
+#mlGrid .al-poster {
+    width: 100%;
+}
+.ml-row .al-row-title {
+    white-space: nowrap;
+}
+
+/* Category loading tiles. */
+.ml-cat-loading {
+    pointer-events: none;
+    background: linear-gradient(90deg,
+        rgba(255, 255, 255, 0.04) 25%,
+        rgba(255, 255, 255, 0.09) 50%,
+        rgba(255, 255, 255, 0.04) 75%);
+    background-size: 300% 100%;
+    animation: ml-shimmer 1.5s infinite linear;
+}
+.ml-rail-skeleton {
+    overflow: hidden;
+}
+.ml-rail-skel-card {
+    flex: 0 0 170px;
+    width: 170px;
+    aspect-ratio: 2 / 3;
+    height: auto;
+}
+.ml-rail-wide .ml-rail-skel-card {
+    flex-basis: 320px;
+    width: 320px;
+    aspect-ratio: 16 / 9;
+}
+
+/* Unreachable fallback. */
+.ml-fallback {
+    padding: 46px 16px;
+    text-align: center;
+    border: 1px solid var(--vw-border, rgba(255, 255, 255, 0.08));
+    border-radius: 14px;
+    background: var(--vw-panel, rgba(255, 255, 255, 0.03));
+    margin: 12px 0;
+}
+.ml-fallback[hidden] {
+    display: none !important;
+}
+.ml-fallback-title {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    color: var(--vw-text-strong, #fff);
+}
+.ml-fallback-sub {
+    margin: 0 0 16px;
+    font-size: 0.82rem;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.58));
+}
+.ml-retry {
+    height: 34px;
+    padding: 0 18px;
+    border-radius: 99px;
+    border: 1px solid var(--vw-chip-border, rgba(255, 255, 255, 0.16));
+    background: var(--vw-chip-bg, rgba(255, 255, 255, 0.08));
+    color: var(--vw-text, #eaeaea);
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+.ml-retry:hover {
+    background: var(--vw-hover-strong, rgba(255, 255, 255, 0.14));
+    color: var(--vw-text-strong, #fff);
+}
+
+.ml-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 90px;
+    transform: translateX(-50%) translateY(6px);
+    z-index: 1000001;
+    padding: 8px 18px;
+    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(22, 22, 22, 0.94);
+    color: #f2f2f2;
+    font-size: 0.8rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.ml-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+
+/* TV player sidebar: seasons + episodes (mirrors the anime episode panel). */
+.ml-side-label {
+    margin: 2px 0 8px;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--vw-muted, rgba(255, 255, 255, 0.6));
+}
+#episodeListContainer .ml-side-ep {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+#episodeListContainer .ml-side-ep .ep-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.86rem;
+}
+#episodeListContainer .ml-side-ep .ep-num {
+    flex: none;
+    opacity: 0.62;
+    font-size: 0.72rem;
+}
+.ml-side-status {
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    background: rgba(127, 127, 127, 0.12);
+    color: var(--vw-muted, rgba(255, 255, 255, 0.62));
+    font-size: 0.8rem;
+}
+@keyframes ml-shimmer {
+    0% { background-position: 300% 0; }
+    100% { background-position: -300% 0; }
+}
+
+@media (max-width: 768px) {
+    .ml-head .al-title {
+        white-space: normal;
+    }
+    .ml-controls {
+        justify-content: flex-start;
+    }
+    .ml-seg {
+        order: -1;
+    }
+    .ml-seg-btn {
+        padding: 0 12px;
+        font-size: 0.75rem;
+    }
+    #mlGrid.al-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 12px;
+    }
+    .al-rail .ml-wide {
+        flex-basis: 250px;
+        width: 250px;
+    }
+    .ml-card-info {
+        padding: 24px 7px 7px;
+    }
+    .ml-card-title {
+        font-size: 0.68rem;
+    }
+    .ml-card-meta {
+        font-size: 0.56rem;
+        gap: 5px;
+    }
+    .ml-genre {
+        font-size: 0.5rem;
+        max-width: 72px;
+    }
+}
+
+@media (max-width: 560px) {
+    .ml-head {
+        top: 68px;
+    }
+}

@@ -1,0 +1,181 @@
+/* =====================================================
+   Virowatch safe UI layer
+   The previous motion bundle (entry animations, hero
+   animations, card lifts/zooms, ripples, count bumps,
+   etc.) was removed because it hid content and cropped
+   cards. This layer only:
+   1. restores elements hidden by legacy simpleAppear,
+   2. cancels the remaining hover transform crops,
+   3. keeps simple colour/shadow transitions,
+   4. removes the settings-nav horizontal scrollbar.
+   ===================================================== */
+
+/* 1. Legacy theme hides these until simpleAppear finishes; show at once. */
+.movie-item,
+.button,
+.episode,
+#seasonSelector,
+#epRangeSelector {
+  opacity: 1 !important;
+  animation: none !important;
+}
+
+/* No entry animations on cards/rails/hero/episodes/player chrome. */
+.poster,
+.movie-item,
+.al-card,
+.ml-card,
+.ml-wide,
+.wl-hero,
+.wl-hero-track,
+.wl-hero-slide,
+.wl-hero-body,
+.wl-hero-img,
+.wl-hero-arrow,
+.wl-hero-dot,
+.wl-cw-card,
+.episode,
+.rail-item,
+.player,
+.sidebar,
+.modal-header,
+.modal-body {
+  animation: none !important;
+}
+.poster { opacity: 1; }
+
+/* 2. No hover translation/scale crops on cards, images, rails, hero. */
+.poster:hover,
+.movie-item:hover,
+.al-card:hover,
+.ml-card:hover,
+.ml-wide:hover,
+.al-cat:hover,
+.al-cat:hover img,
+.vw-live-card:hover,
+.vw-live-card:hover::before,
+.vwd-rel-card:hover,
+.vwd-cast-card:hover,
+.vwd-poster:hover,
+.wl-cw-card:hover,
+.wl-hero-slide:hover,
+.wl-hero-slide:hover .wl-hero-body,
+.wl-hero-img,
+.sg-card:hover,
+.vw-pal-action:hover,
+.vw-pal-result:hover,
+.vw-pal-chip:hover,
+.vw-pal-feature-card:hover,
+.vw-pal-feature-card:hover img,
+.vw-live-card:hover,
+.rail-item:hover,
+.cw-row:hover,
+.cw-item:hover,
+.cw-wl:hover,
+.cw-wl:hover svg,
+.vwl-item:hover,
+.wl-seeall:hover,
+.vwLive-row:hover,
+.vwair-row:hover,
+.al-row:hover,
+.ml-side-ep:hover,
+.vwh-tag:hover,
+.vwd-tag:hover,
+.vwd-badge:hover,
+.vwd-rate-star:hover,
+.vw-rate-hit:hover,
+.vwnet-retry:hover,
+.vws-logo:hover,
+.vwcmt-actn:hover,
+.vwcmt-vote:hover,
+.vwsoc-emoji:hover {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+  rotate: none !important;
+}
+
+/* Watchlist hero arrows use translateY(-50%) for centring: keep that,
+   drop only the added scale/translate/rotate motions. */
+.wl-hero-arrow:hover,
+.wl-hero-arrow:active,
+.wl-hero-dot:hover,
+.wl-hero-dot.active {
+  translate: none !important;
+  scale: none !important;
+  rotate: none !important;
+}
+
+/* 3. Simple press/colour feedback on controls (no movement/rotation). */
+:is(button, a.button, .button, .btn-primary, .btn-ghost, .vws-close,
+  .vws-back, .modal-back-btn, .vwair-close, .vws-navlink, .wl-tab,
+  .wl-view-btn, .wl-hero-dot, .wl-search-clear, .wl-status-opt,
+  .wl-cal-nav, .wl-cal-pick, .wl-cal-back, .wl-cal-opt, .wl-cal-day,
+  .al-pill, .ml-pill, .ml-seg-btn, .al-menu-item, .al-sort-btn,
+  .ml-sort-btn, .al-rand-btn, .ml-rand-btn, .al-view-btn,
+  .vw-player-icon-btn, .vw-player-tvbtn, .vw-player-menu-row,
+  .vw-player-menu-option, .vwLive-chev, .vwLive-seeall, .sg-btn,
+  .sg-card, .app-sidebar-import-btn, .vwl-item-remove, .vw-pal-action,
+  .vw-pal-chip, .vw-pal-result, .vwd-btn, .vwd-close, .vwd-rel-arrow,
+  .vwcmt-btn, .vwcmt-act, .vwsoc-ibtn, .vwsoc-tab) {
+  transition: background-color 0.16s ease, color 0.16s ease,
+    border-color 0.16s ease, box-shadow 0.18s ease, opacity 0.16s ease !important;
+}
+
+:is(button, a.button, .button, .btn-primary, .btn-ghost, .vws-close,
+  .vws-back, .modal-back-btn, .vwair-close, .vws-navlink, .wl-tab,
+  .wl-view-btn, .wl-search-clear, .wl-status-opt, .wl-cal-nav,
+  .wl-cal-pick, .wl-cal-back, .wl-cal-opt, .wl-cal-day, .al-pill,
+  .ml-pill, .ml-seg-btn, .al-menu-item, .al-sort-btn, .ml-sort-btn,
+  .al-rand-btn, .ml-rand-btn, .al-view-btn, .vw-player-icon-btn,
+  .vw-player-tvbtn, .vw-player-menu-row, .vw-player-menu-option,
+  .vwLive-chev, .vwLive-seeall, .sg-btn, .sg-card,
+  .app-sidebar-import-btn, .vwl-item-remove, .vw-pal-action,
+  .vw-pal-chip, .vw-pal-result, .vwd-btn, .vwd-close, .vwd-rel-arrow,
+  .vwcmt-btn, .vwcmt-act, .vwsoc-ibtn, .vwsoc-tab):hover,
+:is(button, a.button, .button, .btn-primary, .btn-ghost, .vws-close,
+  .vws-back, .modal-back-btn, .vwair-close, .vws-navlink, .wl-tab,
+  .wl-view-btn, .wl-search-clear, .wl-status-opt, .wl-cal-nav,
+  .wl-cal-pick, .wl-cal-back, .wl-cal-opt, .wl-cal-day, .al-pill,
+  .ml-pill, .ml-seg-btn, .al-menu-item, .al-sort-btn, .ml-sort-btn,
+  .al-rand-btn, .ml-rand-btn, .al-view-btn, .vw-player-icon-btn,
+  .vw-player-tvbtn, .vw-player-menu-row, .vw-player-menu-option,
+  .vwLive-chev, .vwLive-seeall, .sg-btn, .sg-card,
+  .app-sidebar-import-btn, .vwl-item-remove, .vw-pal-action,
+  .vw-pal-chip, .vw-pal-result, .vwd-btn, .vwd-close, .vwd-rel-arrow,
+  .vwcmt-btn, .vwcmt-act, .vwsoc-ibtn, .vwsoc-tab):active {
+  transform: none !important;
+  translate: none !important;
+  scale: none !important;
+  rotate: none !important;
+}
+
+/* Cards keep only quiet shadow/border transitions. */
+:is(.poster, .movie-item, .al-card, .ml-card, .ml-wide, .wl-cw-card) {
+  transition: border-color 0.16s ease, box-shadow 0.18s ease,
+    background-color 0.16s ease, opacity 0.16s ease !important;
+}
+
+/* 4. Settings sidebars/menus: no horizontal overflow/scrollbar. */
+#vwSettingsNav,
+.vws-page-nav,
+.vws-page-navlist,
+.vws-body {
+  overflow-x: hidden;
+}
+
+/* Smooth scroll only where the app explicitly asks for it in JS; no global
+   smooth-scroll rule here. */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
