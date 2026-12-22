@@ -64,6 +64,7 @@
   var wlApplyingRemote = false;
   var wlFlushTid = null;
   var wlSynced = {}; // key -> updated_at last confirmed by server
+  var wlPendingDel = {}; // key -> delete started locally; ignore pulls until ack
   var wlLastPullAt = 0;
   function wlSyncedStoreKey(uid) { return 'vwl_synced_' + uid; }
   function wlSyncedLoad(uid) {
@@ -129,30 +130,44 @@
     if (!sess) return;
     var uid = wlUserId();
     var list = getList();
-    var dirty = list.filter(function (it) { return (wlSynced[it.key] || 0) < (it.updatedAt || 0); });
-    var gone = Object.keys(wlSynced).filter(function (k) {
-      return !list.some(function (i) { return i.key === k; });
+    var have = keysOf(list);
+    var entries = list.filter(function (it) {
+      return (wlSynced[it.key] || 0) < (it.updatedAt || 0);
+    }).map(wlToServer);
+    var now = Date.now();
+    var deleting = {};
+    Object.keys(wlSynced).forEach(function (k) {
+      if (have.has(k)) return;
+      deleting[k] = true;
     });
+    Object.keys(wlPendingDel).forEach(function (k) {
+      if (!have.has(k)) deleting[k] = true;
+    });
+    Object.keys(deleting).forEach(function (k) {
+      // Bulk tombstones replace one DELETE per removed title; slow serial
+      // deletes made bulk removals crawl and hammered the auth bridge.
+      entries.push({ key: k, deleted: 1, updated_at: Math.max(now, (wlSynced[k] || 0) + 1, wlPendingDel[k] || 0) });
+    });
+    if (!entries.length) return Promise.resolve();
     var chain = Promise.resolve();
-    if (dirty.length) {
-      chain = chain.then(function () {
-        return fetch(wlBase() + '/vc-watchlist/bulk', {
-          method: 'POST', cache: 'no-store',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sess },
-          body: JSON.stringify({ entries: dirty.map(wlToServer) }),
-        }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-          ((d && d.entries) || []).forEach(function (e) { wlSynced[e.key] = e.updated_at; });
-          if (d && d.entries && d.entries.length) wlSyncedSave(uid);
-        }).catch(function () {});
-      });
+    for (var off = 0; off < entries.length; off += 400) {
+      (function (chunk) {
+        chain = chain.then(function () {
+          return fetch(wlBase() + '/vc-watchlist/bulk', {
+            method: 'POST', cache: 'no-store',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + sess },
+            body: JSON.stringify({ entries: chunk }),
+          }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            ((d && d.entries) || []).forEach(function (e) {
+              if (!e) return;
+              if (e.deleted) { delete wlSynced[e.key]; delete wlPendingDel[e.key]; }
+              else { wlSynced[e.key] = e.updated_at; delete wlPendingDel[e.key]; }
+            });
+            if (d && d.entries && d.entries.length) wlSyncedSave(uid);
+          }).catch(function () {});
+        });
+      })(entries.slice(off, off + 400));
     }
-    gone.forEach(function (k) {
-      chain = chain.then(function () {
-        return fetch(wlBase() + '/vc-watchlist/' + encodeURIComponent(k), {
-          method: 'DELETE', headers: { Authorization: 'Bearer ' + sess }, cache: 'no-store',
-        }).then(function () { delete wlSynced[k]; wlSyncedSave(uid); }).catch(function () {});
-      });
-    });
     return chain;
   }
   function wlPull() {
@@ -172,14 +187,18 @@
       try {
         var list = getList();
         var changed = false;
+        var indexByKey = {};
+        list.forEach(function (i, n) { indexByKey[i.key] = n; });
         d.entries.forEach(function (s) {
-          var idx = -1;
-          list.forEach(function (i, n) { if (i.key === s.key) idx = n; });
+          if (!s.deleted && wlPendingDel[s.key]) return;
+          var idx = indexByKey[s.key] == null ? -1 : indexByKey[s.key];
           var local = idx >= 0 ? list[idx] : null;
           if (s.deleted) {
             if (local && s.updated_at >= (local.updatedAt || 0)) { list.splice(idx, 1); changed = true; }
           } else if (!local) {
             list.unshift(wlFromServer(s));
+            for (var ik in indexByKey) indexByKey[ik]++;
+            indexByKey[s.key] = 0;
             changed = true;
           } else if (s.updated_at >= (local.updatedAt || 0)) {
             var merged = wlFromServer(s);
@@ -187,7 +206,8 @@
             list[idx] = merged;
             changed = true;
           }
-          wlSynced[s.key] = Math.max(wlSynced[s.key] || 0, s.updated_at);
+          if (s.deleted) { delete wlSynced[s.key]; delete wlPendingDel[s.key]; }
+          else wlSynced[s.key] = Math.max(wlSynced[s.key] || 0, s.updated_at);
         });
         if (changed) {
           localStorage.setItem(STORE_KEY, JSON.stringify(list));
@@ -480,6 +500,8 @@
     var list = getList();
     var next = list.filter(function (i) { return !drop[i.key]; });
     if (next.length === list.length) return 0;
+    var removedKeys = list.filter(function (i) { return drop[i.key]; }).map(function (i) { return i.key; });
+    markPendingDelMany(removedKeys);
     setList(next);
     refreshSidebar();
     return list.length - next.length;
@@ -557,8 +579,15 @@
     return changed;
   };
 
+  function markPendingDel(key) {
+    if (wlSynced[key] && !wlPendingDel[key]) wlPendingDel[key] = Date.now();
+  }
+  function markPendingDelMany(keys) {
+    (keys || []).forEach(markPendingDel);
+  }
   function removeItem(key) {
     var removed = getList().find(function (i) { return i.key === key; });
+    markPendingDel(key);
     setList(getList().filter(function (i) { return i.key !== key; }));
     refreshSidebar();
     if (removed && window.vwAniListPush) window.vwAniListPush('remove', removed);
