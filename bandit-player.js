@@ -1496,10 +1496,23 @@
             fragLoadingMaxRetry: 4,
             xhrSetup: function (xhr, url) {
               if (!/\/api\/vw\//.test(url || '')) return;
-              for (var k in hlsAuthHeaders) {
-                if (hlsAuthHeaders[k]) {
-                  try { xhr.setRequestHeader(k, hlsAuthHeaders[k]); } catch (_) {}
+              var applyAuth = function () {
+                if (xhr.readyState < 1) return; // must run after open()
+                for (var k in hlsAuthHeaders) {
+                  if (hlsAuthHeaders[k]) {
+                    try { xhr.setRequestHeader(k, hlsAuthHeaders[k]); } catch (_) {}
+                  }
                 }
+              };
+              applyAuth();
+              if (!xhr._vwAuthHooked) {
+                xhr._vwAuthHooked = true;
+                var origOpen = xhr.open;
+                xhr.open = function () {
+                  var r = origOpen.apply(xhr, arguments);
+                  applyAuth();
+                  return r;
+                };
               }
             },
           });
