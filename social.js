@@ -1323,6 +1323,13 @@
     }
     var me = myId();
     var peerId = state.active.id;
+    // Decrypt in parallel; awaiting one message at a time serialized 100 ECDH
+    // opens and made long conversations feel slow to open.
+    var plainByIndex = await Promise.all(msgs.map(function (m) {
+      return decryptMessageCached(m.mine ? peerId : String(m.from || peerId), m);
+    }));
+    var plainById = {};
+    msgs.forEach(function (m, idx) { plainById[String(m.id)] = plainByIndex[idx]; });
     var lastDay = "", lastFrom = "", lastTs = 0;
     var rendered = [];
     for (var i = 0; i < msgs.length; i++) {
@@ -1346,13 +1353,13 @@
         row.appendChild(who);
       }
       var bub = h("div", "vwsoc-bub");
-      var plain = await decryptMessageCached(senderId, m);
+      var plain = plainByIndex[i];
       if (m.replyTo) {
         var ref = h("div", "vwsoc-replyref");
         var parent = msgs.find(function (x) { return String(x.id) === String(m.replyTo); });
         var refText = "Message";
         if (parent) {
-          var pp = await decryptMessageCached(parent.mine ? peerId : String(parent.from || peerId), parent);
+          var pp = plainById[String(parent.id)];
           refText = (pp && !pp.failed) ? (pp.kind === "gif" ? "GIF" : String(pp.text || "")) : "Message";
         }
         ref.textContent = "↩ " + String(refText).slice(0, 90);
