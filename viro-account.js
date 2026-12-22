@@ -1426,12 +1426,14 @@
       });
       wb.appendChild(el("div", "vwa-wlcount",
         "Showing all " + items.length + " of " + items.length + " titles"));
+      // Buckets already partition every entry (favorites are excluded from
+      // the three status buckets); rendering a full "All titles" copy doubled
+      // the tile/image DOM and made large watchlists feel sluggish.
       [
         ["Favorites", favorites],
         ["Watching", buckets.watching],
         ["Watched", buckets.watched],
         ["Plan to watch", buckets.plan],
-        ["All titles", items],
       ].forEach(function (pair) {
         var sec = watchSection(pair[0], pair[1], meta, favorites);
         if (sec) wb.appendChild(sec);
