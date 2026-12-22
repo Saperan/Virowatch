@@ -316,7 +316,7 @@
     }
 
     // ── Play/Pause ───────────────────────────────────────────────
-    function togglePlay() { if (video.paused) video.play(); else video.pause(); }
+    function togglePlay() { if (video.paused) video.play().catch(function () {}); else video.pause(); }
     playBtn.addEventListener("click", (e) => { e.stopPropagation(); togglePlay(); });
     video.addEventListener("play", () => { playIcon.style.display = "none"; pauseIcon.style.display = ""; });
     video.addEventListener("pause", () => { playIcon.style.display = ""; pauseIcon.style.display = "none"; });
