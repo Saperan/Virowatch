@@ -925,6 +925,9 @@
     watchBtn.addEventListener("click", function () {
       closeDetail();
       hide();
+      if (window.vwAccount && typeof window.vwAccount.close === "function") {
+        try { window.vwAccount.close(); } catch (_) {}
+      }
       // Movies/TV with a real TMDB key go straight to the direct player.
       // Other surfaces keep their own click behaviour.
       if ((kind === "movie-id" || kind === "tv-id") &&
@@ -1385,6 +1388,41 @@
     var p = document.createElement("p");
     p.textContent = title || "";
     el.appendChild(p);
+    return metaFor(el)
+      .then(function (meta) {
+        if (!meta) return false;
+        openDetail(el, meta);
+        return true;
+      })
+      .catch(function () { return false; });
+  };
+
+  // Watchlist/profile cards carry local items ({key,cat,title,image}) rather
+  // than library DOM; open the same detail modal and let its Watch button
+  // invoke the caller's play handler.
+  window.vwOpenWatchlistDetail = function (item, onPlay) {
+    if (!item || !item.key) return Promise.resolve(false);
+    var key = String(item.key);
+    var el = document.createElement("div");
+    el.className = "vidnest-card";
+    el.style.display = "none";
+    var img = document.createElement("img");
+    img.alt = item.title || "";
+    img.src = item.image || "";
+    el.appendChild(img);
+    var p = document.createElement("p");
+    p.textContent = item.title || "";
+    el.appendChild(p);
+    if (/^VD[MT]_/.test(key)) {
+      el.dataset.movie = key;
+      el.dataset.cat = key.indexOf("VDT_") === 0 ? "shows" : "movies";
+    } else {
+      el.dataset.movie = key;
+      el.dataset.cat = "anime";
+    }
+    el.addEventListener("click", function () {
+      if (typeof onPlay === "function") onPlay();
+    });
     return metaFor(el)
       .then(function (meta) {
         if (!meta) return false;

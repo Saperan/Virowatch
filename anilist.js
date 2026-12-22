@@ -82,6 +82,7 @@
     auth = a;
     if (a) localStorage.setItem(LS_KEY, JSON.stringify(a));
     else localStorage.removeItem(LS_KEY);
+    try { window.dispatchEvent(new CustomEvent('vw-anilist-changed')); } catch (_) {}
   }
 
   /* ─────────────────────────────────────────────────────
@@ -428,6 +429,7 @@
     } finally {
       syncing = false;
       renderModal();
+      try { window.dispatchEvent(new CustomEvent('vw-anilist-changed')); } catch (_) {}
     }
   }
 
@@ -517,12 +519,14 @@
     return overlay;
   }
 
-  function openModal() {
+  function openModal(opts) {
     ensureModal();
     renderModal();
     overlay.classList.add('vws-open');
     overlay.setAttribute('aria-hidden', 'false');
-    if (window.vwSettingsClose) window.vwSettingsClose(); // one popup at a time
+    if (!(opts && opts.keepSettings) && window.vwSettingsClose) {
+      window.vwSettingsClose(); // one popup at a time
+    }
   }
   function closeModal() {
     if (!overlay) return;
@@ -760,6 +764,15 @@
     if (btn) btn.addEventListener('click', toggleModal);
     window.vwAniListOpen = openModal;
     window.vwAniListClose = closeModal;
+    window.vwAniListState = function () {
+      return (auth && auth.userId) ? {
+        userId: auth.userId,
+        name: auth.name || 'AniList user',
+        avatar: auth.avatar || '',
+      } : null;
+    };
+    window.vwAniListSync = function () { return syncNow(); };
+    window.vwAniListLogout = function () { logout(); };
     updateRail();
     window.addEventListener('vw-kq-changed', function () { renderModal(); });
     window.addEventListener('vw-account-changed', updateRail);

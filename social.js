@@ -11,6 +11,8 @@
 (function () {
   "use strict";
 
+  // Friends/chat stay parked until the VPS relay is fast and reliable.
+  var FRIENDS_DISABLED = true;
   var LS_ACCOUNT = "vw_account";
   var CHAT_KEY_PREFIX = "vw_chat_key_v1_";
   var POLL_OPEN_MS = 3000;
@@ -592,6 +594,8 @@
     s.id = "vwSocialCss";
     s.textContent = `
 #railSocialBtn{position:relative}
+#railSocialBtn.is-disabled{opacity:.34;filter:grayscale(1);cursor:not-allowed}
+#railSocialBtn.is-disabled:hover{background:none;color:inherit}
 #railSocialBadge{min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:#e5566a;color:#fff;font-size:.6rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin-left:auto}
 .vwsoc-modal{display:flex;flex-direction:column;width:min(500px,95vw);height:min(720px,90vh);padding:0;overflow:hidden;background:var(--vw-panel,#15151d);border:1px solid var(--vw-border-strong,rgba(255,255,255,.13));border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.55)}
 .vwsoc-top{display:flex;align-items:center;gap:6px;padding:10px 12px;flex:0 0 auto;border-bottom:1px solid var(--vw-border,rgba(255,255,255,.08));background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0));min-height:46px}
@@ -857,6 +861,7 @@
   }
 
   function openModal() {
+    if (FRIENDS_DISABLED) return;
     ensureModal();
     if (window.vwSettingsClose) window.vwSettingsClose();
     modal.classList.add("vws-open");
@@ -1858,12 +1863,15 @@
     b.type = "button";
     b.id = "railSocialBtn";
     b.className = "rail-item";
-    b.title = "Friends & messages";
+    b.title = "Friends & messages — coming soon";
+    b.disabled = true;
+    b.classList.add("is-disabled");
+    b.setAttribute("aria-disabled", "true");
     b.innerHTML =
       '<span class="icon" id="railSocialIcon">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="9" cy="8" r="3"/><path d="M3.5 20c0-3.1 2.5-5.5 5.5-5.5s5.5 2.4 5.5 5.5"/><path d="M16 5.4a3 3 0 0 1 0 5.4M17.6 14.3c2 .6 3.4 2.3 3.4 4.4"/></svg>' +
       '</span><span class="rail-label">Friends</span><span id="railSocialBadge" class="vwsoc-rbadge" style="display:none"></span>';
-    b.addEventListener("click", openModal);
+    b.addEventListener("click", function (e) { e.preventDefault(); });
     anchor.parentNode.insertBefore(b, anchor);
     updateBadge();
   }
@@ -1893,6 +1901,7 @@
   }
 
   function onAccountChanged() {
+    if (FRIENDS_DISABLED) return;
     var prev = state.vcc.id;
     var now = myId();
     if (prev && prev !== now) { forgetChatKeys(); resetForAccount(); }
@@ -1940,6 +1949,11 @@
   /* ── init ───────────────────────────────────────────────────────── */
 
   function init() {
+    if (FRIENDS_DISABLED) {
+      try { css(); } catch (_) {}
+      ensureRailBtn();
+      return;
+    }
     if (!attachChatUnlock()) setTimeout(attachChatUnlock, 1200);
     ensureRailBtn();
     if (loggedIn()) {

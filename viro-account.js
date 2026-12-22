@@ -374,11 +374,22 @@
 
   // Only called when the user ticks "also update on Virobox"; the stored
   // custom status is restored when playback clears.
+  function restoreWatchingStatus(prev) {
+    if (!state || !state.session || prev === null || prev === undefined) return Promise.resolve();
+    return api("/vc-chat/auth/statustext", { text: prev }, { session: session() })
+      .then(function () {
+        try { localStorage.removeItem(WATCH_PREV_KEY); } catch (_) {}
+        patchLocalUser({ customStatus: prev });
+        refreshHeaderPill();
+      });
+  }
+
   function pushWatchingStatus() {
-    if (!prefOn(WATCH_PUSH_KEY) || !prefOn(WATCH_PREF_KEY)) return Promise.resolve();
+    if (!prefOn(WATCH_PUSH_KEY)) return Promise.resolve();
     var w = watchingNow();
     var prev = watchingPrev();
     if (w && w.title) {
+      if (!prefOn(WATCH_PREF_KEY)) return Promise.resolve();
       if (prev === null) {
         var mine = String((mergedUser() && mergedUser().customStatus) || "");
         try { localStorage.setItem(WATCH_PREV_KEY, mine); } catch (_) {}
@@ -387,12 +398,26 @@
         .then(function () { patchLocalUser({ customStatus: "Watching " + w.title }); });
     }
     if (prev === null) return Promise.resolve();
-    return api("/vc-chat/auth/statustext", { text: prev }, { session: session() })
-      .then(function () {
-        try { localStorage.removeItem(WATCH_PREV_KEY); } catch (_) {}
-        patchLocalUser({ customStatus: prev });
-        refreshHeaderPill();
-      });
+    return restoreWatchingStatus(prev);
+  }
+
+  // A closed/crashed tab or an old push could leave the ViroBox custom status
+  // as "Watching ..." forever; reconcile it on next load when playback isn't
+  // actually open.
+  function reconcileWatchingStatus() {
+    if (!state || !state.session) return;
+    var w = watchingNow();
+    var prev = watchingPrev();
+    if (prev !== null && !w) {
+      restoreWatchingStatus(prev).catch(function () {});
+      return;
+    }
+    if (w) return;
+    var u = mergedUser();
+    var cs = String((u && u.customStatus) || "");
+    if (/^Watching\s/.test(cs)) {
+      restoreWatchingStatus("").catch(function () {});
+    }
   }
 
   function vcMedia(id) {
@@ -493,6 +518,11 @@
       if (typeof m.name === "string") return m.name;
     }
     return "";
+  }
+
+  function anilistLinked() {
+    try { return window.vwAniListState ? window.vwAniListState() : null; }
+    catch (_) { return null; }
   }
 
   function watchlistPrivate(u) {
@@ -1224,7 +1254,9 @@
   }
 
   function watchTile(it) {
-    var tile = el("div", "vwa-tile");
+    var tile = el("div", "vwa-tile vwa-tile-click");
+    tile.setAttribute("role", "button");
+    tile.tabIndex = 0;
     var src = mediaUrl(firstValue(it, POSTER_KEYS));
     if (src) {
       var img = document.createElement("img");
@@ -1240,7 +1272,75 @@
     var title = itemTitle(it);
     tile.appendChild(el("div", "vwa-watch-cap", title || "Untitled"));
     if (title) tile.title = title;
+    tile.addEventListener("click", function () { openProfileItemInfo(it); });
+    tile.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openProfileItemInfo(it); }
+    });
     return tile;
+  }
+
+  function profileTypeOf(it) {
+    if (it && (it.cat === "anime" || /^ANI_/.test(String(it.key || "")))) return "anime";
+    if (it && (it.cat === "shows" || /^VDT_/.test(String(it.key || "")))) return "tv";
+    return "movies";
+  }
+
+  function profileWlFmtDate(s) {
+    if (!s) return "";
+    var d = new Date(String(s) + "T12:00:00");
+    if (isNaN(d.getTime())) return String(s);
+    return d.toLocaleDateString([], { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  function profileWlDatesLine(it) {
+    var bits = [];
+    var a = profileWlFmtDate(it && it.startedAt);
+    var b = profileWlFmtDate(it && it.completedAt);
+    if (a) bits.push("Started " + a);
+    if (b) bits.push("Finished " + b);
+    return bits.join(" · ");
+  }
+
+  function profileWlProgress(it) {
+    var p = it && it.progress;
+    if (!p || !(Number(p.dur_s) > 0) || p.pos_s == null) return 0;
+    var frac = Math.max(0, Math.min(1, Number(p.pos_s) / Number(p.dur_s)));
+    var total = Number(p.total_eps) || 1;
+    if (total > 1 && p.ep != null) return ((Number(p.ep) + frac) / total) * 100;
+    return frac * 100;
+  }
+
+  function playWatchlistItem(it) {
+    if (!it) return;
+    var key = String(it.key || "");
+    var aniId = it.aniId || (/^ANI_(\d+)$/.exec(key) || [])[1];
+    if (aniId && typeof window.openAnikotoById === "function") {
+      window.openAnikotoById(aniId);
+      return;
+    }
+    if (/^VD[MT]_/.test(key) && typeof window.openVidnestById === "function") {
+      window.openVidnestById(key);
+      return;
+    }
+    if (typeof window.viroPlay === "function") window.viroPlay(it.cat, key);
+  }
+
+  function openProfileItemInfo(it) {
+    if (!it || !it.key) return;
+    var fallback = function () {
+      if (/^VD[MT]_/.test(String(it.key)) && window.vwOpenTmdbDetail) {
+        return window.vwOpenTmdbDetail(it.key, itemTitle(it));
+      }
+      playWatchlistItem(it);
+      return Promise.resolve(false);
+    };
+    if (typeof window.vwOpenWatchlistDetail === "function") {
+      Promise.resolve(window.vwOpenWatchlistDetail(it, function () { playWatchlistItem(it); }))
+        .then(function (ok) { if (!ok) fallback(); })
+        .catch(function () { fallback(); });
+      return;
+    }
+    fallback();
   }
 
   function watchCard() {
@@ -1334,74 +1434,64 @@
     box.appendChild(grid);
   }
 
-  function watchItem(it, meta, favIndex, favCount) {
-    var wrap = el("div", "vwa-item");
-    wrap.appendChild(watchTile(it));
-    var state = watchStateOf(it, meta);
-    var ctl = el("div", "vwa-item-ctl");
-    var sel = el("select", "vwa-tsel");
-    sel.title = "Watch status";
-    sel.setAttribute("aria-label", "Watch status for " + (itemTitle(it) || "this title"));
-    [["favorite", "Favorite"], ["watching", "Watching"], ["watched", "Watched"], ["plan", "Plan"]]
-      .forEach(function (pair) {
-        var o = document.createElement("option");
-        o.value = pair[0];
-        o.textContent = pair[1];
-        sel.appendChild(o);
-      });
-    sel.value = state;
-    sel.addEventListener("change", function () {
-      setWatchState(it.key, sel.value);
-      render();
-    });
-    ctl.appendChild(sel);
-    if (state === "favorite") {
-      var up = el("button", "vwa-rank", "↑");
-      up.type = "button";
-      up.title = "Rank up";
-      up.setAttribute("aria-label", "Rank favorite up");
-      up.disabled = favIndex <= 0;
-      up.addEventListener("click", function () {
-        moveFavorite(currentWatchItems, it.key, -1);
-        render();
-      });
-      var down = el("button", "vwa-rank", "↓");
-      down.type = "button";
-      down.title = "Rank down";
-      down.setAttribute("aria-label", "Rank favorite down");
-      down.disabled = favIndex >= favCount - 1;
-      down.addEventListener("click", function () {
-        moveFavorite(currentWatchItems, it.key, 1);
-        render();
-      });
-      ctl.appendChild(up);
-      ctl.appendChild(down);
-    }
-    wrap.appendChild(ctl);
+  var currentWatchItems = [];
+  var profileWlType = "all";
+  var profileWlQuery = "";
+
+  function profileWlStars(rating) {
+    var n = Number(rating) || 0;
+    if (n <= 0) return null;
+    var wrap = el("span", "vwa-wl-rate");
+    wrap.appendChild(document.createTextNode("★ " + n.toFixed(1)));
     return wrap;
   }
 
-  var currentWatchItems = []; // last rendered list, for favorite re-ranking
-
-  function watchSection(title, items, meta, favorites) {
-    if (!items.length) return null;
-    var sec = el("section", "vwa-wlsec");
-    var head = el("div", "vwa-wlsec-head");
-    head.appendChild(el("h4", "vwa-wlsec-title", title));
-    head.appendChild(el("span", "vwa-count", items.length + (items.length === 1 ? " title" : " titles")));
-    sec.appendChild(head);
-    var grid = el("div", "vwa-watch-grid");
-    items.forEach(function (it) {
-      var fi = -1;
-      for (var n = 0; n < favorites.length; n++) if (favorites[n].key === it.key) fi = n;
-      grid.appendChild(watchItem(it, meta, fi, favorites.length));
-    });
-    sec.appendChild(grid);
-    return sec;
+  function buildProfileWlCard(it) {
+    var cardEl = el("button", "vwa-wl-card");
+    cardEl.type = "button";
+    cardEl.title = itemTitle(it) || "Untitled";
+    var poster = el("div", "vwa-wl-poster");
+    var src = mediaUrl(firstValue(it, POSTER_KEYS));
+    if (src) {
+      var img = document.createElement("img");
+      img.src = src;
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.referrerPolicy = "no-referrer";
+      img.addEventListener("error", function () {
+        img.remove();
+        if (!poster.querySelector(".vwa-poster-empty")) poster.appendChild(el("div", "vwa-poster-empty"));
+      });
+      poster.appendChild(img);
+    } else {
+      poster.appendChild(el("div", "vwa-poster-empty"));
+    }
+    var kind = profileTypeOf(it);
+    poster.appendChild(el("span", "vwa-wl-type", kind === "anime" ? "Anime" : kind === "tv" ? "TV" : "Movie"));
+    cardEl.appendChild(poster);
+    var info = el("div", "vwa-wl-info");
+    info.appendChild(el("div", "vwa-wl-title", itemTitle(it) || "Untitled"));
+    var stars = profileWlStars(it.rating);
+    if (stars) info.appendChild(stars);
+    var dates = profileWlDatesLine(it);
+    if (dates) info.appendChild(el("div", "vwa-wl-dates", dates));
+    var pct = profileWlProgress(it);
+    if (pct > 0) {
+      var bar = el("div", "vwa-wl-bar");
+      var fill = document.createElement("i");
+      fill.style.width = Math.max(2, Math.round(pct)) + "%";
+      bar.appendChild(fill);
+      info.appendChild(bar);
+    }
+    cardEl.appendChild(info);
+    cardEl.addEventListener("click", function () { openProfileItemInfo(it); });
+    return cardEl;
   }
 
   function renderWatchlistTab(box, u) {
-    var c = card("Watchlist");
+    var countBadge = el("span", "vwa-count", "");
+    var c = card("Watchlist", countBadge);
     if (watchlistPrivate(u)) c.appendChild(el("div", "vwa-muted", "Only you can see this"));
     var wb = el("div", "vwa-watch-body");
     wb.appendChild(el("div", "anilist-hint", "Loading watchlist..."));
@@ -1412,32 +1502,93 @@
       currentWatchItems = items;
       wb.innerHTML = "";
       if (!items.length) {
-        wb.appendChild(el("div", "anilist-hint", "Nothing here yet"));
+        countBadge.textContent = "0 titles";
+        wb.appendChild(el("div", "vwa-wl-empty", "Nothing here yet — add titles from the watchlist page and they will show up here."));
         return;
       }
-      var meta = readWatchMeta();
-      var favorites = sortFavorites(items.filter(function (it) {
-        return watchStateOf(it, meta) === "favorite";
-      }), meta);
-      var buckets = { watching: [], watched: [], plan: [] };
-      items.forEach(function (it) {
-        var st = watchStateOf(it, meta);
-        if (st !== "favorite" && buckets[st]) buckets[st].push(it);
+      countBadge.textContent = items.length + (items.length === 1 ? " title" : " titles");
+      var tools = el("div", "vwa-wl-tools");
+      var searchWrap = el("div", "vwa-wl-search-wrap");
+      var ico = el("span", "vwa-wl-search-ico");
+      ico.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>';
+      var search = document.createElement("input");
+      search.className = "vwa-wl-search";
+      search.type = "text";
+      search.placeholder = "Search watchlist…";
+      search.value = profileWlQuery;
+      search.autocomplete = "off";
+      search.spellcheck = false;
+      search.setAttribute("aria-label", "Search watchlist");
+      var clear = el("button", "vwa-wl-search-clear", "×");
+      clear.type = "button";
+      clear.title = "Clear search";
+      clear.setAttribute("aria-label", "Clear search");
+      clear.style.display = profileWlQuery ? "" : "none";
+      searchWrap.appendChild(ico);
+      searchWrap.appendChild(search);
+      searchWrap.appendChild(clear);
+      tools.appendChild(searchWrap);
+      var seg = el("div", "vwa-seg vwa-wl-seg");
+      seg.setAttribute("role", "group");
+      seg.setAttribute("aria-label", "Filter watchlist by type");
+      [["all", "All"], ["anime", "Anime"], ["movies", "Movies"], ["tv", "TV Shows"]].forEach(function (pair) {
+        var b = el("button", "vwa-seg-opt" + (profileWlType === pair[0] ? " on" : ""), pair[1]);
+        b.type = "button";
+        b.dataset.type = pair[0];
+        b.setAttribute("aria-pressed", profileWlType === pair[0] ? "true" : "false");
+        b.addEventListener("click", function () {
+          profileWlType = pair[0];
+          seg.querySelectorAll(".vwa-seg-opt").forEach(function (x) {
+            var on = x === b;
+            x.classList.toggle("on", on);
+            x.setAttribute("aria-pressed", on ? "true" : "false");
+          });
+          draw();
+        });
+        seg.appendChild(b);
       });
-      wb.appendChild(el("div", "vwa-wlcount",
-        "Showing all " + items.length + " of " + items.length + " titles"));
-      // Buckets already partition every entry (favorites are excluded from
-      // the three status buckets); rendering a full "All titles" copy doubled
-      // the tile/image DOM and made large watchlists feel sluggish.
-      [
-        ["Favorites", favorites],
-        ["Watching", buckets.watching],
-        ["Watched", buckets.watched],
-        ["Plan to watch", buckets.plan],
-      ].forEach(function (pair) {
-        var sec = watchSection(pair[0], pair[1], meta, favorites);
-        if (sec) wb.appendChild(sec);
+      tools.appendChild(seg);
+      wb.appendChild(tools);
+      var metaLine = el("div", "vwa-wl-meta", "");
+      wb.appendChild(metaLine);
+      var grid = el("div", "vwa-wl-grid");
+      wb.appendChild(grid);
+
+      function draw() {
+        var q = profileWlQuery.trim().toLowerCase();
+        var list = items.filter(function (it) {
+          if (profileWlType !== "all" && profileTypeOf(it) !== profileWlType) return false;
+          if (!q) return true;
+          var hay = (itemTitle(it) + " " + String(it.key || "")).toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+        metaLine.textContent = list.length === items.length
+          ? "Showing all " + items.length + " " + (items.length === 1 ? "title" : "titles")
+          : "Showing " + list.length + " of " + items.length + " titles";
+        grid.innerHTML = "";
+        if (!list.length) {
+          var empty = el("div", "vwa-wl-empty");
+          empty.appendChild(el("b", null, "No matching titles"));
+          empty.appendChild(document.createTextNode("Try a different search or filter."));
+          grid.appendChild(empty);
+          return;
+        }
+        list.forEach(function (it) { grid.appendChild(buildProfileWlCard(it)); });
+      }
+
+      search.addEventListener("input", function () {
+        profileWlQuery = search.value;
+        clear.style.display = profileWlQuery ? "" : "none";
+        draw();
       });
+      clear.addEventListener("click", function () {
+        profileWlQuery = "";
+        search.value = "";
+        clear.style.display = "none";
+        draw();
+        search.focus();
+      });
+      draw();
     });
   }
 
@@ -2437,6 +2588,10 @@
       mountAvatar(av, u);
       copy.appendChild(el("span", "vws-aside-user-name", displayNameOf(u)));
       copy.appendChild(el("span", "vws-aside-user-handle", "@" + String(u.username || "")));
+      var aniAside = anilistLinked();
+      if (aniAside) {
+        copy.appendChild(el("span", "vws-aside-ani", "AniList: " + String(aniAside.name || "Connected")));
+      }
       row.appendChild(av);
       row.appendChild(copy);
       acct.appendChild(row);
@@ -2502,6 +2657,69 @@
     aside.appendChild(stats);
   }
 
+  function renderAniListLinkBlock() {
+    var host = settingsSite.links;
+    if (!host) return;
+    var block = host.querySelector("#vwsAniListLink");
+    if (!block) {
+      block = el("div", "vws-anilink");
+      block.id = "vwsAniListLink";
+      host.appendChild(block);
+    }
+    block.innerHTML = "";
+    var head = el("div", "vws-anilink-head");
+    head.appendChild(el("span", "vws-anilink-title", "AniList account"));
+    var st = anilistLinked();
+    head.appendChild(el("span", "vws-anilink-badge" + (st ? " on" : ""), st ? "Connected" : "Not linked"));
+    block.appendChild(head);
+    if (st) {
+      var row = el("div", "vws-anilink-acc");
+      if (st.avatar) {
+        var av = document.createElement("img");
+        av.className = "vws-anilink-av";
+        av.alt = "";
+        av.src = st.avatar;
+        row.appendChild(av);
+      }
+      var id = el("div", "vws-anilink-id");
+      id.appendChild(el("span", "vws-anilink-name", String(st.name || "AniList user")));
+      id.appendChild(el("span", "vws-anilink-sub", "Anime watchlist changes sync to AniList automatically."));
+      row.appendChild(id);
+      block.appendChild(row);
+      var last = 0;
+      try { last = parseInt(localStorage.getItem("vw_anilist_last_sync") || "0", 10) || 0; } catch (_) {}
+      if (last) {
+        block.appendChild(el("div", "vws-anilink-hint",
+          "Last synced " + new Date(last).toLocaleString() + "."));
+      }
+      var actions = el("div", "vws-anilink-actions");
+      var syncBtn = el("button", "app-sidebar-import-btn", "Sync now");
+      syncBtn.type = "button";
+      syncBtn.addEventListener("click", function () {
+        if (!window.vwAniListSync) return;
+        Promise.resolve(window.vwAniListSync()).catch(function () {});
+      });
+      var outBtn = el("button", "app-sidebar-import-btn vws-anilink-out", "Disconnect");
+      outBtn.type = "button";
+      outBtn.addEventListener("click", function () {
+        if (window.vwAniListLogout) window.vwAniListLogout();
+      });
+      actions.appendChild(syncBtn);
+      actions.appendChild(outBtn);
+      block.appendChild(actions);
+    } else {
+      block.appendChild(el("div", "vws-anilink-hint",
+        "Link your AniList account so anime watchlist statuses, start dates and finish dates stay updated on AniList."));
+      var connect = el("button", "app-sidebar-import-btn", "Connect AniList");
+      connect.type = "button";
+      connect.addEventListener("click", function () {
+        if (!window.vwAniListOpen) return;
+        window.vwAniListOpen({ keepSettings: true });
+      });
+      block.appendChild(connect);
+    }
+  }
+
   function renderSettingsPage() {
     if (!settingsBuilt) initSettingsPage();
     var body = document.getElementById("vwSettingsNav");
@@ -2554,8 +2772,15 @@
     tagSettingsPanes(signed);
     buildSettingsNav(signed);
     var badge = document.getElementById("vwSettingsHeadBadge");
-    if (badge) badge.textContent = signed ? ("@" + String(u.username || "account") + " · ViroBox") : "Guest mode";
+    if (badge) {
+      if (signed) {
+        var ani = anilistLinked();
+        badge.textContent = "@" + String(u.username || "account") + " · ViroBox" +
+          (ani ? " · AniList: " + String(ani.name || "Connected") : "");
+      } else badge.textContent = "Guest mode";
+    }
     renderSettingsAside(signed, u);
+    if (settingsSite.links) renderAniListLinkBlock();
     updateActiveNav();
   }
 
@@ -2698,8 +2923,16 @@
       "border:1px solid var(--vw-input-border,rgba(255,255,255,.1));border-radius:99px;color:var(--vw-text,#eaeaea);" +
       "font-family:Kanit,sans-serif;font-size:.82rem;font-weight:300;outline:none;box-sizing:border-box;transition:border-color .2s}" +
       "#vwaOverlay .vwa-input:focus{border-color:var(--vw-active-border,rgba(255,255,255,.28))}" +
-      "#vwaOverlay .vwa-check{display:flex;align-items:center;gap:8px;font-family:Kanit,sans-serif;font-size:.75rem;" +
-      "color:var(--vw-muted,rgba(255,255,255,.55));margin:0 0 12px 4px;cursor:pointer}" +
+      "#vwaOverlay .vwa-check{display:flex;align-items:center;gap:9px;font-family:Kanit,sans-serif;font-size:.75rem;" +
+      "color:var(--vw-muted,rgba(255,255,255,.62));margin:0 0 12px 4px;cursor:pointer;user-select:none}" +
+      "#vwaOverlay .vwa-check input[type=checkbox]{-webkit-appearance:none;appearance:none;width:17px;height:17px;margin:0;flex:none;" +
+      "border:1.5px solid var(--vw-border-strong,rgba(255,255,255,.24));border-radius:5px;background:var(--vw-input-bg,rgba(255,255,255,.04));" +
+      "display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:background .15s,border-color .15s,box-shadow .15s}" +
+      "#vwaOverlay .vwa-check input[type=checkbox]:hover{border-color:var(--vw-chip-border,rgba(255,255,255,.4))}" +
+      "#vwaOverlay .vwa-check input[type=checkbox]:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(255,255,255,.14)}" +
+      "#vwaOverlay .vwa-check input[type=checkbox]:checked{background:var(--vw-text-strong,#fff);border-color:var(--vw-text-strong,#fff)}" +
+      "#vwaOverlay .vwa-check input[type=checkbox]:checked::after{content:'';width:4px;height:8px;border:solid #111;border-width:0 2px 2px 0;" +
+      "transform:rotate(45deg);margin-top:-2px}" +
       "#vwaOverlay .vwa-status{font-family:Kanit,sans-serif;font-size:.72rem;min-height:1.2em;margin:8px 0 8px;" +
       "color:var(--vw-muted,rgba(255,255,255,.45))}" +
       "#vwaOverlay .vwa-status.err{color:#ff8a8a}" +
@@ -2777,6 +3010,37 @@
       "#vwaOverlay .vwa-preview{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 8px}" +
       "#vwaOverlay .vwa-preview .vwa-tile{width:104px;flex:none}" +
       "#vwaOverlay .vwa-watch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}" +
+      "#vwaOverlay .vwa-tile-click{cursor:pointer;transition:transform .18s ease}" +
+      "#vwaOverlay .vwa-tile-click:hover{transform:translateY(-2px)}" +
+      "#vwaOverlay .vwa-wl-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 12px}" +
+      "#vwaOverlay .vwa-wl-search-wrap{position:relative;flex:1 1 200px;min-width:160px;display:flex;align-items:center}" +
+      "#vwaOverlay .vwa-wl-search{width:100%;box-sizing:border-box;padding:9px 34px 9px 34px;border-radius:10px;border:1px solid var(--vw-input-border,rgba(255,255,255,.1));" +
+      "background:var(--vw-input-bg,rgba(255,255,255,.06));color:var(--vw-text,#eaeaea);font-family:Kanit,sans-serif;font-size:.78rem;outline:none;transition:border-color .15s,background .15s}" +
+      "#vwaOverlay .vwa-wl-search:focus{border-color:var(--vw-active-border,rgba(255,255,255,.28));background:var(--vw-hover,rgba(255,255,255,.08))}" +
+      "#vwaOverlay .vwa-wl-search::placeholder{color:var(--vw-muted,rgba(255,255,255,.38))}" +
+      "#vwaOverlay .vwa-wl-search-ico{position:absolute;left:11px;display:flex;color:var(--vw-muted,rgba(255,255,255,.42));pointer-events:none}" +
+      "#vwaOverlay .vwa-wl-search-clear{position:absolute;right:7px;width:22px;height:22px;border:0;border-radius:50%;background:var(--vw-chip-bg,rgba(255,255,255,.08));" +
+      "color:var(--vw-muted,rgba(255,255,255,.7));font-family:Kanit,sans-serif;font-size:.9rem;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}" +
+      "#vwaOverlay .vwa-wl-search-clear:hover{background:var(--vw-hover-strong,rgba(255,255,255,.16));color:#fff}" +
+      "#vwaOverlay .vwa-wl-seg{flex:none;justify-content:flex-start}" +
+      "#vwaOverlay .vwa-wl-meta{font-family:Kanit,sans-serif;font-size:.68rem;color:var(--vw-muted,rgba(255,255,255,.45));margin:0 2px 12px}" +
+      "#vwaOverlay .vwa-wl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}" +
+      "#vwaOverlay .vwa-wl-card{display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-width:0}" +
+      "#vwaOverlay .vwa-wl-poster{position:relative;aspect-ratio:2/3;border-radius:12px;overflow:hidden;background:var(--vw-input-bg,rgba(255,255,255,.05));" +
+      "border:1px solid var(--vw-border,rgba(255,255,255,.08));box-shadow:0 6px 18px rgba(0,0,0,.28);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}" +
+      "#vwaOverlay .vwa-wl-card:hover .vwa-wl-poster{transform:translateY(-3px);border-color:var(--vw-border-strong,rgba(255,255,255,.2));box-shadow:0 12px 28px rgba(0,0,0,.42)}" +
+      "#vwaOverlay .vwa-wl-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}" +
+      "#vwaOverlay .vwa-wl-type{position:absolute;top:8px;left:8px;padding:3px 7px;border-radius:6px;background:rgba(10,10,12,.72);color:#fff;font-family:Kanit,sans-serif;" +
+      "font-size:.56rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.14)}" +
+      "#vwaOverlay .vwa-wl-info{display:flex;flex-direction:column;gap:3px;min-width:0}" +
+      "#vwaOverlay .vwa-wl-title{font-family:Kanit,sans-serif;font-size:.8rem;font-weight:500;line-height:1.25;color:var(--vw-text-strong,#fff);" +
+      "display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2em}" +
+      "#vwaOverlay .vwa-wl-rate{font-family:Kanit,sans-serif;font-size:.66rem;color:#f5c518;letter-spacing:.02em}" +
+      "#vwaOverlay .vwa-wl-dates{font-family:Kanit,sans-serif;font-size:.66rem;line-height:1.4;color:var(--vw-muted,rgba(255,255,255,.52))}" +
+      "#vwaOverlay .vwa-wl-bar{height:3px;border-radius:99px;background:var(--vw-chip-bg,rgba(255,255,255,.08));overflow:hidden;margin-top:3px}" +
+      "#vwaOverlay .vwa-wl-bar i{display:block;height:100%;border-radius:99px;background:var(--vw-text-strong,#fff);opacity:.75}" +
+      "#vwaOverlay .vwa-wl-empty{grid-column:1/-1;padding:34px 12px;text-align:center;font-family:Kanit,sans-serif;font-size:.78rem;color:var(--vw-muted,rgba(255,255,255,.45))}" +
+      "#vwaOverlay .vwa-wl-empty b{display:block;color:var(--vw-text,#eaeaea);font-weight:500;margin-bottom:4px;font-size:.86rem}" +
       "#vwaOverlay .vwa-tile{position:relative;min-width:0;aspect-ratio:2/3;border-radius:10px;overflow:hidden;" +
       "background:var(--vw-input-bg,rgba(255,255,255,.05))}" +
       "#vwaOverlay .vwa-tile img,#vwaOverlay .vwa-poster-empty{position:absolute;inset:0;width:100%;height:100%;" +
@@ -2871,6 +3135,7 @@
       "#vwaOverlay .vwa-name{font-size:1.4rem}" +
       "#vwaOverlay .vwa-handle{font-size:.74rem}" +
       "#vwaOverlay .vwa-statuspill{font-size:.66rem;margin-top:6px}" +
+      "#vwaOverlay .vwa-wl-grid{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}" +
       "#vwaOverlay .vwa-top-actions{top:10px;right:10px;gap:6px}" +
       "#vwaOverlay .vwa-edit{padding:6px 10px;font-size:.68rem}" +
       "#vwaOverlay .vwa-x{width:28px;height:28px;font-size:1rem}" +
@@ -2911,6 +3176,22 @@
       "#vwSettings .vws-body>[data-vws-pane].vws-pane-on{display:block}" +
       "#vwSettings .vwa-setrow-stack{flex-direction:column;align-items:stretch;gap:7px}" +
       "#vwSettings.vws-fullpage .vws-header{flex:none}" +
+      "#vwSettings .vws-anilink{margin-top:14px;padding-top:14px;border-top:1px solid var(--vw-border,rgba(255,255,255,.08));font-family:Kanit,sans-serif}" +
+      "#vwSettings .vws-anilink-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}" +
+      "#vwSettings .vws-anilink-title{font-size:.86rem;font-weight:500;color:var(--vw-text-strong,#fff)}" +
+      "#vwSettings .vws-anilink-badge{font-size:.62rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;" +
+      "border:1px solid var(--vw-border,rgba(255,255,255,.12));color:var(--vw-muted,rgba(255,255,255,.5));background:var(--vw-chip-bg,rgba(255,255,255,.05))}" +
+      "#vwSettings .vws-anilink-badge.on{color:#8affb0;border-color:rgba(138,255,176,.28);background:rgba(138,255,176,.08)}" +
+      "#vwSettings .vws-anilink-acc{display:flex;align-items:center;gap:10px;margin-bottom:9px}" +
+      "#vwSettings .vws-anilink-av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:var(--vw-chip-bg,rgba(255,255,255,.08))}" +
+      "#vwSettings .vws-anilink-id{min-width:0;display:flex;flex-direction:column;gap:2px}" +
+      "#vwSettings .vws-anilink-name{font-size:.82rem;font-weight:500;color:var(--vw-text-strong,#fff)}" +
+      "#vwSettings .vws-anilink-sub{font-size:.66rem;color:var(--vw-muted,rgba(255,255,255,.45));line-height:1.35}" +
+      "#vwSettings .vws-anilink-hint{font-size:.7rem;line-height:1.45;color:var(--vw-muted,rgba(255,255,255,.52));margin:0 0 10px}" +
+      "#vwSettings .vws-anilink-actions{display:flex;gap:8px;flex-wrap:wrap}" +
+      "#vwSettings .vws-anilink-actions .app-sidebar-import-btn{width:auto!important;margin:0!important;padding:7px 14px!important}" +
+      "#vwSettings .vws-anilink-out{opacity:.8}" +
+      "#vwSettings .vws-aside-ani{display:block;font-size:.64rem;color:#9cceff;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
       "#vwSettings .vws-back{width:auto;height:auto;border-radius:99px;padding:7px 16px;font-size:.78rem}" +
       "#vwSettings .vws-page{display:flex;flex:1;min-height:0}" +
       "#vwSettings .vws-page-nav{width:232px;flex:none;border-right:1px solid var(--vw-border,rgba(255,255,255,.08));" +
@@ -3052,6 +3333,10 @@
     });
   });
 
+  window.addEventListener("vw-anilist-changed", function () {
+    if (settingsPageIsOpen()) renderSettingsPage();
+  });
+
   // Watchlist changes from anywhere while the profile tab is open.
   window.addEventListener("vwl-updated", function () {
     if (overlay && overlay.classList.contains("vws-open") && state && sheetTab === "watchlist") {
@@ -3086,6 +3371,21 @@
         cache: "no-store",
       }).catch(function () {});
     } catch (_) {}
+    var prev = watchingPrev();
+    if (prev !== null) {
+      try { localStorage.removeItem("vw_watching_now"); } catch (_) {}
+      try { localStorage.removeItem(WATCH_PREV_KEY); } catch (_) {}
+      try {
+        fetch(authBase() + "/vc-chat/auth/statustext", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + s },
+          body: JSON.stringify({ text: prev }),
+          mode: "cors",
+          keepalive: true,
+          cache: "no-store",
+        }).catch(function () {});
+      } catch (_) {}
+    }
   });
 
   applyRail();
@@ -3098,6 +3398,7 @@
     try { localStorage.removeItem("vw_watching_now"); } catch (_) {}
   })();
   if (state && state.session) {
+    reconcileWatchingStatus();
     startPresence();
     pushWatchingStatus().catch(function () {});
     // Warm the profile payload (banner/layers) in the background so opening

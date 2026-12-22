@@ -120,7 +120,7 @@
     modal.innerHTML =
       '<div class="vws-modal vwhist-modal" role="dialog" aria-modal="true" aria-label="Watch history">' +
       '<div class="vws-header">' +
-      '<div><div class="vws-title">🕘 Watch history</div>' +
+      '<div><div class="vws-title">Watch history</div>' +
       '<div class="vws-sub" id="vwHistSub"></div></div>' +
       '<button type="button" class="vws-close" aria-label="Close">×</button>' +
       "</div>" +
@@ -310,7 +310,7 @@
     sec.className = "vws-section";
     var label = document.createElement("span");
     label.className = "app-sidebar-theme-label";
-    label.textContent = "🕘 Watch history";
+    label.textContent = "Watch history";
     countEl = document.createElement("div");
     countEl.className = "vws-api-hint";
     var btn = document.createElement("button");
