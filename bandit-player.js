@@ -1346,7 +1346,7 @@
       var lastMoveAt = Date.now();
       stallTimer = setInterval(function () {
         if (token !== playToken) { stopStallGuard(); return; }
-        if (v.paused) { lastTime = v.currentTime; lastMoveAt = Date.now(); return; }
+        if (v.paused || v.readyState < 2) { lastTime = v.currentTime; lastMoveAt = Date.now(); return; }
         if (Math.abs(v.currentTime - lastTime) > 0.25) {
           lastTime = v.currentTime;
           lastMoveAt = Date.now();
@@ -1367,6 +1367,7 @@
       pendingSeek = v.currentTime;
       forcedSourceIdx = idx;
       attempts = 0;
+      stopStallGuard();
       destroyHls();
       if (attemptCleanup) { attemptCleanup(); attemptCleanup = null; }
       try { v.pause(); v.removeAttribute('src'); v.load(); } catch (_) {}
