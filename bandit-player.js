@@ -673,7 +673,7 @@
     return Promise.resolve(localBase());
   }
 
-  var STREAM_CACHE_PREFIX = 'vw_streams_v2_';
+  var STREAM_CACHE_PREFIX = 'vw_streams_v3_';
   var STREAM_CACHE_TTL = 8 * 60 * 1000; // sidecar caches 10 min; keep safety margin
   var streamInflight = Object.create(null);
   function streamKey(ctx) {
@@ -686,17 +686,28 @@
       if (!raw) return null;
       var o = JSON.parse(raw);
       if (!o || !Array.isArray(o.list) || !o.list.length) return null;
-      if (Date.now() - (o.t || 0) > STREAM_CACHE_TTL) {
+      var exp = o.exp || ((o.t || 0) + STREAM_CACHE_TTL);
+      if (Date.now() > exp) {
         localStorage.removeItem(STREAM_CACHE_PREFIX + streamKey(ctx));
         return null;
       }
-      return o.list;
+      var list = o.list;
+      list._at = o.at || o.t || 0;
+      list._stale = (Date.now() - list._at > 60000) &&
+        list.some(function (s) { return s && s.available === false; });
+      return list;
     } catch (_) { return null; }
   }
   function streamCachePut(ctx, list) {
     try {
+      var now = Date.now();
+      var pending = list.some(function (s) { return s && s.pending; });
+      var unavailable = list.some(function (s) { return s && s.available === false; });
+      // Pending/partial provider results must expire fast: a transient sidecar
+      // miss cached for 8 minutes made VidFast look permanently unavailable.
+      var ttl = pending ? 5000 : unavailable ? 45000 : STREAM_CACHE_TTL;
       localStorage.setItem(STREAM_CACHE_PREFIX + streamKey(ctx),
-        JSON.stringify({ t: Date.now(), list: list }));
+        JSON.stringify({ t: now, exp: now + ttl, at: list._at || now, list: list }));
     } catch (_) {}
   }
   function streamCacheClear(ctx) {
@@ -711,7 +722,7 @@
         .catch(function () { return {}; })
         .then(function (h) { hlsAuthHeaders = h || {}; return cached; });
     }
-    if (streamInflight[key]) return streamInflight[key];
+    if (!force && streamInflight[key]) return streamInflight[key];
     var p = banditBase().then(function (base) {
       return Promise.resolve(window.viroApiHeaders ? window.viroApiHeaders() : {}).catch(function () { return {}; })
         .then(function (headers) {
@@ -756,6 +767,10 @@
               e.noSources = true;
               throw e;
             }
+            var respAt = Number(d && d.at) || 0;
+            list._at = respAt || Date.now();
+            list._stale = list.some(function (s) { return s && s.available === false; }) &&
+              (!respAt || Date.now() - respAt > 60000);
             streamCachePut(ctx, list);
             return list;
           }).finally(function () {
@@ -1433,7 +1448,7 @@
         if (playerUI && playerUI.setSourceOptions) {
           playerUI.setSourceOptions(sourceOpts(streams), streams.indexOf(best), function (idx) { switchSource(idx); });
         }
-        if (streams.some(function (s) { return s && s.pending; })) {
+        if (streams._stale || streams.some(function (s) { return s && s.pending; })) {
           setTimeout(function () {
             if (token !== playToken) return;
             fetchStreamsRaw(ctx, true).then(function (fresh) {

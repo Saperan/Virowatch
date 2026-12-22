@@ -276,7 +276,7 @@
       }
       entry.pending = false;
       return entry;
-    })();
+    })().catch(e => { entry._resolving = null; throw e; });
     return entry._resolving;
   }
 
@@ -712,6 +712,7 @@
     const f = iframe();
     if (f) f.style.display = '';
   }
+  window.vwPitStop = hidePit;
 
   let toastTimer = null;
   function toast(msg) {
@@ -1022,6 +1023,7 @@
   async function playPit(entry) {
     if (!entry || entry.kind === 'embed' || !entry.kind) {
       currentPit = -1;
+      if (spinner()) spinner().style.display = 'none';
       hidePit();
       toast((entry && entry.kind === 'embed' ? 'PPTV' : 'PitSport') + ' stream unavailable (no direct source)');
       return;
@@ -1108,17 +1110,31 @@
     if (idx === currentPit) { showPit(); return; }
     currentPit = idx;
     const entry = pitEntries[idx];
-    if (!entry) { currentPit = -1; toast('PitSport stream not found — reopen the Live tab'); return; }
+    if (!entry) {
+      currentPit = -1;
+      if (spinner()) spinner().style.display = 'none';
+      toast('PitSport stream not found — reopen the Live tab');
+      return;
+    }
     if (entry.pending) {
       showPit();
+      if (spinner()) spinner().style.display = 'block';
       resolvePitEntry(entry).then(() => {
         if (currentPit !== idx) return;
         if (entry.kind === 'embed' || !entry.kind) {
           currentPit = -1;
+          if (spinner()) spinner().style.display = 'none';
+          hidePit();
           toast('Stream unavailable');
           return;
         }
         playPit(entry);
+      }).catch(() => {
+        if (currentPit !== idx) return;
+        currentPit = -1;
+        if (spinner()) spinner().style.display = 'none';
+        hidePit();
+        toast('Stream unavailable');
       });
       return;
     }

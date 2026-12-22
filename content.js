@@ -1434,11 +1434,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     iframe.classList.add("fade-out");
+    // PitSport direct playback owns the spinner while it resolves the stream;
+    // the about:blank sentinel fires load instantly, so don't clear it here.
+    const isPitSentinel = /^about:blank#vwpit-/.test(vids[index] || "");
     // never let an empty src resolve to the file:// page (Unsafe attempt noise)
     setEmbedSrc(iframe, vids[index] || "about:blank", {
       onload: () =>
         setTimeout(() => {
-          if (spinner) spinner.style.display = "none";
+          if (!isPitSentinel && spinner) spinner.style.display = "none";
           iframe.classList.remove("fade-out");
         }, 200),
     });
@@ -2167,6 +2170,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // The bandit player lives in the shared .player box; without this it keeps
     // fetching and playing audio after Back/close tears the view down.
     window.vwBanditStop?.();
+    window.vwPitStop?.();
     clearAnnouncedWatching();
     if (episodeContainer) episodeContainer.style.display = "none";
     document.body.classList.remove("modal-open");
