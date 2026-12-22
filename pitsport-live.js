@@ -481,14 +481,48 @@
   }
 
   // Returns the TS bytes hidden in the image, or null when there are none.
-  function tsFromPixels(px) {
-    if (px.length >= 8 && px[0] === 75 && px[1] === 87 && px[2] === 80 && px[3] === 49) {
-      const n = be32(px, 4);
-      if (n <= px.length - 8) return px.subarray(8, 8 + n);
-    }
+  function tsFromPixels(px, ch) {
+    ch = ch || 1;
+    const envelope = (buf) => {
+      if (buf.length >= 8 && buf[0] === 75 && buf[1] === 87 &&
+          (buf[2] === 80 || buf[2] === 66) && buf[3] === 49) {
+        const n = be32(buf, 4);
+        if (n <= buf.length - 8) return buf.subarray(8, 8 + n);
+      }
+      return null;
+    };
+    // Legacy KWP1/KWB1 segments store the envelope bytes directly in pixels.
+    let out = envelope(px);
+    if (out) return out;
     if (px[0] === 0x47) {
       const end = px.length - (px.length % 188);
       return px.subarray(0, end); // trailing padding to a whole TS packet
+    }
+    // TikTok CDN image segments are 1-bit black/white bitmaps: pack each
+    // pixel's luminance MSB-first into bytes, then read the KWB1 envelope.
+    if (px.length >= ch * 64) {
+      let binary = true;
+      for (let k = 0; k < Math.min(px.length, ch * 16); k += ch) {
+        if (px[k] !== 0 && px[k] !== 255) { binary = false; break; }
+      }
+      if (!binary) return null;
+      const pixels = Math.floor(px.length / ch);
+      const nBytes = Math.floor(pixels / 8);
+      const packed = new Uint8Array(nBytes);
+      let pi = 0;
+      for (let i = 0; i < nBytes; i++) {
+        let v = 0;
+        for (let b = 0; b < 8; b++) {
+          v = (v << 1) | (px[pi] > 127 ? 1 : 0);
+          pi += ch;
+        }
+        packed[i] = v;
+      }
+      out = envelope(packed);
+      if (out) return out;
+      if (packed[0] === 0x47) {
+        return packed.subarray(0, packed.length - (packed.length % 188));
+      }
     }
     return null;
   }
@@ -561,7 +595,7 @@
         for (let i = 0, j = 0; i < rgba.length; i += 4, j += 3) {
           rgb[j] = rgba[i]; rgb[j + 1] = rgba[i + 1]; rgb[j + 2] = rgba[i + 2];
         }
-        const ts = tsFromPixels(rgb);
+        const ts = tsFromPixels(rgb, 3);
         if (ts) return ts;
         if (kwLen > 0 && kwLen <= rgb.length) return rgb.subarray(0, kwLen);
       } catch (_) { /* fall through to JS decode */ }
@@ -571,7 +605,7 @@
     for (const c of idat) { z.set(c, p); p += c.length; }
 
     const pixels = defilter(await inflateZlib(z), width, height, ch);
-    const ts = tsFromPixels(pixels);
+    const ts = tsFromPixels(pixels, ch);
     if (ts) return ts;
     if (kwLen > 0 && kwLen <= pixels.length) return pixels.subarray(0, kwLen);
     throw new Error('no TS payload (colour=' + (COLOR_NAME[color] || color) + ', ' + pixels.length + ' bytes)');

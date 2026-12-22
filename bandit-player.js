@@ -673,7 +673,7 @@
     return Promise.resolve(localBase());
   }
 
-  var STREAM_CACHE_PREFIX = 'vw_streams_v1_';
+  var STREAM_CACHE_PREFIX = 'vw_streams_v2_';
   var STREAM_CACHE_TTL = 8 * 60 * 1000; // sidecar caches 10 min; keep safety margin
   var streamInflight = Object.create(null);
   function streamKey(ctx) {
@@ -703,9 +703,9 @@
     try { localStorage.removeItem(STREAM_CACHE_PREFIX + streamKey(ctx)); } catch (_) {}
   }
   var hlsAuthHeaders = {};
-  function fetchStreamsRaw(ctx) {
+  function fetchStreamsRaw(ctx, force) {
     var key = streamKey(ctx);
-    var cached = streamCacheGet(ctx);
+    var cached = force ? null : streamCacheGet(ctx);
     if (cached) {
       return Promise.resolve(window.viroApiHeaders ? window.viroApiHeaders() : {})
         .catch(function () { return {}; })
@@ -720,6 +720,12 @@
           if (ctx.kind === 'tv') {
             qs.set('season', String(ctx.season));
             qs.set('episode', String(ctx.episode));
+          }
+          if (force) {
+            // Ask vwsearch for the full both-provider merge and bypass the
+            // ViroBox ext_api cache with a changing query key.
+            qs.set('full', '1');
+            qs.set('_', String(Date.now()));
           }
           var ctrl = new AbortController();
           var tid = setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 95000);
@@ -738,13 +744,14 @@
             return r.json();
           }).then(function (d) {
             var list = d && Array.isArray(d.streams) ? d.streams.map(function (s) {
-              // VidFast fallback streams are referer-gated: play via the
-              // sidecar HLS proxy path instead of the raw CDN URL.
-              if (s && !s.url && s.proxyPath) { s.url = base + s.proxyPath; s._proxy = true; }
-              if (s && !s.source) s.source = (d && d.server) || '';
+              if (!s) return null;
+              if (!s.source) s.source = (d && d.server) || '';
+              if (s.available === false) { s._unavailable = true; return s; }
+              if (!s.url && s.proxyPath) { s.url = base + s.proxyPath; s._proxy = true; }
+              if (s.url) s.available = true;
               return s;
-            }).filter(function (s) { return s && s.url; }) : [];
-            if (!list.length) {
+            }).filter(function (s) { return s && (s.available === false || s.url); }) : [];
+            if (!list.some(function (s) { return s && s.available !== false && s.url; })) {
               var e = new Error('no sources');
               e.noSources = true;
               throw e;
@@ -795,6 +802,7 @@
     var bestAny = null;
     var bestAnyScore = -Infinity;
     (streams || []).forEach(function (s) {
+      if (!s || s.available === false || !s.url) return;
       var score = (s._proxy ? 0 : 1000000) + qualityRank(s);
       if (!bestAny || score > bestAnyScore) { bestAny = s; bestAnyScore = score; }
       if (tried && tried[s.url]) return;
@@ -1340,7 +1348,7 @@
     // User picked a different source in the menu: restart playback from
     // that source at the current position (fresh attempt budget).
     function switchSource(idx) {
-      if (!currentStreams || !currentStreams[idx] || token !== playToken) return;
+      if (!currentStreams || !currentStreams[idx] || currentStreams[idx].available === false || token !== playToken) return;
       pendingSeek = v.currentTime;
       forcedSourceIdx = idx;
       attempts = 0;
@@ -1407,7 +1415,7 @@
         if (token !== playToken) { clearAttemptTimers(); return; }
         if (!streams) return;
         currentStreams = streams;
-        var best = (forcedSourceIdx != null && streams[forcedSourceIdx])
+        var best = (forcedSourceIdx != null && streams[forcedSourceIdx] && streams[forcedSourceIdx].available !== false)
           ? streams[forcedSourceIdx] : pickStream(streams, triedUrls);
         forcedSourceIdx = null;
         if (!best) {
@@ -1415,11 +1423,38 @@
           return;
         }
         triedUrls[best.url] = true;
+        function sourceOpts(list) {
+          return list.map(function (s, i) {
+            var name = s.source || ('Source ' + (i + 1));
+            var state = s.available === false ? 'Unavailable' : 'Available';
+            return { label: name + ' |-| ' + state, disabled: s.available === false };
+          });
+        }
         if (playerUI && playerUI.setSourceOptions) {
-          playerUI.setSourceOptions(
-            streams.map(function (s, i) { return { label: s.source || ('Source ' + (i + 1)) }; }),
-            streams.indexOf(best),
-            function (idx) { switchSource(idx); });
+          playerUI.setSourceOptions(sourceOpts(streams), streams.indexOf(best), function (idx) { switchSource(idx); });
+        }
+        if (streams.some(function (s) { return s && s.pending; })) {
+          setTimeout(function () {
+            if (token !== playToken) return;
+            fetchStreamsRaw(ctx, true).then(function (fresh) {
+              if (token !== playToken || !fresh || !fresh.length) return;
+              currentStreams = fresh;
+              var pickIdx = 0;
+              for (var fi = 0; fi < fresh.length; fi++) {
+                if (fresh[fi] && fresh[fi].available !== false &&
+                    fresh[fi].source === best.source &&
+                    (fresh[fi].quality || '') === (best.quality || '')) { pickIdx = fi; break; }
+              }
+              if (!fresh[pickIdx] || fresh[pickIdx].available === false) {
+                for (var fj = 0; fj < fresh.length; fj++) {
+                  if (fresh[fj] && fresh[fj].available !== false && fresh[fj].url) { pickIdx = fj; break; }
+                }
+              }
+              if (playerUI && playerUI.setSourceOptions) {
+                playerUI.setSourceOptions(sourceOpts(fresh), pickIdx, function (idx) { switchSource(idx); });
+              }
+            }).catch(function () {});
+          }, 1800);
         }
         v.dataset.vwPreviewSrc = best.url; // seek-hover preview thumbnail
         loadHls().then(function (Hls) {

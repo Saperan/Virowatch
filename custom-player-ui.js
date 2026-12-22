@@ -870,9 +870,12 @@
       rowSource.style.display = "";
       sourceValueLabel.textContent = opts[activeSourceIndex].label;
       opts.forEach((opt, i) => {
-        const row = el("div", "vw-player-menu-option" + (i === activeSourceIndex ? " selected" : ""), `<span>${escHtml(opt.label)}</span>${CHECK_SVG}`);
+        const disabled = !!opt.disabled;
+        const row = el("div", "vw-player-menu-option" + (i === activeSourceIndex ? " selected" : "") + (disabled ? " disabled" : ""), `<span>${escHtml(opt.label)}</span>${CHECK_SVG}`);
+        if (disabled) row.setAttribute("aria-disabled", "true");
         row.addEventListener("click", (e) => {
           e.stopPropagation();
+          if (disabled) return;
           if (i === activeSourceIndex) { source.panel.classList.remove("open"); return; }
           activeSourceIndex = i;
           sourceValueLabel.textContent = opt.label;

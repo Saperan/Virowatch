@@ -360,6 +360,8 @@
     color: #eaeaea;
 }
 .vw-player-menu-option:hover { background: rgba(255, 255, 255, 0.08); }
+.vw-player-menu-option.disabled { opacity: .45; cursor: not-allowed; }
+.vw-player-menu-option.disabled:hover { background: transparent; }
 .vw-player-check { width: 16px; height: 16px; fill: #fff; visibility: hidden; }
 .vw-player-menu-option.selected .vw-player-check { visibility: visible; }
 
