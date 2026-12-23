@@ -729,38 +729,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const page = document.createElement("div");
     page.className = "vw-live-page";
     const pitLogo = (window.shows && window.shows.PITSORT && window.shows.PITSORT.image) || window.pitsportLogo || "";
-    const heroArtEvent = live[0] || upcoming[0] || null;
-    const heroBg = (heroArtEvent && heroArtEvent.background) || "";
 
     const hero = document.createElement("section");
     hero.className = "vw-live-hero";
-    // Base gradient keeps the hero readable when no cover art exists.
-    hero.appendChild(Object.assign(document.createElement("div"), { className: "vw-live-hero-art" }));
-
-    if (heroBg) {
-      hero.classList.add("has-bg");
-      // The API cover is a 608x1080 portrait. Never scale it past its natural
-      // width: a blurred copy fills the frame, a sharp copy sits at 608px on
-      // the right and fades into the scrim.
-      const ambient = document.createElement("img");
-      ambient.className = "vw-live-hero-ambient";
-      ambient.src = heroBg;
-      ambient.alt = "";
-      const sharp = document.createElement("img");
-      sharp.className = "vw-live-hero-sharp";
-      sharp.src = heroBg;
-      sharp.alt = "";
-      const dropArt = () => {
-        ambient.remove();
-        sharp.remove();
-        hero.classList.remove("has-bg");
-      };
-      ambient.addEventListener("error", dropArt);
-      sharp.addEventListener("error", dropArt);
-      hero.append(ambient, sharp);
-    }
-    hero.appendChild(Object.assign(document.createElement("div"), { className: "vw-live-hero-scrim" }));
-
     const body = document.createElement("div");
     body.className = "vw-live-hero-body";
 
@@ -778,11 +749,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     title.textContent = "Live TV";
     if (pitLogo) brand.append(logo, title);
     else brand.append(title);
-
-    const tagline = document.createElement("div");
-    tagline.className = "vw-live-tagline";
-    tagline.textContent = "Live sports, PPV events and 24/7 channels.";
-    body.append(brand, tagline);
+    body.appendChild(brand);
 
     const now = document.createElement("div");
     now.className = "vw-live-hero-now";

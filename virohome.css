@@ -2915,111 +2915,58 @@ body.vwair-locked {
 }
 .vw-live-hero {
     position: relative;
-    height: 300px;
     display: flex;
     align-items: center;
-    overflow: hidden;
-    isolation: isolate;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    min-height: 63px;
+    border: 1px solid var(--vw-border-strong);
     border-radius: 18px;
-    background: #0b0b0e;
-    color: #fff;
-}
-.vw-live-hero-art {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background:
-        radial-gradient(900px 520px at 84% 12%, rgba(255, 255, 255, 0.1), transparent 62%),
-        linear-gradient(118deg, #1a1a1f 0%, #111114 56%, #0a0a0d 100%);
-}
-/* The API cover is portrait and small; the blurred copy fills the frame and
-   the sharp copy stays at its natural width on the right (never upscaled). */
-.vw-live-hero-ambient {
-    position: absolute;
-    inset: -6%;
-    width: 112%;
-    height: 112%;
-    object-fit: cover;
-    z-index: 1;
-    opacity: 1;
-    filter: blur(24px) saturate(1.5) brightness(0.82);
-    transform: scale(1.06);
-    pointer-events: none;
-}
-.vw-live-hero-sharp {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: min(608px, 52%);
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 38%;
-    z-index: 2;
-    pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 100%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 30%, #000 100%);
-}
-.vw-live-hero-scrim {
-    position: absolute;
-    inset: 0;
-    z-index: 3;
-    pointer-events: none;
-    background:
-        linear-gradient(
-            90deg,
-            rgba(8, 8, 11, 0.92) 0%,
-            rgba(8, 8, 11, 0.8) 34%,
-            rgba(8, 8, 11, 0.3) 58%,
-            rgba(8, 8, 11, 0) 88%,
-            rgba(8, 8, 11, 0.1) 100%
-        ),
-        linear-gradient(180deg, rgba(8, 8, 11, 0.3) 0%, transparent 30%, transparent 64%, rgba(8, 8, 11, 0.45) 100%);
+    background: rgba(var(--vw-bg-rgb), 0.96);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.38);
+    color: var(--vw-text);
+    overflow: hidden;
 }
 .vw-live-hero-body {
-    position: relative;
-    z-index: 4;
-    display: flex;
-    flex-direction: column;
-    max-width: 620px;
-    padding: 34px 44px;
-}
-.vw-live-brand {
+    width: 100%;
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 10px 14px 10px 18px;
+}
+.vw-live-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    padding-right: 14px;
+    border-right: 1px solid var(--vw-border);
 }
 .vw-live-logo {
-    width: 56px;
-    height: 56px;
+    width: 28px;
+    height: 28px;
     object-fit: contain;
     border-radius: 50%;
-    filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.5));
+    flex: none;
 }
 .vw-live-title {
     margin: 0;
-    font-size: 40px;
-    font-weight: 600;
-    line-height: 1.05;
-    color: #fff;
-    letter-spacing: -0.02em;
-}
-.vw-live-tagline {
-    margin-top: 7px;
-    font-size: 14px;
-    font-weight: 300;
-    line-height: 1.4;
-    color: rgba(255, 255, 255, 0.62);
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--vw-text-strong);
+    letter-spacing: 0;
+    white-space: nowrap;
 }
 .vw-live-hero-now {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    min-height: 18px;
-    margin-top: 18px;
+    min-width: 0;
+    margin: 0;
     font-size: 13.5px;
     line-height: 1.3;
+    flex: 1 1 280px;
 }
 .vw-live-now-tag {
     display: inline-flex;
@@ -3028,49 +2975,58 @@ body.vwair-locked {
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.16em;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--vw-muted);
 }
 .vw-live-hero-now.is-live .vw-live-now-tag {
     color: #ff5a50;
 }
 .vw-live-now-text {
-    color: #fff;
+    color: var(--vw-text-strong);
     font-weight: 500;
 }
 .vw-live-now-time {
-    color: rgba(255, 255, 255, 0.55);
+    color: var(--vw-muted);
     font-size: 12.5px;
 }
 .vw-live-hero-now.is-idle .vw-live-now-text {
-    color: rgba(255, 255, 255, 0.55);
+    color: var(--vw-muted);
     font-weight: 400;
     font-size: 13px;
 }
 .vw-live-actions {
     display: flex;
-    gap: 10px;
+    align-items: center;
+    gap: 8px;
     flex-wrap: wrap;
-    margin-top: 18px;
+    margin: 0;
+    flex: none;
 }
 .vw-live-hero .btn-primary {
-    padding: 11px 26px;
-    font-size: 14px;
+    padding: 8px 16px;
+    font-size: 12.5px;
     font-weight: 600;
+    border-radius: 99px;
     background: #fff;
     color: #111;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    box-shadow: none;
+}
+.vw-live-hero .btn-primary:hover {
+    transform: none;
+    box-shadow: none;
+    background: #e8e8ee;
 }
 .vw-live-hero .btn-ghost {
-    padding: 11px 24px;
-    font-size: 14px;
-    font-weight: 500;
-    color: #fff;
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(255, 255, 255, 0.24);
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 400;
+    border-radius: 99px;
+    color: var(--vw-text);
+    background: var(--vw-chip-bg);
+    border-color: var(--vw-chip-border);
 }
 .vw-live-hero .btn-ghost:hover {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.34);
+    background: var(--vw-hover-strong);
+    border-color: var(--vw-active-border);
 }
 .btn-primary.is-disabled,
 .btn-primary:disabled {
@@ -3358,87 +3314,28 @@ html[data-vw-theme*="light"] .vw-live-card-status.live {
     font-size: 13px;
     text-decoration: none;
 }
-@media (max-width: 1180px) {
-    .vw-live-hero-body {
-        padding: 30px 34px;
-        max-width: 560px;
-    }
-    .vw-live-title {
-        font-size: 34px;
-    }
-}
 @media (max-width: 820px) {
-    .vw-live-hero {
-        height: 300px;
-    }
-    .vw-live-hero-ambient {
-        opacity: 0.7;
-    }
-    .vw-live-hero-sharp {
-        width: 100%;
-        max-width: 608px;
-        object-position: 50% 30%;
-        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 100%);
-        mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 100%);
-    }
-    .vw-live-hero-scrim {
-        background:
-            linear-gradient(90deg, rgba(8, 8, 11, 0.97) 0%, rgba(8, 8, 11, 0.9) 52%, rgba(8, 8, 11, 0.55) 100%),
-            linear-gradient(180deg, rgba(8, 8, 11, 0.5) 0%, transparent 28%, rgba(8, 8, 11, 0.8) 100%);
-    }
-    .vw-live-hero-body {
-        padding: 26px 22px;
-        max-width: 100%;
-    }
-    .vw-live-title {
-        font-size: 30px;
-    }
-    .vw-live-logo {
-        width: 46px;
-        height: 46px;
-    }
     .vw-live-card {
         flex-basis: 218px;
         min-height: 186px;
     }
 }
-@media (max-width: 520px) {
-    .vw-live-hero {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-        height: auto;
-        min-height: 0;
-    }
-    .vw-live-hero-sharp {
-        position: relative;
-        top: auto;
-        right: auto;
-        width: 100%;
-        height: 170px;
-        object-position: 50% 28%;
-        -webkit-mask-image: none;
-        mask-image: none;
-    }
-    .vw-live-hero-ambient {
-        display: none;
-    }
-    .vw-live-hero-scrim {
-        inset: 0 0 auto 0;
-        height: 170px;
-        background: linear-gradient(180deg, rgba(8, 8, 11, 0.25) 0%, transparent 42%, #0b0b0e 100%);
-    }
+@media (max-width: 720px) {
     .vw-live-hero-body {
-        padding: 20px 18px 24px;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 12px 14px 14px;
     }
-    .vw-live-title {
-        font-size: 27px;
-    }
-    .vw-live-tagline {
-        font-size: 12.5px;
+    .vw-live-brand {
+        width: 100%;
+        padding-right: 0;
+        border-right: 0;
     }
     .vw-live-hero-now {
-        margin-top: 14px;
+        flex: 1 1 100%;
+    }
+    .vw-live-actions {
+        width: 100%;
     }
 }
 

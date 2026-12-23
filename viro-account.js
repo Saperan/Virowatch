@@ -744,38 +744,28 @@
     if (icon) {
       var cands = avatarCandidates(u);
       var fallback = initialsOf(u);
-      icon.innerHTML = "";
+      icon.textContent = fallback;
       if (cands.length) {
-        icon.textContent = fallback;
         var img = document.createElement("img");
         img.className = "rail-avatar";
         img.alt = "";
-        img.loading = "lazy";
+        img.loading = "eager";
         img.referrerPolicy = "no-referrer";
-        img.style.display = "none";
         img.setAttribute("data-vwa", "1");
         var shown = false;
-        img.addEventListener("load", function () {
+        function showRailImg() {
           if (shown) return;
           shown = true;
           icon.textContent = "";
-          img.style.display = "";
-        });
+          icon.appendChild(img);
+        }
         var ci = 0;
+        img.addEventListener("load", showRailImg);
         img.addEventListener("error", function () {
           if (ci < cands.length) { img.src = cands[ci++]; return; }
-          img.remove();
-          icon.textContent = fallback;
         });
         img.src = cands[ci++];
-        icon.appendChild(img);
-        if (img.complete && img.naturalWidth > 0) {
-          shown = true;
-          icon.textContent = "";
-          img.style.display = "";
-        }
-      } else {
-        icon.textContent = fallback;
+        if (img.complete && img.naturalWidth > 0) showRailImg();
       }
     }
     if (btn) btn.title = "Viro account - " + name;
@@ -1147,25 +1137,21 @@
     if (!cands.length) return;
     var img = document.createElement("img");
     img.alt = "";
-    img.loading = "lazy";
+    img.loading = "eager";
     img.referrerPolicy = "no-referrer";
-    img.style.display = "none";
     var shown = false;
     function showImg() {
       if (shown) return;
       shown = true;
       box.textContent = "";
-      img.style.display = "";
+      box.appendChild(img);
     }
     var i = 0;
     img.addEventListener("load", showImg);
     img.addEventListener("error", function () {
       if (i < cands.length) { img.src = cands[i++]; return; }
-      img.remove();
-      box.textContent = fallback;
     });
     img.src = cands[i++];
-    box.appendChild(img);
     if (img.complete && img.naturalWidth > 0) showImg();
   }
 
@@ -1394,7 +1380,7 @@
         return;
       }
       count.textContent = items.length + (items.length === 1 ? " title" : " titles");
-      items.slice(0, 12).forEach(function (it) { box.appendChild(buildProfileWlCard(it)); });
+      items.slice(0, 12).forEach(function (it) { box.appendChild(watchTile(it)); });
     });
     return c;
   }
@@ -3052,10 +3038,8 @@
       "#vwaOverlay .vwa-row:last-of-type{border-bottom:0;padding-bottom:2px}" +
       "#vwaOverlay .vwa-row-k{color:var(--vw-muted,rgba(255,255,255,.45));flex:none}" +
       "#vwaOverlay .vwa-row-v{color:var(--vw-text,#eaeaea);text-align:right;min-width:0;overflow-wrap:anywhere}" +
-      "#vwaOverlay .vwa-preview{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 10px;align-items:flex-start}" +
+      "#vwaOverlay .vwa-preview{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 8px}" +
       "#vwaOverlay .vwa-preview .vwa-tile{width:104px;flex:none}" +
-      "#vwaOverlay .vwa-preview .vwa-wl-card{width:132px;flex:0 0 132px}" +
-      "#vwaOverlay .vwa-preview .vwa-wl-title{font-size:.76rem}" +
       "#vwaOverlay .vwa-watch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}" +
       "#vwaOverlay .vwa-tile-click{cursor:pointer;transition:transform .18s ease}" +
       "#vwaOverlay .vwa-tile-click:hover{transform:translateY(-2px)}" +
@@ -3191,7 +3175,6 @@
       "#vwaOverlay .vwa-sheet-body{padding:14px 14px 22px}" +
       "#vwaOverlay .vwa-grid{grid-template-columns:minmax(0,1fr);gap:14px}" +
       "#vwaOverlay .vwa-preview .vwa-tile{width:92px}" +
-      "#vwaOverlay .vwa-preview .vwa-wl-card{width:118px;flex-basis:118px}" +
       "#vwaOverlay .vwa-settings{max-width:none}" +
       "#vwaOverlay .vwa-setblock{padding:2px 13px 12px}" +
       "#vwaOverlay .vwa-setrow{flex-wrap:wrap;gap:8px}" +
@@ -3228,9 +3211,11 @@
       "#vwSettings .vws-anilink{margin-top:14px;padding-top:14px;border-top:1px solid var(--vw-border,rgba(255,255,255,.08));font-family:Kanit,sans-serif}" +
       "#vwSettings .vws-anilink-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}" +
       "#vwSettings .vws-anilink-title{font-size:.86rem;font-weight:500;color:var(--vw-text-strong,#fff)}" +
-      "#vwSettings .vws-anilink-badge{font-size:.62rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;" +
-      "border:1px solid var(--vw-border,rgba(255,255,255,.12));color:var(--vw-muted,rgba(255,255,255,.5));background:var(--vw-chip-bg,rgba(255,255,255,.05))}" +
-      "#vwSettings .vws-anilink-badge.on{color:#8affb0;border-color:rgba(138,255,176,.28);background:rgba(138,255,176,.08)}" +
+      "#vwSettings .vws-anilink-badge{display:inline-flex;align-items:center;gap:6px;font-size:.66rem;font-weight:500;letter-spacing:0;text-transform:none;padding:4px 9px 4px 8px;border-radius:99px;line-height:1;" +
+      "border:1px solid var(--vw-border,rgba(255,255,255,.12));color:var(--vw-muted,rgba(255,255,255,.55));background:var(--vw-chip-bg,rgba(255,255,255,.05))}" +
+      "#vwSettings .vws-anilink-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.32);flex:none}" +
+      "#vwSettings .vws-anilink-badge.on{color:var(--vw-text,#eaeaea);border-color:var(--vw-border,rgba(255,255,255,.12));background:var(--vw-chip-bg,rgba(255,255,255,.05))}" +
+      "#vwSettings .vws-anilink-badge.on::before{background:#43d17a;box-shadow:0 0 6px rgba(67,209,122,.45)}" +
       "#vwSettings .vws-anilink-acc{display:flex;align-items:center;gap:10px;margin-bottom:9px}" +
       "#vwSettings .vws-anilink-av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:var(--vw-chip-bg,rgba(255,255,255,.08))}" +
       "#vwSettings .vws-anilink-id{min-width:0;display:flex;flex-direction:column;gap:2px}" +
