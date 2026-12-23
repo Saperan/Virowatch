@@ -1557,6 +1557,9 @@ html[data-vw-theme*="light"] .hero-art::before {
     gap: 14px;
     flex-wrap: wrap;
 }
+.wl-controls-tools {
+    display: contents;
+}
 .wl-genres {
     display: flex;
     gap: 6px;
@@ -2535,6 +2538,58 @@ html[data-vw-theme*="light"] .hero-art::before {
     .hero-title {
         font-size: 32px;
     }
+    /* Home live strip sits inside the hero: extend the hero instead of
+       letting the strip cover the headline. */
+    #hero.has-live-strip .hero {
+        height: auto;
+        min-height: 392px;
+    }
+    #hero.has-live-strip .hero-content {
+        height: auto;
+        min-height: 392px;
+        justify-content: flex-start;
+        padding: 92px 24px 24px;
+    }
+    .wl-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+    }
+    .wl-tabs::-webkit-scrollbar {
+        display: none;
+    }
+    .wl-tab {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+    .wl-controls-row {
+        gap: 10px;
+    }
+    .wl-genres {
+        flex: 1 1 100%;
+        width: 100%;
+    }
+    .wl-controls-tools {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+    }
+    .wl-controls-tools::-webkit-scrollbar {
+        display: none;
+    }
+    .wl-controls-tools > * {
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+    .wl-size-range {
+        width: 84px;
+    }
     .main .footer {
         padding: 24px 16px 18px;
     }
@@ -3006,28 +3061,6 @@ body.vwair-locked {
     box-shadow: none;
     transform: none;
 }
-.vw-live-hero-live {
-    position: absolute;
-    top: 18px;
-    right: 20px;
-    z-index: 5;
-    max-width: 44%;
-    padding: 10px 14px;
-    border-radius: 12px;
-    background: rgba(10, 10, 13, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    text-align: right;
-}
-.vw-live-hero-live-row {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 7px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    color: #fff;
-}
 .vw-live-live-dot {
     width: 8px;
     height: 8px;
@@ -3035,15 +3068,6 @@ body.vwair-locked {
     background: #ff3b30;
     box-shadow: 0 0 9px rgba(255, 59, 48, 0.8);
     flex-shrink: 0;
-}
-.vw-live-hero-live-event {
-    margin-top: 5px;
-    font-size: 12px;
-    font-weight: 300;
-    color: rgba(255, 255, 255, 0.72);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 .vw-live-head {
     display: flex;
@@ -3354,15 +3378,6 @@ html[data-vw-theme*="light"] .vw-live-card-status.live {
     .vw-live-logo {
         width: 46px;
         height: 46px;
-    }
-    .vw-live-hero-live {
-        top: 14px;
-        right: 14px;
-        max-width: 48%;
-        padding: 8px 11px;
-    }
-    .vw-live-hero-live-event {
-        display: none;
     }
     .vw-live-card {
         flex-basis: 218px;

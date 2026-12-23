@@ -743,23 +743,39 @@
     if (label) label.textContent = name;
     if (icon) {
       var cands = avatarCandidates(u);
+      var fallback = initialsOf(u);
       icon.innerHTML = "";
       if (cands.length) {
+        icon.textContent = fallback;
         var img = document.createElement("img");
         img.className = "rail-avatar";
         img.alt = "";
         img.loading = "lazy";
         img.referrerPolicy = "no-referrer";
+        img.style.display = "none";
         img.setAttribute("data-vwa", "1");
+        var shown = false;
+        img.addEventListener("load", function () {
+          if (shown) return;
+          shown = true;
+          icon.textContent = "";
+          img.style.display = "";
+        });
         var ci = 0;
         img.addEventListener("error", function () {
           if (ci < cands.length) { img.src = cands[ci++]; return; }
-          icon.textContent = initialsOf(u);
+          img.remove();
+          icon.textContent = fallback;
         });
         img.src = cands[ci++];
         icon.appendChild(img);
+        if (img.complete && img.naturalWidth > 0) {
+          shown = true;
+          icon.textContent = "";
+          img.style.display = "";
+        }
       } else {
-        icon.textContent = initialsOf(u);
+        icon.textContent = fallback;
       }
     }
     if (btn) btn.title = "Viro account - " + name;
@@ -804,8 +820,8 @@
     node.className = "vwa-status" + (kind ? " " + kind : "");
   }
 
-  function actionButton(text) {
-    var b = el("button", "app-sidebar-import-btn", text);
+  function actionButton(text, primary) {
+    var b = el("button", "app-sidebar-import-btn" + (primary ? " vwa-primary" : ""), text);
     b.type = "button";
     return b;
   }
@@ -892,7 +908,7 @@
     overlay.innerHTML =
       '<div class="vws-modal vwa-modal" role="dialog" aria-modal="true" aria-label="Viro account">' +
         '<div class="vws-header">' +
-          '<span class="vwa-logo">V</span>' +
+          '<span class="vwa-logo"><img src="https://i.ibb.co/HfcvRBMD/virowatch-discord-icon-512.png" alt=""></span>' +
           '<div><div class="vws-title">Viro account</div>' +
           '<div class="vws-sub">Watchlist identity</div></div>' +
           '<button type="button" class="vws-close" id="vwaClose" aria-label="Close">×</button>' +
@@ -989,7 +1005,7 @@
     body.appendChild(field("Password", pwd));
     body.appendChild(remRow);
 
-    var btn = actionButton("Log in");
+    var btn = actionButton("Log in", true);
     var status = statusLine();
     body.appendChild(btn);
     body.appendChild(status);
@@ -1004,7 +1020,7 @@
     var codeBox = el("details", "vwa-details");
     codeBox.appendChild(el("summary", null, "Have a recovery code?"));
     var code = mkInput("text", "Paste the recovery code", "one-time-code");
-    var codeBtn = actionButton("Sign in with code");
+    var codeBtn = actionButton("Sign in with code", true);
     codeBox.appendChild(code);
     codeBox.appendChild(codeBtn);
     body.appendChild(codeBox);
@@ -1041,7 +1057,7 @@
       "Username: 3-24 characters, letters, numbers, . _ - · Password: 8-512 characters. " +
       "After registering you get a recovery token. Save it - it is the only way back in if you forget your password."));
 
-    var btn = actionButton("Create account");
+    var btn = actionButton("Create account", true);
     var status = statusLine();
     body.appendChild(btn);
     body.appendChild(status);
@@ -1090,7 +1106,7 @@
 
     var idf = mkInput("text", "Username or email", "username");
     body.appendChild(field("Username or email", idf));
-    var sendBtn = actionButton("Email me a recovery code");
+    var sendBtn = actionButton("Email me a recovery code", true);
     var status = statusLine();
     body.appendChild(sendBtn);
     body.appendChild(status);
@@ -1099,7 +1115,7 @@
 
     var code = mkInput("text", "Paste the recovery code", "one-time-code");
     body.appendChild(field("Recovery code", code));
-    var recoverBtn = actionButton("Recover account");
+    var recoverBtn = actionButton("Recover account", true);
     body.appendChild(recoverBtn);
 
     sendBtn.addEventListener("click", function () {
@@ -1127,13 +1143,22 @@
   function mountAvatar(box, u) {
     var fallback = initialsOf(u);
     var cands = avatarCandidates(u);
-    box.textContent = cands.length ? "" : fallback;
+    box.textContent = fallback;
     if (!cands.length) return;
     var img = document.createElement("img");
     img.alt = "";
     img.loading = "lazy";
     img.referrerPolicy = "no-referrer";
+    img.style.display = "none";
+    var shown = false;
+    function showImg() {
+      if (shown) return;
+      shown = true;
+      box.textContent = "";
+      img.style.display = "";
+    }
     var i = 0;
+    img.addEventListener("load", showImg);
     img.addEventListener("error", function () {
       if (i < cands.length) { img.src = cands[i++]; return; }
       img.remove();
@@ -1141,6 +1166,7 @@
     });
     img.src = cands[i++];
     box.appendChild(img);
+    if (img.complete && img.naturalWidth > 0) showImg();
   }
 
   function mountBanner(cover, u) {
@@ -1368,7 +1394,7 @@
         return;
       }
       count.textContent = items.length + (items.length === 1 ? " title" : " titles");
-      items.slice(0, 12).forEach(function (it) { box.appendChild(watchTile(it)); });
+      items.slice(0, 12).forEach(function (it) { box.appendChild(buildProfileWlCard(it)); });
     });
     return c;
   }
@@ -2120,6 +2146,7 @@
     ["imports", "Imports", "account"],
     ["session", "Session", "account"],
     ["watchlist", "Watchlist", "app"],
+    ["history", "Watch history", "app"],
     ["api", "Anime API", "app"],
     ["live", "Live sports", "app"],
     ["continue", "Continue watching", "app"],
@@ -2138,6 +2165,7 @@
     imports: ["Imports", "Bring your watchlist and history in from other services."],
     session: ["Session", "Review where you are signed in and sign out."],
     watchlist: ["Watchlist", "Manage your saved titles and synced library."],
+    history: ["Watch history", "Every episode you've watched, ready to resume."],
     api: ["Anime API", "Choose which anime source episodes load from."],
     live: ["Live sports", "Control the PitSport live sports experience."],
     continue: ["Continue watching", "Tune the continue-watching rail and auto-resume."],
@@ -2156,6 +2184,7 @@
     imports: '<path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/>',
     session: '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 20h6M12 16v4"/>',
     watchlist: '<path d="M6 4h12v16l-6-4-6 4V4z"/>',
+    history: '<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h6"/>',
     api: '<path d="M8 7a4 4 0 0 1 8 0v3H8V7z"/><rect x="5" y="10" width="14" height="8" rx="2"/><path d="M9 14h.01M15 14h.01"/>',
     live: '<circle cx="12" cy="12" r="2.5"/><path d="M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M4.5 4.5a10.6 10.6 0 0 0 0 15M19.5 4.5a10.6 10.6 0 0 1 0 15"/>',
     continue: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
@@ -2233,6 +2262,7 @@
       else if (n.querySelector("#cwCountInput")) key = "continue";
       else if (n.querySelector("#epGridToggle")) key = "experimental";
       else if (n.querySelector("#tvModeToggle")) key = "tv";
+      else if (n.querySelector("#vwHistOpenBtn")) key = "history";
       else if (n.classList.contains("vws-legal") || n.querySelector('a[href^="mailto:"]')) key = "legal";
       else if (n.querySelector('a[href*="discord.gg"]')) key = "links";
       if (!key) return;
@@ -2260,6 +2290,7 @@
       tv: "TV mode",
       links: "Links",
       legal: "Legal & contact",
+      history: "Watch history",
     };
     Object.keys(keyed).forEach(function (key) {
       var n = keyed[key];
@@ -2319,6 +2350,13 @@
       }
     });
     if (applied) settingsNavActive = applied;
+    var dupTitle = String((SETTINGS_META[applied] || [])[0] || "").trim().toLowerCase();
+    Array.prototype.forEach.call(body.children, function (n) {
+      if (!n.querySelectorAll) return;
+      Array.prototype.forEach.call(n.querySelectorAll(".app-sidebar-theme-label"), function (h) {
+        h.classList.toggle("vws-dup-title", !!dupTitle && h.textContent.trim().toLowerCase() === dupTitle);
+      });
+    });
     var headerMeta = SETTINGS_META[applied] || SETTINGS_META.account;
     var headTitle = document.getElementById("vwSettingsHeadTitle");
     if (headTitle) headTitle.textContent = headerMeta[0];
@@ -2408,13 +2446,6 @@
     var b = setBlock("Account");
     b.id = "vwsSecAccountInfo";
     b.setAttribute("data-vws-owned", "1");
-    var name = String(u.name || u.displayName || "").trim();
-    if (name) {
-      var nameRow = setRow(b, "Display name", "Shown on your profile.", el("span", "vws-value", name));
-      nameRow.id = "vwsDisplayNameRow";
-    }
-    setRow(b, "Username", "", el("span", "vws-value", "@" + String(u.username || "")));
-
     var email = typeof u.email === "string" ? u.email.trim() : "";
     var verified = u.emailVerified === true ? " · Verified" :
       u.emailVerified === false ? " · Not verified" : "";
@@ -2633,12 +2664,7 @@
       linksBox.appendChild(n);
     }
     asideLink("ViroBox", "↗", "https://virobox.cc");
-    asideLink("Viro Discord", "Discord ↗", "https://discord.gg/6Dp792s53D");
     asideLink("Legal & contact", "→", null, function () { gotoSettingsSection("legal"); });
-    asideLink("Hard refresh", "↻", null, function () {
-      if (typeof window.refreshPage === "function") window.refreshPage();
-      else window.location.reload();
-    });
     linksCard.appendChild(linksBox);
     aside.appendChild(linksCard);
 
@@ -2726,6 +2752,16 @@
     if (!body || !settingsEl) return;
     var u = state && state.session ? mergedUser() : null;
     var signed = !!u;
+    if (!settingsSite.history) {
+      var histEl = Array.prototype.slice.call(body.children).find(function (n) {
+        return n.querySelector && n.querySelector("#vwHistOpenBtn");
+      });
+      if (histEl) {
+        histEl.classList.add("vws-site-card");
+        histEl.setAttribute("data-vws-site", "history");
+        settingsSite.history = histEl;
+      }
+    }
 
     Array.prototype.slice.call(body.querySelectorAll('[data-vws-owned="1"]')).forEach(function (n) {
       if (n.parentNode) n.parentNode.removeChild(n);
@@ -2765,6 +2801,7 @@
     body.appendChild(playback);
     tail.forEach(function (n) { body.appendChild(n); });
     if (settingsSite.watchlist) body.appendChild(settingsSite.watchlist);
+    if (settingsSite.history) body.appendChild(settingsSite.history);
     ["api", "live", "continue", "experimental", "tv", "links", "legal"].forEach(function (key) {
       if (settingsSite[key]) body.appendChild(settingsSite[key]);
     });
@@ -2909,7 +2946,11 @@
       "#vwaOverlay .vws-modal.vwa-wide .vws-body{padding:0}" +
       "#vwaOverlay .vwa-logo{width:34px;height:34px;border-radius:9px;background:var(--vw-chip-bg,rgba(255,255,255,.08));" +
       "border:1px solid var(--vw-chip-border,rgba(255,255,255,.16));color:var(--vw-text-strong,#fff);" +
-      "display:flex;align-items:center;justify-content:center;font-family:Kanit,sans-serif;font-weight:500;flex-shrink:0}" +
+      "display:flex;align-items:center;justify-content:center;font-family:Kanit,sans-serif;font-weight:500;flex-shrink:0;overflow:hidden}" +
+      "#vwaOverlay .vwa-logo img{width:100%;height:100%;object-fit:contain;display:block}" +
+      "#vwaOverlay .app-sidebar-import-btn.vwa-primary{background:var(--vw-text-strong,#fff);border-color:var(--vw-text-strong,#fff);color:#111;font-weight:600}" +
+      "#vwaOverlay .app-sidebar-import-btn.vwa-primary:hover{background:#e8e8ee;border-color:#e8e8ee;color:#111}" +
+      "#vwaOverlay .app-sidebar-import-btn.vwa-primary:disabled{opacity:.55;background:var(--vw-text-strong,#fff);color:#111}" +
       "#vwaOverlay .vwa-tabs{display:flex;gap:8px;margin-bottom:16px}" +
       "#vwaOverlay .vwa-tab{flex:1;padding:9px 12px;border-radius:99px;border:1px solid var(--vw-chip-border,rgba(255,255,255,.12));" +
       "background:var(--vw-chip-bg,rgba(255,255,255,.06));color:var(--vw-muted,rgba(255,255,255,.55));" +
@@ -2941,7 +2982,11 @@
       "font-family:Kanit,sans-serif;font-size:.75rem;text-decoration:underline;cursor:pointer}" +
       "#vwaOverlay .vwa-details{margin-top:6px;border-top:1px solid var(--vw-border,rgba(255,255,255,.08));padding-top:10px}" +
       "#vwaOverlay .vwa-details summary{font-family:Kanit,sans-serif;font-size:.75rem;color:var(--vw-muted,rgba(255,255,255,.55));" +
-      "cursor:pointer;margin-bottom:9px}" +
+      "cursor:pointer;margin-bottom:9px;list-style:none;display:flex;align-items:center;gap:7px;user-select:none}" +
+      "#vwaOverlay .vwa-details summary::-webkit-details-marker{display:none}" +
+      "#vwaOverlay .vwa-details summary::before{content:'';width:5px;height:5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;" +
+      "transform:rotate(-45deg);transition:transform .15s ease;flex:none;margin-top:-2px}" +
+      "#vwaOverlay .vwa-details[open] summary::before{transform:rotate(45deg);margin-top:1px}" +
       "#vwaOverlay .vwa-sheet{background:var(--vw-panel,#1a1a1a)}" +
       "#vwaOverlay .vwa-cover{position:relative;height:190px;overflow:hidden;" +
       "background:linear-gradient(135deg,var(--vw-chip-bg,rgba(255,255,255,.12)),var(--vw-hover,rgba(255,255,255,.03)))}" +
@@ -3007,8 +3052,10 @@
       "#vwaOverlay .vwa-row:last-of-type{border-bottom:0;padding-bottom:2px}" +
       "#vwaOverlay .vwa-row-k{color:var(--vw-muted,rgba(255,255,255,.45));flex:none}" +
       "#vwaOverlay .vwa-row-v{color:var(--vw-text,#eaeaea);text-align:right;min-width:0;overflow-wrap:anywhere}" +
-      "#vwaOverlay .vwa-preview{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 8px}" +
+      "#vwaOverlay .vwa-preview{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 10px;align-items:flex-start}" +
       "#vwaOverlay .vwa-preview .vwa-tile{width:104px;flex:none}" +
+      "#vwaOverlay .vwa-preview .vwa-wl-card{width:132px;flex:0 0 132px}" +
+      "#vwaOverlay .vwa-preview .vwa-wl-title{font-size:.76rem}" +
       "#vwaOverlay .vwa-watch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}" +
       "#vwaOverlay .vwa-tile-click{cursor:pointer;transition:transform .18s ease}" +
       "#vwaOverlay .vwa-tile-click:hover{transform:translateY(-2px)}" +
@@ -3144,6 +3191,7 @@
       "#vwaOverlay .vwa-sheet-body{padding:14px 14px 22px}" +
       "#vwaOverlay .vwa-grid{grid-template-columns:minmax(0,1fr);gap:14px}" +
       "#vwaOverlay .vwa-preview .vwa-tile{width:92px}" +
+      "#vwaOverlay .vwa-preview .vwa-wl-card{width:118px;flex-basis:118px}" +
       "#vwaOverlay .vwa-settings{max-width:none}" +
       "#vwaOverlay .vwa-setblock{padding:2px 13px 12px}" +
       "#vwaOverlay .vwa-setrow{flex-wrap:wrap;gap:8px}" +
@@ -3172,6 +3220,7 @@
       /* Full-page settings layout (Boss finish of Worker slice: JS landed, CSS was the missing step) */
       "#vwSettings.vws-fullpage{padding:0;background:var(--vw-panel,#141414);backdrop-filter:none;-webkit-backdrop-filter:none}" +
       "#vwSettings.vws-fullpage .vws-modal{width:100%;height:100%;max-height:none;border-radius:0;border:0;box-shadow:none}" +
+      "#vwSettings .vws-dup-title{display:none!important}" +
       "#vwSettings .vws-body>[data-vws-pane]{display:none}" +
       "#vwSettings .vws-body>[data-vws-pane].vws-pane-on{display:block}" +
       "#vwSettings .vwa-setrow-stack{flex-direction:column;align-items:stretch;gap:7px}" +

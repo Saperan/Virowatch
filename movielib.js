@@ -195,15 +195,15 @@
       '</div>' +
       '<div class="al-pills" id="mlPills"></div>' +
       '<section class="al-section">' +
-        '<div class="al-section-head"><span class="al-head-icon" id="mlCatIcon"></span>' +
+        '<div class="al-section-head">' +
           '<h2 class="al-section-title">Browse by Category</h2>' +
-          '<button type="button" class="al-scroll-btn" id="mlCatArrow" aria-label="Scroll categories"></button>' +
+          '<button type="button" class="al-see" id="mlCatArrow" aria-label="Scroll categories">See more</button>' +
         '</div>' +
         '<div class="al-cats" id="mlCats"></div>' +
       '</section>' +
       '<div id="mlRails"></div>' +
       '<section class="al-section al-browse ml-browse">' +
-        '<div class="al-section-head"><span class="al-head-icon" id="mlBrowseIcon"></span>' +
+        '<div class="al-section-head">' +
           '<h2 class="al-section-title" id="mlBrowseTitle">All movies</h2>' +
           '<span class="al-count" id="mlBrowseCount"></span></div>' +
         '<div class="al-grid ml-grid" id="mlGrid"></div>' +
@@ -218,13 +218,7 @@
     var ml = $("movieList");
     wrap.insertBefore(page, ml || wrap.firstChild);
 
-    var catIcon = $("mlCatIcon");
-    var catSvg = icon("grid", 18);
-    if (catSvg) catIcon.appendChild(catSvg);
-    var browseIcon = $("mlBrowseIcon");
-    var browseSvg = icon("grid", 18);
-    if (browseSvg) browseIcon.appendChild(browseSvg);
-    var arrow = icon("arrowRight", 18);
+    var arrow = icon("arrowRight", 14);
     if (arrow) $("mlCatArrow").appendChild(arrow);
     var caret = icon("chevron", 14);
     if (caret) $("mlSortBtn").appendChild(caret);

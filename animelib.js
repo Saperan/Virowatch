@@ -606,15 +606,15 @@
       '</div>' +
       '<div class="al-pills" id="alPills"></div>' +
       '<section class="al-section">' +
-        '<div class="al-section-head"><span class="al-head-icon" id="alCatIcon"></span>' +
+        '<div class="al-section-head">' +
           '<h2 class="al-section-title">Browse by Category</h2>' +
-          '<button type="button" class="al-scroll-btn" id="alCatArrow" aria-label="Scroll categories"></button>' +
+          '<button type="button" class="al-see" id="alCatArrow" aria-label="Scroll categories">See more</button>' +
         '</div>' +
         '<div class="al-cats" id="alCats"></div>' +
       '</section>' +
       '<div id="alRails"></div>' +
       '<section class="al-section al-browse">' +
-        '<div class="al-section-head"><span class="al-head-icon" id="alBrowseIcon"></span>' +
+        '<div class="al-section-head">' +
           '<h2 class="al-section-title">All anime</h2>' +
           '<span class="al-count" id="alBrowseCount"></span></div>' +
         '<div class="al-grid" id="anikoto-grid"></div>' +
@@ -624,14 +624,8 @@
     var ml = $("movieList");
     wrap.insertBefore(page, ml || wrap.firstChild);
 
-    var catIcon = $("alCatIcon");
-    var catSvg = icon("star", 18);
-    if (catSvg) catIcon.appendChild(catSvg);
-    var browseIcon = $("alBrowseIcon");
-    var browseSvg = icon("grid", 18);
-    if (browseSvg) browseIcon.appendChild(browseSvg);
     var arrow = $("alCatArrow");
-    var arrowSvg = icon("arrowRight", 18);
+    var arrowSvg = icon("arrowRight", 14);
     if (arrowSvg) arrow.appendChild(arrowSvg);
     var sortCaret = icon("chevron", 14);
     if (sortCaret) $("alSortBtn").appendChild(sortCaret);

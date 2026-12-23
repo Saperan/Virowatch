@@ -790,7 +790,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       now.classList.add("is-live");
       const tag = document.createElement("span");
       tag.className = "vw-live-now-tag";
-      tag.innerHTML = '<span class="vw-live-live-dot"></span><span>LIVE NOW</span>';
+      tag.innerHTML = '<span class="vw-live-live-dot"></span><span>LIVE</span>';
       const text = document.createElement("span");
       text.className = "vw-live-now-text";
       text.textContent = live[0].title;
@@ -858,19 +858,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     actions.appendChild(schedule);
     body.append(actions);
     hero.appendChild(body);
-
-    if (live.length) {
-      const heroLive = document.createElement("div");
-      heroLive.className = "vw-live-hero-live";
-      const row = document.createElement("div");
-      row.className = "vw-live-hero-live-row";
-      row.innerHTML = '<span class="vw-live-live-dot"></span><span>LIVE</span>';
-      const name = document.createElement("div");
-      name.className = "vw-live-hero-live-event";
-      name.textContent = live[0].title;
-      heroLive.append(row, name);
-      hero.appendChild(heroLive);
-    }
 
     const section = document.createElement("section");
     section.className = "vw-live-events";
@@ -1089,9 +1076,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       startSeason && mediaData[cat]?.[key]?.[startSeason] ? startSeason : null;
     dubbed = !!(spot && spot.dubbed);
     saveState();
-    document
-      .querySelector(".dubbed-toggle")
-      ?.classList.toggle("active", dubbed);
+    syncDubbedToggle();
     // Update now-playing title
     const npt = document.getElementById("nowPlayingTitle");
     if (npt) npt.textContent = mediaData[cat]?.[key]?.title || key;
@@ -1398,6 +1383,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function updateVideo(index) {
     const data = activeData();
     if (!data) return;
+    syncDubbedToggle();
     const vids = dubbed && data.dubbed?.length ? data.dubbed : data.video || [];
     if (!vids[index]) return;
     // Flush the previous episode's playback progress before switching.
@@ -2093,6 +2079,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   });
 
+  // Dubbed is anime-only; live/TV/movie headers keep just Pop out.
+  function syncDubbedToggle() {
+    const show = cat === "anime";
+    const t = document.querySelector(".dubbed-toggle");
+    if (t) {
+      t.style.display = show ? "" : "none";
+      t.setAttribute("aria-hidden", show ? "false" : "true");
+      t.tabIndex = show ? 0 : -1;
+      t.classList.toggle("active", !!(show && dubbed));
+    }
+    const tvb = document.querySelector('.vw-player-tvbtn[data-tv="dubbed"]');
+    if (tvb) tvb.style.display = show ? "" : "none";
+  }
+
   // Dubbed Toggle
   const dubToggle = document.querySelector(".dubbed-toggle");
   if (dubToggle) {
@@ -2171,6 +2171,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // fetching and playing audio after Back/close tears the view down.
     window.vwBanditStop?.();
     window.vwPitStop?.();
+    syncDubbedToggle();
     clearAnnouncedWatching();
     if (episodeContainer) episodeContainer.style.display = "none";
     document.body.classList.remove("modal-open");
@@ -2274,9 +2275,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       season = last.season;
       ep = last.ep || 0;
       dubbed = !!last.dubbed;
-      document
-        .querySelector(".dubbed-toggle")
-        ?.classList.toggle("active", dubbed);
+      syncDubbedToggle();
       updateSeasonSelector();
       updateEpisodeList();
       updateVideo(ep);
@@ -2439,7 +2438,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (loaderOpened) {
       if (dub) {
         dubbed = true;
-        document.querySelector(".dubbed-toggle")?.classList.add("active");
+        syncDubbedToggle();
         updateEpisodeList();
         updateVideo(ep);
         updateDownloads();
@@ -2451,7 +2450,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     selectMovie(key, seasonKey, epIndex);
     if (dub) {
       dubbed = true;
-      document.querySelector(".dubbed-toggle")?.classList.add("active");
+      syncDubbedToggle();
       updateEpisodeList();
       updateVideo(ep);
       updateDownloads();

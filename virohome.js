@@ -1424,10 +1424,13 @@
     groupCheck.id = "wlGroupCheck";
     groupLabel.appendChild(groupCheck);
     groupLabel.appendChild(document.createTextNode("Group by type"));
+    var toolsWrap = document.createElement("div");
+    toolsWrap.className = "wl-controls-tools";
+    toolsWrap.appendChild(sortLabel);
+    toolsWrap.appendChild(sizeLabel);
+    toolsWrap.appendChild(groupLabel);
     controls.appendChild(genres);
-    controls.appendChild(sortLabel);
-    controls.appendChild(sizeLabel);
-    controls.appendChild(groupLabel);
+    controls.appendChild(toolsWrap);
 
     bar.appendChild(head);
     bar.appendChild(stats);
@@ -1767,16 +1770,21 @@
 
   function renderLivePanel() {
     if (!ensureLivePanel()) return;
+    var heroHost = $("hero");
+    function markStrip(on) {
+      if (heroHost) heroHost.classList.toggle("has-live-strip", !!on);
+    }
     // Settings toggle: "0" hides the whole bar; anything else shows it.
     var barHidden = false;
     try { barHidden = localStorage.getItem("vw_show_home_bar") === "0"; } catch (_) {}
-    if (barHidden) { livePanel.style.display = "none"; return; }
+    if (barHidden) { livePanel.style.display = "none"; markStrip(false); return; }
     var sports = lpSports();
     var leadLive = !!sports.live.length;
     var lead = sports.live[0] || sports.upcoming[0] || null;
     var items = window.vwAiringItems || [];
-    if (!lead && !items.length) { livePanel.style.display = "none"; return; }
+    if (!lead && !items.length) { livePanel.style.display = "none"; markStrip(false); return; }
     livePanel.style.display = "";
+    markStrip(true);
     lpBar.innerHTML = "";
     lpBody.innerHTML = "";
 
