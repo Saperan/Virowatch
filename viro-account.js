@@ -3211,11 +3211,9 @@
       "#vwSettings .vws-anilink{margin-top:14px;padding-top:14px;border-top:1px solid var(--vw-border,rgba(255,255,255,.08));font-family:Kanit,sans-serif}" +
       "#vwSettings .vws-anilink-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}" +
       "#vwSettings .vws-anilink-title{font-size:.86rem;font-weight:500;color:var(--vw-text-strong,#fff)}" +
-      "#vwSettings .vws-anilink-badge{display:inline-flex;align-items:center;gap:6px;font-size:.66rem;font-weight:500;letter-spacing:0;text-transform:none;padding:4px 9px 4px 8px;border-radius:99px;line-height:1;" +
+      "#vwSettings .vws-anilink-badge{display:inline-flex;align-items:center;font-size:.66rem;font-weight:500;letter-spacing:0;text-transform:none;padding:4px 10px;border-radius:99px;line-height:1;" +
       "border:1px solid var(--vw-border,rgba(255,255,255,.12));color:var(--vw-muted,rgba(255,255,255,.55));background:var(--vw-chip-bg,rgba(255,255,255,.05))}" +
-      "#vwSettings .vws-anilink-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.32);flex:none}" +
       "#vwSettings .vws-anilink-badge.on{color:var(--vw-text,#eaeaea);border-color:var(--vw-border,rgba(255,255,255,.12));background:var(--vw-chip-bg,rgba(255,255,255,.05))}" +
-      "#vwSettings .vws-anilink-badge.on::before{background:#43d17a;box-shadow:0 0 6px rgba(67,209,122,.45)}" +
       "#vwSettings .vws-anilink-acc{display:flex;align-items:center;gap:10px;margin-bottom:9px}" +
       "#vwSettings .vws-anilink-av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none;background:var(--vw-chip-bg,rgba(255,255,255,.08))}" +
       "#vwSettings .vws-anilink-id{min-width:0;display:flex;flex-direction:column;gap:2px}" +
