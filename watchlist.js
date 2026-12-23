@@ -464,7 +464,7 @@
     return changed;
   };
 
-  /* Star rating (0–5, halves) for the detail-card widget + KazoQueue sync.
+  /* Star rating (0–5, halves) for the detail-card widget + AniList sync.
      Same value the widget shows; KQ stores it 1–10 (×2). Fires vwl-updated
      so the KQ live push picks it up — no AniList op (scores differ per user). */
   window.vwlSetRating = function (key, rating, meta) {
@@ -747,60 +747,15 @@
   }
   function renderSidebarRows() {
     sidebarDirty = false;
-    var container = document.getElementById('vwl-list');
-    if (!container) return;
+    var countEl = document.getElementById('vwlSummaryCount');
+    if (!countEl) return;
     var list = getList();
-    var frag = document.createDocumentFragment();
-    container.innerHTML = '';
-
-    if (!list.length) {
-      var empty = document.createElement('div');
-      empty.className = 'vwl-empty';
-      empty.textContent = 'Nothing added yet';
-      container.appendChild(empty);
-      return;
-    }
-
-    list.forEach(function (item) {
-      var row = document.createElement('div');
-      row.className = 'vwl-item';
-      row.title = 'Play — ' + wlDisplayTitle(item);
-
-      var img = document.createElement('img');
-      img.className = 'vwl-item-img';
-      img.alt = ''; img.loading = 'lazy';
-      img.addEventListener('error', function () {
-        if (!img.dataset.ph) { img.dataset.ph = '1'; img.src = wlPlaceholderURI(item.title); }
-      });
-      img.src = item.image || wlPlaceholderURI(item.title);
-
-      var ageBadge = null;
-      if (item.age) {
-        ageBadge = document.createElement('span');
-        ageBadge.className = 'vwl-age-badge';
-        ageBadge.textContent = window.vwAgeToPlus ? window.vwAgeToPlus(item.age) : item.age;
-        ageBadge.style.cssText = 'font-size:.62rem;font-weight:700;padding:2px 5px;border-radius:5px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#fff;white-space:nowrap;flex-shrink:0;';
-      }
-
-      var name = document.createElement('span');
-      name.className = 'vwl-item-title';
-      name.textContent = wlDisplayTitle(item);
-
-      var del = document.createElement('button');
-      del.className = 'vwl-item-remove';
-      del.title = 'Remove'; del.setAttribute('aria-label', 'Remove');
-      del.innerHTML = SVG_TRASH;
-      del.addEventListener('click', function (e) { e.stopPropagation(); removeItem(item.key); });
-
-      row.appendChild(img); row.appendChild(name); if (ageBadge) row.appendChild(ageBadge); row.appendChild(del);
-      row.addEventListener('click', function () { loadItem(item); });
-      frag.appendChild(row);
-    });
-    container.appendChild(frag);
+    countEl.textContent = String(list.length);
+    var title = document.querySelector('#vwl-section .vwl-summary-title');
+    if (title) title.textContent = list.length === 1 ? 'watchlist title saved' : 'watchlist titles saved';
   }
 
   function buildSidebarSection() {
-    /* Settings popup body (falls back to the legacy sidebar if present) */
     var nav = document.querySelector('#vwSettingsNav, .app-sidebar nav');
     if (!nav || document.getElementById('vwl-section')) return;
 
@@ -808,19 +763,42 @@
     section.id = 'vwl-section';
     section.className = 'app-sidebar-custom-section';
 
-    var label = document.createElement('span');
-    label.className = 'app-sidebar-theme-label';
-    label.textContent = 'Watchlist';
+    var head = document.createElement('div');
+    head.className = 'vwa-sethead';
+    var h = document.createElement('h3');
+    h.className = 'vwa-set-title';
+    h.textContent = 'Saved titles';
+    var hint = document.createElement('div');
+    hint.className = 'vwa-set-hint';
+    hint.textContent = 'Manage individual titles on the Watchlist page; this is your account summary.';
+    head.append(h, hint);
+    section.appendChild(head);
 
-    var listEl = document.createElement('div');
-    listEl.id = 'vwl-list';
-    listEl.className = 'vwl-list';
+    var summary = document.createElement('div');
+    summary.className = 'vwl-summary';
+    var num = document.createElement('span');
+    num.className = 'vwl-summary-num';
+    num.id = 'vwlSummaryCount';
+    num.textContent = '0';
+    var copy = document.createElement('div');
+    copy.className = 'vwl-summary-copy';
+    var title = document.createElement('div');
+    title.className = 'vwl-summary-title';
+    title.textContent = 'watchlist titles saved';
+    var sub = document.createElement('div');
+    sub.className = 'vwl-summary-sub';
+    sub.textContent = 'Synced with ViroBox · Movies, TV shows and anime';
+    copy.append(title, sub);
+    var pill = document.createElement('span');
+    pill.className = 'vwl-summary-pill';
+    pill.textContent = 'Synced';
+    summary.append(num, copy, pill);
+    section.appendChild(summary);
 
-    // Import file input (hidden)
     var importInput = document.createElement('input');
     importInput.type = 'file';
     importInput.accept = '.json,application/json';
-    importInput.style.display = 'none';
+    importInput.hidden = true;
     importInput.addEventListener('change', function () {
       if (importInput.files && importInput.files[0]) {
         importList(importInput.files[0]);
@@ -829,25 +807,34 @@
     });
 
     var btnRow = document.createElement('div');
-    btnRow.className = 'vwl-btn-row';
+    btnRow.className = 'vwl-btn-row vwl-settings-actions';
+
+    var openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'app-sidebar-import-btn vwl-open-btn vws-primary-btn';
+    openBtn.textContent = 'Open Watchlist';
+    openBtn.addEventListener('click', function () {
+      if (window.vwSettingsClose) window.vwSettingsClose();
+      var rail = document.getElementById('railWatchlistBtn');
+      if (rail) rail.click();
+    });
 
     var exportBtn = document.createElement('button');
     exportBtn.type = 'button';
     exportBtn.className = 'app-sidebar-import-btn vwl-half-btn';
-    exportBtn.innerHTML = SVG_DL + ' Export';
+    exportBtn.textContent = 'Export JSON';
     exportBtn.addEventListener('click', exportList);
 
     var importBtn = document.createElement('button');
     importBtn.type = 'button';
     importBtn.className = 'app-sidebar-import-btn vwl-half-btn';
-    importBtn.innerHTML = SVG_UL + ' Import';
+    importBtn.textContent = 'Import JSON';
     importBtn.addEventListener('click', function () { importInput.click(); });
 
+    btnRow.appendChild(openBtn);
     btnRow.appendChild(exportBtn);
     btnRow.appendChild(importBtn);
 
-    section.appendChild(label);
-    section.appendChild(listEl);
     section.appendChild(importInput);
     section.appendChild(btnRow);
     nav.appendChild(section);

@@ -4,10 +4,9 @@
  * Hard-replaces window.open in the TOP window: every script-opened popup in
  * our page context gets null, logged once. There is no call-stack heuristic:
  * our own user-gesture flows call window.vwPopupGuard.open() explicitly
- * (AniList links in airing.js, AniList auth in anilist.js, the KazoQueue
- * handoff and the MegaPlay 1x1 gesture sink in anikoto-loader.js). That
- * opt-in is itself allowlisted — anilist.co, the KazoQueue handoff origin and
- * about:blank only — so a script cannot reuse it as a popup channel.
+ * (AniList links in airing.js, AniList auth in anilist.js and the MegaPlay 1x1
+ * gesture sink in anikoto-loader.js). That opt-in is allowlisted — anilist.co
+ * and about:blank only — so a script cannot reuse it as a popup channel.
  *
  * Also strips provider-injected inline onclick="window.open(...)" or
  * onclick="vwPopupGuard.open(...)" attributes on click (click vaccine).
@@ -30,7 +29,7 @@
 
   // The only targets our own popup flows may open.
   var ALLOW_HOSTS = ["anilist.co"];
-  var ALLOW_ORIGINS = ["https://kazoqueue.kazoqueue.workers.dev"];
+  var ALLOW_ORIGINS = [];
 
   function noteBlock() {
     blocked++;

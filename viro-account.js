@@ -2,7 +2,7 @@
  * Virowatch - Viro account  v1.0  (PLAN.md Phase 8)
  *
  * Auth rides virobox.cc's existing ViroAPI. Sign-in is the identity; AniList
- * and KazoQueue stay optional one-time import links inside the popup.
+ * and AniList sync live in Settings → Connections.
  *
  * Routes used (JSON in, JSON out, error text in error|message|detail):
  *   POST /vclogin          {identifier,password,remember} -> {session,user,expiresAt}
@@ -1700,7 +1700,7 @@
     var u = mergedUser();
 
     /* ── Profile ─────────────────────────────────────────────────────── */
-    var pb = setBlock("Profile", "Pictures and public details. Changes go to your Viro account.");
+    var pb = setBlock("Public profile", "Pictures and details shown on your Viro profile.");
     pb.id = "vwsSecProfile";
     pb.classList.add("vwa-profile-edit");
     var picStatus = statusLine();
@@ -1709,6 +1709,7 @@
     var avPrev = el("span", "vwa-setpic vwa-setpic-av");
     mountAvatar(avPrev, u);
     var avRow = setRow(pb, "Avatar", "Square photo, shown on your profile.", avPrev);
+    avRow.classList.add("vw-prof-pic", "vw-prof-avatar");
     var avCtl = el("div", "vwa-picctl");
     var avFile = document.createElement("input");
     avFile.type = "file";
@@ -1729,6 +1730,7 @@
     var bnPrev = el("span", "vwa-setpic vwa-setpic-bn");
     mountPreview(bnPrev, bannerCandidates(u), "No banner");
     var bnRow = setRow(pb, "Banner", "Wide image behind your avatar.", bnPrev);
+    bnRow.classList.add("vw-prof-pic", "vw-prof-banner");
     var bnCtl = el("div", "vwa-picctl");
     var bnFile = document.createElement("input");
     bnFile.type = "file";
@@ -1826,7 +1828,8 @@
     var unameCtl = el("div", "vwa-inline");
     unameCtl.appendChild(uname);
     unameCtl.appendChild(unameBtn);
-    setRow(pb, "Username", "Also your login. Taken names are refused.", unameCtl);
+    var unameRow = setRow(pb, "Username", "Also your login. Taken names are refused.", unameCtl);
+    unameRow.classList.add("vw-prof-field", "vw-prof-username");
 
     function saveNameFn() {
       var name = uname.value.trim();
@@ -1848,7 +1851,8 @@
     var pronouns = mkInput("text", "e.g. she/her", "off");
     pronouns.value = String(u.pronouns || "");
     pronouns.maxLength = 40;
-    setRow(pb, "Pronouns", "One short line.", pronouns);
+    var pronounsRow = setRow(pb, "Pronouns", "One short line.", pronouns);
+    pronounsRow.classList.add("vw-prof-field", "vw-prof-pronouns");
 
     var about = document.createElement("textarea");
     about.className = "vwa-input vwa-textarea";
@@ -1856,8 +1860,8 @@
     about.maxLength = 300;
     about.placeholder = "Tell people a little about yourself…";
     about.value = String(u.about || "");
-    var aboutRow = setRow(pb, "About me", "Plain text, 300 characters max.", about);
-    aboutRow.classList.add("vwa-setrow-stack");
+    var aboutRow = setRow(pb, "About me", "Plain text · ", about);
+    aboutRow.classList.add("vwa-setrow-stack", "vw-prof-field", "vw-prof-about");
     var aboutCount = el("span", "vwa-about-count", "");
     var aboutHint = aboutRow.querySelector(".vwa-sethint");
     if (aboutHint) aboutHint.appendChild(aboutCount);
@@ -1909,7 +1913,7 @@
     box.appendChild(pb);
 
     /* ── Status ──────────────────────────────────────────────────────── */
-    var sb = setBlock("Status", "Presence and a custom line. Same keys as virobox.");
+    var sb = setBlock("Presence & custom status", "Shown next to your name and on your Viro profile.");
     sb.id = "vwsSecStatus";
     var picked = String(u.status || "online").toLowerCase();
     if (STATUS_KEYS.indexOf(picked) < 0) picked = "online";
@@ -1940,7 +1944,10 @@
     showWatch.className = "vws-switch";
     showWatch.checked = prefOn(WATCH_PREF_KEY);
     var showWatchRow = el("label", "vwa-setcheck");
-    showWatchRow.appendChild(el("span", null, "Show what I'm watching on my profile"));
+    var showWatchCopy = el("span", "vwa-setcopy");
+    showWatchCopy.appendChild(el("span", "vwa-setcheck-title", "Show what I'm watching"));
+    showWatchCopy.appendChild(el("span", "vwa-setcheck-hint", "Appear on your profile while a title is open."));
+    showWatchRow.appendChild(showWatchCopy);
     showWatchRow.appendChild(showWatch);
     sb.appendChild(showWatchRow);
 
@@ -1950,7 +1957,10 @@
     pushWatch.checked = prefOn(WATCH_PUSH_KEY);
     pushWatch.disabled = !showWatch.checked;
     var pushWatchRow = el("label", "vwa-setcheck" + (showWatch.checked ? "" : " disabled"));
-    pushWatchRow.appendChild(el("span", null, "Also update on ViroBox"));
+    var pushWatchCopy = el("span", "vwa-setcopy");
+    pushWatchCopy.appendChild(el("span", "vwa-setcheck-title", "Also update on ViroBox"));
+    pushWatchCopy.appendChild(el("span", "vwa-setcheck-hint", "Keep your ViroBox presence in step."));
+    pushWatchRow.appendChild(pushWatchCopy);
     pushWatchRow.appendChild(pushWatch);
     sb.appendChild(pushWatchRow);
 
@@ -2020,7 +2030,7 @@
     box.appendChild(sb);
 
     /* ── Security (texts/flows unchanged) ────────────────────────────── */
-    var secb = setBlock("Security");
+    var secb = setBlock("Password", "Use at least 8 characters. Your recovery token stays tied to this account.");
     secb.id = "vwsSecSecurity";
     if (sessionTemporary) {
       secb.appendChild(el("div", "anilist-hint",
@@ -2067,32 +2077,161 @@
     box.appendChild(secb);
   }
 
+  function aniSyncAge(ts) {
+    if (!ts) return "Not synced yet";
+    var diff = Math.max(0, Date.now() - ts);
+    var min = Math.floor(diff / 60000);
+    if (min < 1) return "just now";
+    if (min < 60) return min + (min === 1 ? " minute ago" : " minutes ago");
+    var hr = Math.floor(min / 60);
+    if (hr < 24) return hr + (hr === 1 ? " hour ago" : " hours ago");
+    return new Date(ts).toLocaleDateString();
+  }
+
   function importsBlock() {
-    var ic = setBlock("Optional imports");
+    var ic = document.createElement("section");
+    ic.className = "vwa-setblock vw-conn-card";
     ic.id = "vwsSecImports";
     ic.setAttribute("data-vws-owned", "1");
-    ic.appendChild(el("div", "anilist-hint",
-      "AniList and KazoQueue stay optional. Importing copies your watchlist; your Viro account stays the sign-in."));
+    var head = el("div", "vwa-sethead");
+    head.appendChild(el("h3", "vwa-set-title", "AniList"));
+    head.appendChild(el("div", "vwa-set-hint", "Two-way sync for your anime watchlist."));
+    ic.appendChild(head);
+    var body = el("div", "vw-conn-body");
+    ic.appendChild(body);
 
-    var aniBtn = actionButton("Import AniList watchlist");
-    aniBtn.addEventListener("click", function () {
-      if (!window.vwAniListOpen) return;
-      if (window.vwSettingsClose) window.vwSettingsClose();
-      window.vwAniListOpen();
-    });
-    ic.appendChild(aniBtn);
-
-    var kqBtn = actionButton("Import KazoQueue watchlist");
-    if (!(window.vwKq && window.vwKq.login)) {
-      kqBtn.disabled = true;
-      kqBtn.title = "KazoQueue sync is not loaded";
+    var st = anilistLinked();
+    if (st) {
+      var main = el("div", "vw-conn-main");
+      var av = el("span", "vw-conn-avatar");
+      if (st.avatar) {
+        var avImg = document.createElement("img");
+        avImg.src = st.avatar;
+        avImg.alt = "";
+        avImg.addEventListener("error", function () { avImg.remove(); av.textContent = "A"; });
+        av.appendChild(avImg);
+      } else av.textContent = "A";
+      main.appendChild(av);
+      var copy = el("div", "vw-conn-copy");
+      var nr = el("div", "vw-conn-name-row");
+      nr.appendChild(el("span", "vw-conn-name", String(st.name || "AniList user")));
+      nr.appendChild(el("span", "vw-conn-pill on", "Connected"));
+      copy.appendChild(nr);
+      copy.appendChild(el("div", "vw-conn-sub", "AniList account linked to Virowatch."));
+      main.appendChild(copy);
+      var actions = el("div", "vw-conn-actions");
+      var syncBtn = el("button", "app-sidebar-import-btn vw-conn-btn", "Sync now");
+      syncBtn.type = "button";
+      syncBtn.addEventListener("click", function () {
+        if (!window.vwAniListSync) return;
+        syncBtn.disabled = true;
+        syncBtn.textContent = "Syncing…";
+        Promise.resolve(window.vwAniListSync()).catch(function () {}).then(function () {
+          if (syncBtn.isConnected) {
+            syncBtn.disabled = false;
+            syncBtn.textContent = "Sync now";
+          }
+        });
+      });
+      actions.appendChild(syncBtn);
+      var outBtn = el("button", "app-sidebar-import-btn vw-conn-btn vw-conn-out", "Disconnect");
+      outBtn.type = "button";
+      outBtn.addEventListener("click", function () {
+        if (window.vwAniListLogout) window.vwAniListLogout();
+      });
+      actions.appendChild(outBtn);
+      main.appendChild(actions);
+      body.appendChild(main);
+      body.appendChild(el("div", "vw-conn-desc",
+        "Changes sync both ways. AniList additions, progress and status updates pull into Virowatch, while additions, status changes and removals in Virowatch push back to AniList automatically."));
+      var last = 0;
+      try { last = parseInt(localStorage.getItem("vw_anilist_last_sync") || "0", 10) || 0; } catch (_) {}
+      var syncLine = el("div", "vw-sync-line", "Last synced " + aniSyncAge(last));
+      syncLine.id = "vwAniLastSync";
+      body.appendChild(syncLine);
+      return ic;
     }
-    kqBtn.addEventListener("click", function () {
-      if (!(window.vwKq && window.vwKq.login)) return;
-      if (window.vwSettingsClose) window.vwSettingsClose();
-      window.vwKq.login();
+
+    var dmain = el("div", "vw-conn-main");
+    var dav = el("span", "vw-conn-avatar is-off", "A");
+    dmain.appendChild(dav);
+    var dcopy = el("div", "vw-conn-copy");
+    var dnr = el("div", "vw-conn-name-row");
+    dnr.appendChild(el("span", "vw-conn-name", "AniList"));
+    dnr.appendChild(el("span", "vw-conn-pill", "Not connected"));
+    dcopy.appendChild(dnr);
+    dcopy.appendChild(el("div", "vw-conn-sub", "Connect once to pull your existing AniList anime list. After that it stays in sync both ways."));
+    dmain.appendChild(dcopy);
+    var dactions = el("div", "vw-conn-actions");
+    var connectBtn = el("button", "app-sidebar-import-btn vws-primary-btn", "Connect AniList");
+    connectBtn.type = "button";
+    dactions.appendChild(connectBtn);
+    dmain.appendChild(dactions);
+    body.appendChild(dmain);
+
+    var box = el("div", "vw-connect-box");
+    box.hidden = true;
+    box.appendChild(el("div", "vw-connect-line", "1. Authorize Virowatch on AniList, then copy the code AniList shows."));
+    var go = document.createElement("a");
+    go.className = "app-sidebar-import-btn vw-conn-btn vw-conn-open";
+    go.href = "https://anilist.co/api/v2/oauth/authorize?response_type=token&client_id=45267";
+    go.target = "_blank";
+    go.rel = "noopener";
+    go.textContent = "Continue with AniList ↗";
+    var goRow = el("div", "vw-connect-actions");
+    goRow.appendChild(go);
+    box.appendChild(goRow);
+    box.appendChild(el("div", "vw-connect-line", "2. Paste the code here."));
+    var code = document.createElement("input");
+    code.className = "vwa-input vw-connect-code";
+    code.type = "text";
+    code.placeholder = "Paste AniList code…";
+    code.autocomplete = "off";
+    code.spellcheck = false;
+    var confirm = el("button", "app-sidebar-import-btn vws-primary-btn", "Connect");
+    confirm.type = "button";
+    var inputRow = el("div", "vw-connect-actions");
+    inputRow.appendChild(code);
+    inputRow.appendChild(confirm);
+    box.appendChild(inputRow);
+    var status = el("div", "vw-conn-status", "");
+    box.appendChild(status);
+    box.appendChild(el("div", "vw-connect-note",
+      "Only anime entries sync with AniList. Movies and TV stay in your ViroBox watchlist."));
+    body.appendChild(box);
+    body.appendChild(el("div", "vw-conn-desc",
+      "Only anime entries sync with AniList. Movies and TV stay in your ViroBox watchlist."));
+
+    connectBtn.addEventListener("click", function () {
+      box.hidden = false;
+      connectBtn.hidden = true;
+      code.focus();
     });
-    ic.appendChild(kqBtn);
+    confirm.addEventListener("click", function () {
+      if (!window.vwAniListConnectWithCode) {
+        status.textContent = "AniList connect is not available right now.";
+        return;
+      }
+      var val = code.value.trim();
+      if (!val) { status.textContent = "Paste the AniList code from step 1 first."; code.focus(); return; }
+      confirm.disabled = true;
+      confirm.textContent = "Connecting…";
+      status.textContent = "Checking code with AniList…";
+      Promise.resolve(window.vwAniListConnectWithCode(val)).then(function (res) {
+        if (res && res.ok) {
+          status.textContent = "Connected. Syncing your list both ways…";
+          return;
+        }
+        confirm.disabled = false;
+        confirm.textContent = "Connect";
+        status.textContent = (res && res.message) || "That code did not work — copy it again from AniList.";
+      }, function (e) {
+        confirm.disabled = false;
+        confirm.textContent = "Connect";
+        status.textContent = (e && e.message) || "Could not connect to AniList.";
+      });
+    });
+    code.addEventListener("keydown", function (e) { if (e.key === "Enter") confirm.click(); });
     return ic;
   }
 
@@ -2123,42 +2262,40 @@
   var settingsNavActive = "";
 
   var SETTINGS_NAV = [
-    ["account", "My Account", "account"],
-    ["profile", "Profile", "account"],
-    ["status", "Status", "account"],
-    ["security", "Security", "account"],
-    ["appearance", "Appearance", "app"],
-    ["playback", "Playback", "app"],
-    ["imports", "Imports", "account"],
-    ["session", "Session", "account"],
-    ["watchlist", "Watchlist", "app"],
-    ["history", "Watch history", "app"],
-    ["api", "Anime API", "app"],
-    ["live", "Live sports", "app"],
-    ["continue", "Continue watching", "app"],
-    ["experimental", "Experimental", "app"],
-    ["tv", "TV mode", "app"],
-    ["links", "Links", "app"],
-    ["legal", "Legal & contact", "app"],
+    ["account", "My Account", "account", "email login logout identity"],
+    ["profile", "Profile", "account", "username about pronouns avatar banner"],
+    ["status", "Status", "account", "presence custom status"],
+    ["security", "Security", "account", "password recovery"],
+    ["imports", "Connections", "account", "anilist anime sync linked account"],
+    ["appearance", "Appearance", "app", "theme dark light css"],
+    ["playback", "Playback", "app", "click open title"],
+    ["watchlist", "Watchlist", "app", "saved titles export import"],
+    ["history", "Watch history", "app", "episodes resume"],
+    ["api", "Anime API", "app", "anikoto cloudflare source"],
+    ["live", "Live sports", "app", "pitsport home live bar"],
+    ["continue", "Continue watching", "app", "rail resume"],
+    ["experimental", "Experimental", "app", "features"],
+    ["tv", "TV mode", "app", "remote navigation console"],
+    ["links", "Links", "app", "discord refresh help support"],
+    ["legal", "Legal & contact", "app", "terms privacy takedown contact dmca"],
   ];
   var SETTINGS_META = {
-    account: ["My account", "Manage your Viro account, profile and synced watchlist."],
+    account: ["My Account", "Manage your Viro account and sign-in."],
     profile: ["Profile", "Edit how you appear on your Viro profile."],
-    status: ["Status", "Set your custom status and activity."],
-    security: ["Security", "Password, recovery token and account protection."],
+    status: ["Status", "Presence and custom status shown on your profile."],
+    security: ["Security", "Password and account protection."],
     appearance: ["Appearance", "Pick a theme and fine-tune how Virowatch looks."],
     playback: ["Playback", "Choose what happens when you open a title."],
-    imports: ["Imports", "Bring your watchlist and history in from other services."],
-    session: ["Session", "Review where you are signed in and sign out."],
-    watchlist: ["Watchlist", "Manage your saved titles and synced library."],
-    history: ["Watch history", "Every episode you've watched, ready to resume."],
-    api: ["Anime API", "Choose which anime source episodes load from."],
-    live: ["Live sports", "Control the PitSport live sports experience."],
-    continue: ["Continue watching", "Tune the continue-watching rail and auto-resume."],
+    imports: ["Connections", "Sync your anime watchlist with AniList."],
+    watchlist: ["Watchlist", "Summary of titles saved to your Viro account."],
+    history: ["Watch history", "Episodes you've watched, ready to resume."],
+    api: ["Anime API", "Choose which source anime episodes load from."],
+    live: ["Live sports", "Control PitSport and the Home live bar."],
+    continue: ["Continue watching", "Tune the Continue watching rail and auto-resume."],
     experimental: ["Experimental", "Optional features that are still being tested."],
     tv: ["TV mode", "Remote navigation for TV and console layouts."],
     links: ["Links", "Community, support and refresh tools."],
-    legal: ["Legal & contact", "Terms of service, copyright takedowns and how to reach us."],
+    legal: ["Legal & contact", "Terms of service, takedowns and how to reach us."],
   };
   var SETTINGS_ICONS = {
     account: '<circle cx="12" cy="8" r="3.2"/><path d="M5 20a7 7 0 0 1 14 0"/>',
@@ -2167,8 +2304,7 @@
     security: '<path d="M12 3l7 3v5c0 4.4-2.8 8-7 10-4.2-2-7-5.6-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
     appearance: '<circle cx="12" cy="12" r="8"/><circle cx="9" cy="10" r="1"/><circle cx="14.5" cy="9" r="1"/><circle cx="15" cy="14" r="1"/><circle cx="9.5" cy="15" r="1"/>',
     playback: '<polygon points="8,5 19,12 8,19"/>',
-    imports: '<path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 19h14"/>',
-    session: '<rect x="4" y="5" width="16" height="11" rx="2"/><path d="M9 20h6M12 16v4"/>',
+    imports: '<path d="M10 14a4 4 0 0 0 5.7 0l2.8-2.8a4 4 0 0 0-5.7-5.7L12 6.3"/><path d="M14 10a4 4 0 0 0-5.7 0L5.5 12.8a4 4 0 0 0 5.7 5.7L12 17.7"/>',
     watchlist: '<path d="M6 4h12v16l-6-4-6 4V4z"/>',
     history: '<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h6"/>',
     api: '<path d="M8 7a4 4 0 0 1 8 0v3H8V7z"/><rect x="5" y="10" width="14" height="8" rx="2"/><path d="M9 14h.01M15 14h.01"/>',
@@ -2196,7 +2332,7 @@
     Array.prototype.forEach.call(list.querySelectorAll(".vws-navgroup"), function (g) {
       var any = false;
       Array.prototype.forEach.call(g.querySelectorAll(".vws-navlink"), function (b) {
-        var label = (b.textContent || "").toLowerCase();
+        var label = ((b.textContent || "") + " " + (b.getAttribute("data-alias") || "")).toLowerCase();
         var match = !q || label.indexOf(q) !== -1;
         b.hidden = !match;
         if (match) { any = true; shown++; }
@@ -2229,6 +2365,105 @@
   function cleanHeading(node, text) {
     var h = node && node.querySelector(".app-sidebar-theme-label");
     if (h) h.textContent = text;
+  }
+
+  var aniAutoBusy = false;
+  function autoSyncAniList() {
+    if (aniAutoBusy) return;
+    if (!anilistLinked() || typeof window.vwAniListSync !== "function") return;
+    var last = 0;
+    try { last = parseInt(localStorage.getItem("vw_anilist_last_sync") || "0", 10) || 0; } catch (_) {}
+    if (last && Date.now() - last < 5 * 60 * 1000) return;
+    aniAutoBusy = true;
+    Promise.resolve().then(function () { return window.vwAniListSync(); })
+      .catch(function () {}).then(function () { aniAutoBusy = false; });
+  }
+
+  function addStaticHead(node, title, hint) {
+    if (!node || node.getAttribute("data-vw-head") === "1") return;
+    node.setAttribute("data-vw-head", "1");
+    var head = el("div", "vwa-sethead vw-static-head");
+    head.appendChild(el("h3", "vwa-set-title", title));
+    if (hint) head.appendChild(el("div", "vwa-set-hint", hint));
+    node.insertBefore(head, node.firstChild);
+  }
+
+  function compactLegalSections(node) {
+    if (!node || node.getAttribute("data-vw-legal-compact") === "1") return;
+    var old = node.querySelector(".vw-tos");
+    if (!old) return;
+    var items = Array.prototype.slice.call(old.querySelectorAll(".vw-tos-item")).map(function (it) {
+      return {
+        num: (it.querySelector(".vw-tos-num") || {}).textContent || "",
+        title: (it.querySelector("h4") || {}).textContent || "",
+        text: (it.querySelector("p") || {}).textContent || "",
+      };
+    });
+    var foot = ((old.querySelector(".vw-tos-foot") || {}).textContent || "").trim();
+    var discord = old.querySelector(".vw-tos-link");
+    var discordHref = discord ? discord.getAttribute("href") : "https://discord.gg/6Dp792s53D";
+    node.innerHTML = "";
+    node.setAttribute("data-vw-legal-compact", "1");
+
+    var meta = el("div", "vw-legal-meta");
+    var m1 = el("span");
+    m1.appendChild(el("b", null, "Terms of service"));
+    m1.appendChild(document.createTextNode(" · Last updated 18 December 2026"));
+    meta.appendChild(m1);
+    meta.appendChild(el("span", null, "Using Virowatch means you accept these terms."));
+    node.appendChild(meta);
+
+    var grid = el("div", "vw-legal-contact-grid");
+    var c1 = el("div", "vw-legal-contact-card");
+    c1.appendChild(el("div", "vw-legal-kicker", "Takedown & legal"));
+    c1.appendChild(el("div", "vw-legal-contact-title", "Contact the operator"));
+    c1.appendChild(el("div", "vw-legal-contact-text", "Include the title and a link to the content in question. We respond as soon as possible."));
+    var c1a = el("div", "vw-legal-contact-actions");
+    var mail = document.createElement("a");
+    mail.className = "app-sidebar-import-btn vw-legal-btn";
+    mail.href = "mailto:Virowatch19@inbox.lv?subject=Takedown%20request";
+    mail.textContent = "Virowatch19@inbox.lv";
+    var copy = document.createElement("button");
+    copy.type = "button";
+    copy.id = "vwCopyLegalMail";
+    copy.className = "app-sidebar-import-btn vw-legal-btn";
+    copy.textContent = "Copy";
+    c1a.appendChild(mail);
+    c1a.appendChild(copy);
+    c1.appendChild(c1a);
+    grid.appendChild(c1);
+
+    var c2 = el("div", "vw-legal-contact-card");
+    c2.appendChild(el("div", "vw-legal-kicker", "Community"));
+    c2.appendChild(el("div", "vw-legal-contact-title", "Viro Discord"));
+    c2.appendChild(el("div", "vw-legal-contact-text", "Community, support and Viro updates live on the Viro Discord server."));
+    var c2a = el("div", "vw-legal-contact-actions");
+    var disc = document.createElement("a");
+    disc.className = "app-sidebar-import-btn vw-legal-btn";
+    disc.href = discordHref;
+    disc.target = "_blank";
+    disc.rel = "noopener";
+    disc.textContent = "Open Viro Discord ↗";
+    c2a.appendChild(disc);
+    c2.appendChild(c2a);
+    grid.appendChild(c2);
+    node.appendChild(grid);
+
+    var list = el("div", "vw-legal-list");
+    items.forEach(function (it, i) {
+      var d = document.createElement("details");
+      d.className = "vw-legal-item";
+      if (i === 0) d.open = true;
+      var sum = document.createElement("summary");
+      sum.appendChild(el("span", "vw-legal-num", it.num));
+      sum.appendChild(el("span", "vw-legal-title", it.title));
+      sum.appendChild(el("span", "vw-legal-chev"));
+      d.appendChild(sum);
+      d.appendChild(el("div", "vw-legal-body", it.text));
+      list.appendChild(d);
+    });
+    node.appendChild(list);
+    if (foot) node.appendChild(el("p", "vw-legal-foot", foot));
   }
 
   function prepareSiteSections(body) {
@@ -2288,6 +2523,21 @@
       if (!n.id) n.id = settingsSectionId(key);
       settingsSite[key] = n;
     });
+    if (settingsSite.appearance) {
+      addStaticHead(settingsSite.appearance, "Themes", "Pick a theme and fine-tune how Virowatch looks.");
+    }
+    if (settingsSite.api) {
+      var apiHint = settingsSite.api.querySelector(".vws-api-hint");
+      var apiHintText = apiHint ? apiHint.textContent.trim() : "";
+      if (apiHint) apiHint.remove();
+      addStaticHead(settingsSite.api, "Anime API",
+        apiHintText || "Choose which source anime episodes load from by default. You can still switch per episode in the player.");
+    }
+    if (settingsSite.live) {
+      addStaticHead(settingsSite.live, "Live sports & Home live bar",
+        "Control PitSport and the live strip at the top of Home.");
+    }
+    if (settingsSite.legal) compactLegalSections(settingsSite.legal);
   }
 
   /* One category at a time: each top-level card belongs to a nav pane and
@@ -2352,8 +2602,13 @@
     if (pageEl) pageEl.classList.toggle("vws-hide-aside", applied === "legal" || applied === "appearance");
     var links = document.querySelectorAll("#vwSettingsPageLinks .vws-navlink");
     Array.prototype.forEach.call(links, function (b) {
-      b.classList.toggle("on", b.getAttribute("data-vws-goto") === applied);
+      var on = b.getAttribute("data-vws-goto") === applied;
+      b.classList.toggle("on", on);
+      if (on && window.matchMedia("(max-width: 900px)").matches) {
+        try { b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); } catch (_) {}
+      }
     });
+    if (applied === "imports") autoSyncAniList();
     filterSettingsNav();
     return applied;
   }
@@ -2390,6 +2645,7 @@
       var b = el("button", "vws-navlink");
       b.type = "button";
       b.setAttribute("data-vws-goto", key);
+      if (row[3]) b.setAttribute("data-alias", row[3]);
       b.appendChild(settingsNavIcon(key));
       b.appendChild(document.createTextNode(row[1]));
       b.addEventListener("click", function () { gotoSettingsSection(key); });
@@ -2463,6 +2719,15 @@
 
     var since = memberSinceOf(u);
     if (since) setRow(b, "Member since", "", el("span", "vws-value", since));
+    var outRow = el("div", "vwa-setrow vw-account-logout");
+    var outLab = el("div", "vwa-setlabel");
+    outLab.appendChild(el("div", "vwa-sethint", "Ends this session on this device."));
+    outRow.appendChild(outLab);
+    var out = actionButton("Log out");
+    out.classList.add("vwa-logout");
+    out.addEventListener("click", function () { logout(); });
+    outRow.appendChild(out);
+    b.appendChild(outRow);
     return b;
   }
 
@@ -2495,7 +2760,7 @@
   }
 
   function playbackBlock() {
-    var b = setBlock("Playback", "Choose what happens when you click a title card.");
+    var b = setBlock("Opening a title", "Choose what happens when you click a movie or show card.");
     b.id = "vwsSecPlayback";
     b.setAttribute("data-vws-owned", "1");
     var picked = "detail";
@@ -2520,15 +2785,25 @@
       seg.appendChild(btn);
     });
     var row = el("div", "vwa-setrow");
-    row.appendChild(el("div", "vwa-setlabel")).appendChild(
-      el("div", "vwa-setname", "When I click a title"));
+    var lab = el("div", "vwa-setlabel");
+    lab.appendChild(el("div", "vwa-setname", "When I click a title"));
+    lab.appendChild(el("div", "vwa-sethint", "You can still press Play from the details page."));
+    row.appendChild(lab);
     row.appendChild(seg);
     b.appendChild(row);
+    return b;
+  }
 
-    // Home live/upcoming bar on/off. Contract with virohome.js: key
-    // vw_show_home_bar, "0" hides the bar, anything else shows it.
+  // Home live/upcoming bar on/off. Contract with virohome.js: key
+  // vw_show_home_bar, "0" hides the bar, anything else shows it.
+  function homeLiveBarRow() {
     var barPicked = "show";
     try { if (localStorage.getItem("vw_show_home_bar") === "0") barPicked = "hide"; } catch (_) {}
+    var barRow = el("div", "vws-toggle-row vw-home-live-row");
+    var text = el("span", "vws-toggle-text");
+    text.appendChild(el("span", "vws-toggle-title", "Home live bar"));
+    text.appendChild(el("span", "vws-toggle-sub", "Show live sports and upcoming episodes at the top of Home."));
+    barRow.appendChild(text);
     var barSeg = el("div", "vws-openbeh");
     barSeg.setAttribute("role", "group");
     barSeg.setAttribute("aria-label", "Home live bar");
@@ -2548,14 +2823,8 @@
       });
       barSeg.appendChild(btn);
     });
-    var barRow = el("div", "vwa-setrow");
-    var barLab = el("div", "vwa-setlabel");
-    barLab.appendChild(el("div", "vwa-setname", "Home live bar"));
-    barLab.appendChild(el("div", "vwa-sethint", "Show the live sports and upcoming bar at the top of Home."));
-    barRow.appendChild(barLab);
     barRow.appendChild(barSeg);
-    b.appendChild(barRow);
-    return b;
+    return barRow;
   }
 
   function bindLegalCopy() {
@@ -2565,10 +2834,10 @@
     btn.addEventListener("click", function () {
       var email = "Virowatch19@inbox.lv";
       function done() {
-        btn.textContent = "Copied ✓";
+        btn.textContent = "Copied";
         clearTimeout(btn._vwTid);
         btn._vwTid = setTimeout(function () {
-          if (btn) btn.textContent = "Copy email address";
+          if (btn) btn.textContent = "Copy";
         }, 1600);
       }
       function fallback() {
@@ -2732,6 +3001,22 @@
     }
   }
 
+  function renderSettingsAccountChip(signed, u) {
+    var chip = document.getElementById("vwAccountChip");
+    if (!chip) return;
+    chip.innerHTML = "";
+    var av = el("span", "vw-settings-account-avatar");
+    if (signed) mountAvatar(av, u);
+    else av.textContent = "G";
+    chip.appendChild(av);
+    chip.appendChild(el("span", "vw-settings-account-name", signed ? displayNameOf(u) : "Guest"));
+    var arrow = el("span", "vw-settings-account-arrow");
+    arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>';
+    chip.appendChild(arrow);
+    chip.title = signed ? "Open Viro profile" : "Log in or register";
+    chip.classList.toggle("is-guest", !signed);
+  }
+
   function renderSettingsPage() {
     if (!settingsBuilt) initSettingsPage();
     var body = document.getElementById("vwSettingsNav");
@@ -2775,12 +3060,9 @@
     }
 
     playback = playbackBlock();
-    if (signed) {
-      tail.push(importsBlock());
-      tail.push(sessionBlock());
-    }
+    if (signed) tail.push(importsBlock());
 
-    // Cards: account/profile/security, Appearance, Playback, imports/session,
+    // Cards: account/profile/security, Appearance, Playback, Connections,
     // then the app sections. Nodes are moved, so their listeners survive.
     head.forEach(function (n) { body.appendChild(n); });
     if (settingsSite.appearance) body.appendChild(settingsSite.appearance);
@@ -2791,6 +3073,9 @@
     ["api", "live", "continue", "experimental", "tv", "links", "legal"].forEach(function (key) {
       if (settingsSite[key]) body.appendChild(settingsSite[key]);
     });
+    if (settingsSite.live && !settingsSite.live.querySelector(".vw-home-live-row")) {
+      settingsSite.live.appendChild(homeLiveBarRow());
+    }
 
     tagSettingsPanes(signed);
     buildSettingsNav(signed);
@@ -2802,8 +3087,7 @@
           (ani ? " · AniList: " + String(ani.name || "Connected") : "");
       } else badge.textContent = "Guest mode";
     }
-    renderSettingsAside(signed, u);
-    if (settingsSite.links) renderAniListLinkBlock();
+    renderSettingsAccountChip(signed, u);
     updateActiveNav();
   }
 
@@ -2844,6 +3128,14 @@
     }
     var sub = s.querySelector(".vws-sub");
     if (sub) sub.textContent = "Manage your Viro account, site appearance and playback.";
+    var headerEl = s.querySelector(".vws-header");
+    if (headerEl && close) {
+      var chip = el("button", "vw-settings-account-chip");
+      chip.type = "button";
+      chip.id = "vwAccountChip";
+      chip.addEventListener("click", function () { openPopup(); });
+      headerEl.insertBefore(chip, close);
+    }
     var page = el("div", "vws-page");
     var nav = el("aside", "vws-page-nav");
     nav.setAttribute("aria-label", "Settings sections");
@@ -2855,23 +3147,15 @@
     var list = el("div", "vws-page-navlist");
     list.id = "vwSettingsPageLinks";
     nav.appendChild(list);
-    var navFoot = el("div", "vws-nav-foot");
-    navFoot.innerHTML = '<span class="vws-nav-foot-brand">Virowatch settings</span><span>Preferences are saved in this browser and synced with ViroBox when you sign in.</span>';
-    nav.appendChild(navFoot);
     var main = el("div", "vws-page-main");
     var head = el("header", "vws-main-head");
     head.innerHTML =
-      '<div class="vws-main-head-copy"><span class="vws-main-eyebrow">Settings</span>' +
-      '<h2 id="vwSettingsHeadTitle">My account</h2>' +
-      '<p id="vwSettingsHeadSub">Manage your Viro account, profile and synced watchlist.</p></div>' +
-      '<span class="vws-main-status" id="vwSettingsHeadBadge">Guest mode</span>';
+      '<div class="vws-main-head-copy">' +
+      '<h2 id="vwSettingsHeadTitle">My Account</h2>' +
+      '<p id="vwSettingsHeadSub">Manage your Viro account and sign-in.</p></div>';
     main.appendChild(head);
-    var aside = el("aside", "vws-page-aside");
-    aside.id = "vwSettingsAside";
-    aside.setAttribute("aria-label", "Account summary and quick links");
     page.appendChild(nav);
     page.appendChild(main);
-    page.appendChild(aside);
     main.appendChild(body);
     modal.appendChild(page);
     var searchInput = document.getElementById("vwSettingsSearch");
@@ -2881,9 +3165,8 @@
         filterSettingsNav();
       });
     }
-    bindLegalCopy();
     prepareSiteSections(body);
-    body.addEventListener("scroll", updateActiveNav, { passive: true });
+    bindLegalCopy();
     settingsBuilt = true;
 
     new MutationObserver(function () {
@@ -3367,6 +3650,11 @@
 
   window.addEventListener("vw-anilist-changed", function () {
     if (settingsPageIsOpen()) renderSettingsPage();
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && settingsPageIsOpen() && settingsNavActive === "imports") {
+      autoSyncAniList();
+    }
   });
 
   // Watchlist changes from anywhere while the profile tab is open.

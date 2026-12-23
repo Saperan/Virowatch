@@ -293,8 +293,8 @@
     if (!countEl) return;
     var n = load().length;
     countEl.textContent = n
-      ? n + " episodes logged. Click a row to resume it."
-      : "Every episode you watch gets logged here.";
+      ? n + (n === 1 ? " episode logged" : " episodes logged")
+      : "No episodes logged yet";
   }
 
   function injectSection() {
@@ -307,21 +307,38 @@
       if (l && /^Links$/i.test(l.textContent.trim())) linksSection = s;
     });
     var sec = document.createElement("div");
-    sec.className = "vws-section";
-    var label = document.createElement("span");
-    label.className = "app-sidebar-theme-label";
-    label.textContent = "Watch history";
+    sec.className = "vws-section vw-hist-card";
+    var head = document.createElement("div");
+    head.className = "vwa-sethead";
+    var h = document.createElement("h3");
+    h.className = "vwa-set-title";
+    h.textContent = "Watch history";
+    var hint = document.createElement("div");
+    hint.className = "vwa-set-hint";
+    hint.textContent = "Every episode you've started, ready to resume.";
+    head.appendChild(h);
+    head.appendChild(hint);
+    sec.appendChild(head);
+    var row = document.createElement("div");
+    row.className = "vwa-setrow vw-hist-row";
+    var lab = document.createElement("div");
+    lab.className = "vwa-setlabel";
     countEl = document.createElement("div");
-    countEl.className = "vws-api-hint";
+    countEl.className = "vwa-setname";
+    lab.appendChild(countEl);
+    var sub = document.createElement("div");
+    sub.className = "vwa-sethint";
+    sub.textContent = "Open Watch history to search entries, resume playback or clear history.";
+    lab.appendChild(sub);
+    row.appendChild(lab);
     var btn = document.createElement("button");
     btn.type = "button";
     btn.id = "vwHistOpenBtn";
-    btn.className = "app-sidebar-import-btn";
+    btn.className = "app-sidebar-import-btn vws-primary-btn";
     btn.textContent = "Open watch history";
     btn.addEventListener("click", openModal);
-    sec.appendChild(label);
-    sec.appendChild(countEl);
-    sec.appendChild(btn);
+    row.appendChild(btn);
+    sec.appendChild(row);
     if (linksSection && linksSection.parentNode) {
       linksSection.parentNode.insertBefore(sec, linksSection);
     } else {

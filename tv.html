@@ -2,7 +2,7 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-G7R/p/bVpnuGray+1yo0Ug1ZdmMwcPFODVYOgIJb4HQ=' 'sha256-H4rnJVN4kIoNJZdywxkAhSEG870DnR7VkQS4gZsKR30=' https://cdn.jsdelivr.net/npm/hls.js@1/ https://cdn.jsdelivr.net/npm/hls.js@1.6.16/ https://unpkg.com/mqtt@5.10.1/ https://rumble.com/embedJS/; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
+        <meta http-equiv="Content-Security-Policy" content="script-src 'self' 'sha256-G7R/p/bVpnuGray+1yo0Ug1ZdmMwcPFODVYOgIJb4HQ=' 'sha256-vfEgYTWMxVjSvuxW+2yMVizvpC0Eo1SNGa7J8sDRnK0=' https://cdn.jsdelivr.net/npm/hls.js@1/ https://cdn.jsdelivr.net/npm/hls.js@1.6.16/ https://unpkg.com/mqtt@5.10.1/ https://rumble.com/embedJS/; worker-src 'self' blob:; object-src 'none'; base-uri 'self'" />
         <meta name="referrer" content="no-referrer" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Virowatch TV</title>
@@ -30,7 +30,7 @@
         <link rel="dns-prefetch" href="https://anikotoapi.site" />
         <link rel="dns-prefetch" href="https://embedbandit.com" />
         <link id="themeStylesheet" rel="stylesheet" href="virostyle.css?v=18" />
-        <link rel="stylesheet" href="stylegui.css?v=15" />
+        <link rel="stylesheet" href="stylegui.css?v=16" />
         <script>
             (function () {
                 var link = document.getElementById("themeStylesheet");
@@ -102,7 +102,8 @@
         <link rel="stylesheet" href="animelib.css?v=11" />
         <link rel="stylesheet" href="movielib.css?v=1" />
         <link rel="stylesheet" href="ui-motion.css?v=3" />
-        <link rel="stylesheet" href="settings.css?v=5" />
+        <link rel="stylesheet" href="settings.css?v=6" />
+        <link rel="stylesheet" href="settings-compact.css?v=3" />
     </head>
     <body class="vw-tv">
         <!-- ── Settings popup (replaces the old slide-in sidebar) ── -->
@@ -348,34 +349,19 @@
                     </div>
                     <div class="vws-section">
                         <span class="app-sidebar-theme-label">Links</span>
-                        <a
-                            href="https://discord.gg/6Dp792s53D"
-                            target="_blank"
-                            rel="noopener"
-                            class="app-sidebar-import-btn app-sidebar-content-request"
-                        >
-                            <span
-                                class="app-sidebar-btn-icon"
-                                aria-hidden="true"
-                            >
-                                <img
-                                    src="https://i.ibb.co/HfcvRBMD/virowatch-discord-icon-512.png"
-                                    alt=""
-                                />
-                            </span>
-                            <span class="app-sidebar-btn-text"
-                                >Viro Discord</span
-                            >
-                        </a>
-                        <button
-                            id="refreshPageBtn"
-                            type="button"
-                            class="app-sidebar-import-btn"
-                        >
-                            Hard refresh
-                        </button>
-                        <div class="bottom-text">
-                            Press if new content doesn't show up.
+                        <div class="vwa-setrow vw-link-row">
+                            <div class="vwa-setlabel">
+                                <div class="vwa-setname">Viro Discord</div>
+                                <div class="vwa-sethint">Community, support and Viro updates live here.</div>
+                            </div>
+                            <a href="https://discord.gg/6Dp792s53D" target="_blank" rel="noopener" class="app-sidebar-import-btn app-sidebar-content-request">Open Discord ↗</a>
+                        </div>
+                        <div class="vwa-setrow vw-link-row">
+                            <div class="vwa-setlabel">
+                                <div class="vwa-setname">Hard refresh</div>
+                                <div class="vwa-sethint">Press if new content doesn't show up.</div>
+                            </div>
+                            <button id="refreshPageBtn" type="button" class="app-sidebar-import-btn">Refresh</button>
                         </div>
                     </div>
                     <div class="vws-section vws-legal">
@@ -743,7 +729,7 @@
         <script defer src="src/core/source-registry.js?v=2"></script>
         <script defer src="src/core/resolver.js?v=1"></script>
         <script defer src="src/core/player.js?v=2"></script>
-        <script defer src="popup-guard.js?v=2"></script>
+        <script defer src="popup-guard.js?v=3"></script>
         <script defer src="viro-select.js?v=2"></script>
         <script defer src="anikoto-loader.js?v=26"></script>
         <script defer src="content.js?v=70"></script>
@@ -760,25 +746,24 @@
         <script defer src="animelib.js?v=28"></script>
         <script defer src="bandit-player.js?v=32"></script>
         <script defer src="movielib.js?v=7"></script>
-        <script defer src="watchlist.js?v=22"></script>
+        <script defer src="watchlist.js?v=23"></script>
         <script defer src="virohome.js?v=44"></script>
         <script>
             (function () {
                 var lazy = [
                     "megaplay-backup.js?v=32",
-                    "viro-account.js?v=27",
-                    "stylegui.js?v=16",
+                    "viro-account.js?v=28",
+                    "stylegui.js?v=17",
                     "searchui.js?v=18",
                     "tv-nav.js?v=11",
-                    "kazoqueue-sync.js?v=3",
                     "pitsport-live.js?v=32",
                     "recommendations.js?v=6",
                     "popout-player.js?v=3",
                     "rumble-party.js?v=3",
                     "hover-info.js?v=15",
                     "airing.js?v=8",
-                    "history.js?v=2",
-                    "anilist.js?v=11",
+                    "history.js?v=3",
+                    "anilist.js?v=12",
                     "randomizer.js?v=8",
                     "watchparty.js?v=5",
                     "social.js?v=25"

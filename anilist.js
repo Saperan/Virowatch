@@ -534,7 +534,7 @@
     overlay.setAttribute('aria-hidden', 'true');
   }
   function toggleModal() {
-    // One entry point: the Viro account popup hosts AniList/KazoQueue imports.
+    // One entry point: the Viro account popup hosts AniList sync.
     if (window.vwAccount && typeof window.vwAccount.open === 'function') {
       window.vwAccount.open();
       return;
@@ -569,20 +569,19 @@
       body.appendChild(acc);
 
       var syncBtn = el('button', 'app-sidebar-import-btn',
-        syncing ? 'Syncing…' : '⇅ Sync now');
+        syncing ? 'Syncing…' : 'Sync now');
       syncBtn.type = 'button';
       syncBtn.disabled = syncing;
       syncBtn.addEventListener('click', syncNow);
       body.appendChild(syncBtn);
 
-      var outBtn = el('button', 'app-sidebar-import-btn anl-logout', 'Log out');
+      var outBtn = el('button', 'app-sidebar-import-btn anl-logout', 'Disconnect AniList');
       outBtn.type = 'button';
       outBtn.addEventListener('click', logout);
       body.appendChild(outBtn);
 
       body.appendChild(el('div', 'anilist-hint',
-        'Anime you add or remove on the watchlist is synced to your AniList list automatically.'));
-      renderKqSection(body);
+        'Two-way sync: new AniList entries pull in, and Virowatch additions, status changes and removals push back automatically.'));
       return;
     }
 
@@ -702,45 +701,6 @@
     input.addEventListener('paste', function () { setTimeout(attempt, 50); });
     input.addEventListener('input', function () { setTimeout(attempt, 300); });
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') attempt(); });
-    renderKqSection(body);
-  }
-
-  /* ── KazoQueue section (logic lives in kazoqueue-sync.js) ── */
-  function renderKqSection(body) {
-    if (typeof window.vwKq === 'undefined' || !window.vwKq) return;
-    var kq = window.vwKq;
-    var sep = el('div', 'anilist-hint');
-    sep.style.cssText = 'border-top:1px solid var(--vw-border,rgba(255,255,255,.1));padding-top:12px;margin-top:6px;font-weight:600;';
-    sep.textContent = 'KazoQueue sync';
-    body.appendChild(sep);
-    if (kq.connected()) {
-      var acc = el('div', 'anilist-account');
-      if (kq.avatar()) {
-        var img = el('img', 'anilist-avatar');
-        img.alt = '';
-        img.src = kq.avatar();
-        acc.appendChild(img);
-      }
-      acc.appendChild(el('span', 'anilist-name', kq.name() || 'KazoQueue user'));
-      acc.appendChild(el('span', 'anilist-badge', 'Connected'));
-      body.appendChild(acc);
-      var syncBtn = el('button', 'app-sidebar-import-btn', kq.syncing() ? 'Syncing…' : '⇅ Sync KazoQueue');
-      syncBtn.type = 'button';
-      syncBtn.disabled = kq.syncing();
-      syncBtn.addEventListener('click', function () { kq.syncNow(); });
-      body.appendChild(syncBtn);
-      var outBtn = el('button', 'app-sidebar-import-btn anl-logout', 'Disconnect KazoQueue');
-      outBtn.type = 'button';
-      outBtn.addEventListener('click', function () { kq.logout(); });
-      body.appendChild(outBtn);
-    } else {
-      body.appendChild(el('div', 'anilist-hint',
-        'Same Google account as KazoQueue — movies, shows and anime sync both ways.'));
-      var goBtn = el('button', 'app-sidebar-import-btn', 'Continue with KazoQueue ↗');
-      goBtn.type = 'button';
-      goBtn.addEventListener('click', function () { kq.login(); });
-      body.appendChild(goBtn);
-    }
   }
 
   /* ─────────────────────────────────────────────────────
@@ -773,8 +733,23 @@
     };
     window.vwAniListSync = function () { return syncNow(); };
     window.vwAniListLogout = function () { logout(); };
+    window.vwAniListConnectWithCode = async function (code) {
+      if (checking) return { ok: false, message: 'Another AniList check is already running.' };
+      code = String(code || '').trim().replace(/^Bearer\s+/i, '');
+      if (!/^eyJ/.test(code) || code.length < 100) {
+        return { ok: false, message: 'Paste the code AniList shows after pressing Authorize (it starts with eyJ).' };
+      }
+      checking = true;
+      var ok = false;
+      try { ok = await loginWithToken(code); } finally { checking = false; }
+      if (!ok) return { ok: false, message: 'That code did not work — copy it again from AniList.' };
+      updateRail();
+      renderModal();
+      toast('Connected to AniList as ' + auth.name);
+      syncNow();
+      return { ok: true };
+    };
     updateRail();
-    window.addEventListener('vw-kq-changed', function () { renderModal(); });
     window.addEventListener('vw-account-changed', updateRail);
     if (auth && auth.userId) {
       var last = parseInt(localStorage.getItem('vw_anilist_last_sync') || '0', 10);

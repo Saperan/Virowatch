@@ -1,0 +1,1674 @@
+/* =====================================================
+   Compact Settings redesign
+   Loaded after settings.css; higher specificity than the
+   runtime styles injected by viro-account.js.
+   ===================================================== */
+
+/* ── Shell ─────────────────────────────────────────────── */
+#vwSettings.vws-fullpage {
+  background: var(--vw-panel-2, #0b0c0f) !important;
+  color: var(--vw-text, #eaeaea);
+}
+#vwSettings.vws-fullpage .vws-modal {
+  background: var(--vw-panel-2, #0b0c0f) !important;
+}
+#vwSettings.vws-fullpage .vws-header {
+  flex: none;
+  height: 56px;
+  padding: 0 22px;
+  gap: 10px;
+  border-bottom: 1px solid var(--vw-border, rgba(255,255,255,.08));
+  background: color-mix(in srgb, var(--vw-panel-2, #0e0f13) 92%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+#vwSettings.vws-fullpage .vws-logo {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--vw-chip-border, rgba(255,255,255,.12)) !important;
+  background: var(--vw-chip-bg, rgba(255,255,255,.055)) !important;
+}
+#vwSettings.vws-fullpage .vws-title {
+  font-size: 17px !important;
+  font-weight: 500 !important;
+  line-height: 1.1 !important;
+  color: var(--vw-text-strong, #fff) !important;
+  letter-spacing: .005em !important;
+}
+#vwSettings.vws-fullpage .vws-sub {
+  display: block !important;
+  margin-top: 2px !important;
+  font-size: 11px !important;
+  font-weight: 300 !important;
+  color: var(--vw-muted, rgba(255,255,255,.47)) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#vwSettings.vws-fullpage .vws-close.vws-back {
+  margin-left: 0 !important;
+  height: 32px !important;
+  padding: 0 13px !important;
+  border-radius: 99px !important;
+  border: 1px solid var(--vw-chip-border, rgba(255,255,255,.12)) !important;
+  background: transparent !important;
+  color: var(--vw-text, #eaeaea) !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+}
+#vwSettings.vws-fullpage .vws-close.vws-back:hover {
+  background: var(--vw-hover, rgba(255,255,255,.09)) !important;
+  border-color: var(--vw-border-strong, rgba(255,255,255,.16)) !important;
+}
+#vwSettings.vws-fullpage .vw-settings-account-chip {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px 0 4px;
+  border: 1px solid var(--vw-chip-border, rgba(255,255,255,.12));
+  border-radius: 99px;
+  background: var(--vw-chip-bg, rgba(255,255,255,.055));
+  color: var(--vw-text, #eaeaea);
+  font-family: "Kanit", sans-serif;
+  font-size: 11.5px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+#vwSettings.vws-fullpage .vw-settings-account-chip:hover {
+  background: var(--vw-hover, rgba(255,255,255,.09));
+  border-color: var(--vw-border-strong, rgba(255,255,255,.16));
+}
+#vwSettings.vws-fullpage .vw-settings-account-avatar {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #3c3f4a, #1d1f26);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 500;
+}
+#vwSettings.vws-fullpage .vw-settings-account-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#vwSettings.vws-fullpage .vw-settings-account-arrow {
+  display: inline-flex;
+  width: 11px;
+  height: 11px;
+  color: var(--vw-muted, rgba(255,255,255,.47));
+}
+#vwSettings.vws-fullpage .vw-settings-account-arrow svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#vwSettings.vws-fullpage .vws-page {
+  max-width: 1240px !important;
+  width: 100%;
+  margin: 0 auto;
+  padding: 18px 22px 0 !important;
+  gap: 20px !important;
+  align-items: stretch !important;
+  min-height: 0;
+  box-sizing: border-box;
+}
+#vwSettings.vws-fullpage .vws-page-aside {
+  display: none !important;
+}
+
+/* ── Left navigation ───────────────────────────────────── */
+#vwSettings.vws-fullpage .vws-page-nav {
+  flex: 0 0 220px !important;
+  width: 220px !important;
+  padding: 0 0 24px !important;
+  border-right: 0 !important;
+  overflow: visible !important;
+}
+#vwSettings.vws-fullpage .vws-navsearch {
+  margin: 0 0 10px !important;
+}
+#vwSettings.vws-fullpage .vws-navsearch svg {
+  left: 9px !important;
+  width: 13px !important;
+  height: 13px !important;
+}
+#vwSettings.vws-fullpage .vws-navsearch input {
+  height: 32px !important;
+  padding: 0 10px 0 29px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--vw-border, rgba(255,255,255,.08)) !important;
+  background: var(--vw-input-bg, rgba(255,255,255,.04)) !important;
+  font-size: 11.5px !important;
+  color: var(--vw-text, #eaeaea) !important;
+}
+#vwSettings.vws-fullpage .vws-page-navlist {
+  padding-right: 0 !important;
+  gap: 1px !important;
+  overflow-y: auto !important;
+}
+#vwSettings.vws-fullpage .vws-navgroup {
+  margin: 0 0 10px !important;
+  gap: 1px !important;
+}
+#vwSettings.vws-fullpage .vws-navgroup-label {
+  margin: 0 8px 5px !important;
+  padding: 0 !important;
+  gap: 6px !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  letter-spacing: .07em !important;
+  color: var(--vw-muted, rgba(255,255,255,.47)) !important;
+}
+#vwSettings.vws-fullpage .vws-navgroup-label::before {
+  display: none !important;
+}
+#vwSettings.vws-fullpage .vws-navlink {
+  height: 30px !important;
+  padding: 0 9px !important;
+  margin: 0 0 1px !important;
+  gap: 8px !important;
+  border-radius: 8px !important;
+  border: 1px solid transparent !important;
+  font-size: 12.5px !important;
+  font-weight: 300 !important;
+  color: var(--vw-muted, rgba(255,255,255,.5)) !important;
+  transition: background .14s, color .14s, border-color .14s;
+}
+#vwSettings.vws-fullpage .vws-navlink:hover {
+  background: var(--vw-hover, rgba(255,255,255,.045)) !important;
+  color: var(--vw-text, #eaeaea) !important;
+}
+#vwSettings.vws-fullpage .vws-navlink.on {
+  background: var(--vw-chip-bg, rgba(255,255,255,.075)) !important;
+  border-color: var(--vw-chip-border, rgba(255,255,255,.12)) !important;
+  color: var(--vw-text-strong, #fff) !important;
+}
+#vwSettings.vws-fullpage .vws-navlink.on::before {
+  display: none !important;
+}
+#vwSettings.vws-fullpage .vws-nav-ico {
+  width: 14px !important;
+  height: 14px !important;
+  opacity: .62 !important;
+}
+#vwSettings.vws-fullpage .vws-navlink.on .vws-nav-ico,
+#vwSettings.vws-fullpage .vws-navlink:hover .vws-nav-ico {
+  opacity: .95 !important;
+}
+#vwSettings.vws-fullpage .vws-nav-ico svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+#vwSettings.vws-fullpage .vws-nav-foot {
+  display: none !important;
+}
+
+/* ── Main pane header / body ───────────────────────────── */
+#vwSettings.vws-fullpage .vws-page-main {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  max-width: none !important;
+  min-width: 0;
+  min-height: 0;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+#vwSettings.vws-fullpage .vws-main-head {
+  min-height: 54px;
+  padding: 2px 2px 10px !important;
+  margin: 0 0 12px !important;
+  align-items: flex-end !important;
+  border-bottom: 1px solid var(--vw-border, rgba(255,255,255,.08));
+}
+#vwSettings.vws-fullpage .vws-main-eyebrow,
+#vwSettings.vws-fullpage .vws-main-status {
+  display: none !important;
+}
+#vwSettings.vws-fullpage .vws-main-head h2 {
+  font-size: 20px !important;
+  font-weight: 500 !important;
+  line-height: 1.15 !important;
+  color: var(--vw-text-strong, #fff) !important;
+  letter-spacing: .005em !important;
+}
+#vwSettings.vws-fullpage .vws-main-head p {
+  margin: 3px 0 0 !important;
+  font-size: 11.5px !important;
+  line-height: 1.4 !important;
+  color: var(--vw-muted, rgba(255,255,255,.47)) !important;
+}
+#vwSettings.vws-fullpage .vws-page-main .vws-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 2px 28px 0 !important;
+  gap: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scrollbar-width: thin;
+}
+#vwSettings.vws-fullpage #vwSettingsNav > * {
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* ── Cards ─────────────────────────────────────────────── */
+#vwSettings.vws-fullpage #vwSettingsNav > .vws-section,
+#vwSettings.vws-fullpage #vwSettingsNav > .vws-site-card,
+#vwSettings.vws-fullpage #vwSettingsNav > .app-sidebar-custom-section,
+#vwSettings.vws-fullpage #vwSettingsNav > .vwa-setblock {
+  margin: 0 0 10px !important;
+  padding: 12px 14px !important;
+  background: var(--vw-panel, #121318) !important;
+  background-image: linear-gradient(180deg, rgba(255,255,255,.044) 0%, rgba(255,255,255,.022) 100%) !important;
+  border: 1px solid var(--vw-border, rgba(255,255,255,.08)) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  min-width: 0;
+  box-sizing: border-box;
+}
+html[data-vw-theme*="light"] #vwSettings.vws-fullpage #vwSettingsNav > .vws-section,
+html[data-vw-theme*="light"] #vwSettings.vws-fullpage #vwSettingsNav > .vws-site-card,
+html[data-vw-theme*="light"] #vwSettings.vws-fullpage #vwSettingsNav > .app-sidebar-custom-section,
+html[data-vw-theme*="light"] #vwSettings.vws-fullpage #vwSettingsNav > .vwa-setblock {
+  background-image: linear-gradient(180deg, rgba(0,0,0,.025) 0%, rgba(0,0,0,0) 100%) !important;
+}
+#vwSettings.vws-fullpage .vwa-sethead {
+  padding: 0 0 8px !important;
+  margin: 0 !important;
+  border-bottom: 1px solid var(--vw-border, rgba(255,255,255,.08)) !important;
+}
+#vwSettings.vws-fullpage .vwa-set-title {
+  margin: 0 !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  color: var(--vw-text-strong, #fff) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+#vwSettings.vws-fullpage .vwa-set-hint {
+  margin-top: 2px !important;
+  font-size: 10.8px !important;
+  line-height: 1.4 !important;
+  font-weight: 300 !important;
+  color: var(--vw-muted, rgba(255,255,255,.47)) !important;
+}
+#vwSettings.vws-fullpage #vwSettingsNav .app-sidebar-theme-label.vws-subhead {
+  margin: 14px 0 8px !important;
+  padding: 10px 0 0 !important;
+  border-top: 1px solid var(--vw-border, rgba(255,255,255,.08));
+  border-bottom: 0 !important;
+  font-size: 11px !important;
+  color: var(--vw-muted, rgba(255,255,255,.47)) !important;
+}
+
+/* ── Common rows / labels / fields ─────────────────────── */
+#vwSettings.vws-fullpage .vwa-setrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px !important;
+  padding: 8px 0 !important;
+  border-bottom: 1px solid var(--vw-border, rgba(255,255,255,.06)) !important;
+  min-width: 0;
+}
+#vwSettings.vws-fullpage .wva-setrow:last-child,
+#vwSettings.vws-fullpage .vwa-setrow:last-child {
+  border-bottom: 0 !important;
+  padding-bottom: 1px !important;
+}
+#vwSettings.vws-fullpage .vwa-setlabel {
+  min-width: 0;
+  flex: 1;
+}
+#vwSettings.vws-fullpage .vwa-setname {
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.35 !important;
+  color: var(--vw-text, #eaeaea) !important;
+}
+#vwSettings.vws-fullpage .vwa-sethint {
+  margin-top: 1px !important;
+  font-size: 10.8px !important;
+  font-weight: 300 !important;
+  line-height: 1.4 !important;
+  color: var(--vw-muted, rgba(255,255,255,.47)) !important;
+}
+#vwSettings.vws-fullpage .vwa-setactions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 7px;
+  padding-top: 10px !important;
+}
+#vwSettings.vws-fullpage .vwa-status {
+  min-height: 0 !important;
+  margin: 6px 0 0 !important;
+  font-size: 10.8px !important;
+  color: var(--vw-muted, rgba(255,255,255,.47));
+}
+#vwSettings.vws-fullpage .vwa-status:empty {
+  display: none;
+}
+#vwSettings.vws-fullpage .vwa-input,
+#vwSettings.vws-fullpage .vwa-setrow .vwa-input,
+#vwSettings.vws-fullpage .vwa-setrow .vwa-input[type="number"],
+#vwSettings.vws-fullpage .vwa-textarea {
+  box-sizing: border-box;
+  background: var(--vw-input-bg, rgba(255,255,255,.042)) !important;
+  border: 1px solid var(--vw-border, rgba(255,255,255,.08)) !important;
+  border-radius: 8px !important;
+  color: var(--vw-text, #eaeaea) !important;
+  font-family: "Kanit", sans-serif;
+  font-size: 11.5px !important;
+  font-weight: 300 !important;
+  outline: none;
+}
+#vwSettings.vws-fullpage .vwa-input,
+#vwSettings.vws-fullpage .vwa-setrow .vwa-input,
+#vwSettings.vws-fullpage .vwa-setrow .vwa-input[type="number"] {
+  height: 30px !important;
+  padding: 0 10px !important;
+  border-radius: 8px !important;
+}
+#vwSettings.vws-fullpage .vwa-input:focus,
+#vwSettings.vws-fullpage .vwa-textarea:focus {
+  border-color: var(--vw-border-strong, rgba(255,255,255,.24)) !important;
+  background: var(--vw-hover, rgba(255,255,255,.06)) !important;
+}
+#vwSettings.vws-fullpage .vwa-textarea {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 104px !important;
+  padding: 8px 10px !important;
+  line-height: 1.45 !important;
+  resize: vertical;
+}
+#vwSettings.vws-fullpage .vwa-setrow .vwa-input {
+  width: 240px;
+  max-width: 100%;
+  flex: none;
+}
+#vwSettings.vws-fullpage .vwa-setrow.vwa-setrow-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+#vwSettings.vws-fullpage .vwa-setrow-stack .vwa-setlabel {
+  width: 100%;
+}
+#vwSettings.vws-fullpage .vwa-setrow-stack .vwa-sethint {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  margin-top: 1px !important;
+}
+#vwSettings.vws-fullpage .vwa-about-count {
+  margin-left: 0 !important;
+  font-size: 10.2px !important;
+  color: var(--vw-faint, rgba(255,255,255,.3)) !important;
+}
+#vwSettings.vws-fullpage .vwa-mini {
+  height: 25px;
+  padding: 0 10px !important;
+  border-radius: 99px !important;
+  border: 1px solid var(--vw-chip-border, rgba(255,255,255,.12)) !important;
+  background: var(--vw-chip-bg, rgba(255,255,255,.055)) !important;
+  color: var(--vw-text, #eaeaea) !important;
+  font-size: 10.5px !important;
+  font-weight: 400 !important;
+  cursor: pointer;
+}
+#vwSettings.vws-fullpage .vwa-mini:hover {
+  background: var(--vw-hover, rgba(255,255,255,.09)) !important;
+  border-color: var(--vw-border-strong, rgba(255,255,255,.16)) !important;
+}
+#vwSettings.vws-fullpage .vwa-status.err,
+#vwSettings.vws-fullpage .vw-conn-status.err { color: var(--bad, #ff8a8a) !important; }
+#vwSettings.vws-fullpage .vwa-status.ok { color: var(--ok, #7fe0a3) !important; }
+
+/* ── Compact buttons ───────────────────────────────────── */
+#vwSettings.vws-fullpage .app-sidebar-import-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  width: auto !important;
+  height: 30px !important;
+  min-height: 0 !important;
+  padding: 0 12px !important;
+  margin: 0 !important;
+  border-radius: 99px !important;
+  border: 1px solid var(--vw-chip-border, rgba(255,255,255,.12)) !important;
+  background: var(--vw-chip-bg, rgba(255,255,255,.055)) !important;
+  color: var(--vw-text, #eaeaea) !important;
+  font-family: "Kanit", sans-serif !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background .14s, border-color .14s, color .14s;
+}
+#vwSettings.vws-fullpage .app-sidebar-import-btn:hover {
+  background: var(--vw-hover, rgba(255,255,255,.09)) !important;
+  border-color: var(--vw-border-strong, rgba(255,255,255,.16)) !important;
+}
+#vwSettings.vws-fullpage .app-sidebar-import-btn.vws-primary-btn,
+#vwSettings.vws-fullpage .vwa-setactions .app-sidebar-import-btn {
+  background: var(--vw-accent-bg, #f3f3f5) !important;
+  border-color: var(--vw-accent-bg, #f3f3f5) !important;
+  color: var(--vw-accent-fg, #111) !important;
+  font-weight: 500 !important;
+}
+#vwSettings.vws-fullpage .app-sidebar-import-btn.vws-primary-btn:hover,
+#vwSettings.vws-fullpage .vwa-setactions .app-sidebar-import-btn:hover {
+  filter: brightness(1.04);
+}
+#vwSettings.vws-fullpage .app-sidebar-import-btn:disabled {
+  opacity: .5 !important;
+  cursor: default !important;
+}
+#vwSettings.vws-fullpage .vwa-setcheck {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px !important;
+  margin: 0 !important;
+  padding: 8px 0 !important;
+  border-top: 0 !important;
+  border-bottom: 1px solid var(--vw-border, rgba(255,255,255,.06));
+  font-family: "Kanit", sans-serif;
+  cursor: pointer;
+}
+#vwSettings.vws-fullpage .vwa-setcheck .vwa-setcopy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+#vwSettings.vws-fullpage .vwa-setcheck-title {
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--vw-text, #eaeaea);
+}
+#vwSettings.vws-fullpage .vwa-setcheck-hint {
+  font-size: 10.8px;
+  font-weight: 300;
+  line-height: 1.4;
+  color: var(--vw-muted, rgba(255,255,255,.47));
+}
+#vwSettings.vws-fullpage .vwa-setcheck .vws-switch {
+  margin-left: auto;
+  flex: none;
+}
+#vwSettings.vws-fullpage .vwa-setcheck.disabled {
+  opacity: .45;
+}
+/* Switch look closer to the compact prototype */
+#vwSettings.vws-fullpage .vws-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  position: relative;
+  width: 34px !important;
+  height: 19px !important;
+  border-radius: 99px !important;
+  background: rgba(255,255,255,.1) !important;
+  border: 1px solid var(--vw-border, rgba(255,255,255,.11)) !important;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+#vwSettings.vws-fullpage .vws-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px !important;
+  left: 2px !important;
+  width: 13px !important;
+  height: 13px !important;
+  border-radius: 50%;
+  background: #c9cad1 !important;
+  transition: transform .15s, background .15s;
+}
+#vwSettings.vws-fullpage .vws-switch:checked {
+  background: rgba(255,255,255,.22) !important;
+  border-color: var(--vw-chip-border, rgba(255,255,255,.14)) !important;
+}
+#vwSettings.vws-fullpage .vws-switch:checked::after {
+  transform: translateX(15px) !important;
+  background: #fff !important;
+}
+
+/* Segmented controls */
+#vwSettings.vws-fullpage .vwa-seg,
+#vwSettings.vws-fullpage .vws-openbeh {
+  display: inline-flex;
+  align-items: center;
+  width: auto !important;
+  gap: 2px !important;
+  padding: 2px !important;
+  border-radius: 99px !important;
+  background: var(--vw-input-bg, rgba(255,255,255,.04)) !important;
+  border: 1px solid var(--vw-border, rgba(255,255,255,.08)) !important;
+  flex: none;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+#vwSettings.vws-fullpage .vwa-seg-opt,
+#vwSettings.vws-fullpage .vws-openbeh-btn {
+  border: 0 !important;
+  background: none !important;
+  height: 24px !important;
+  padding: 0 9px !important;
+  border-radius: 99px !important;
+  color: var(--vw-muted, rgba(255,255,255,.47)) !important;
+  font-family: "Kanit", sans-serif;
+  font-size: 10.8px !important;
+  font-weight: 400 !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#vwSettings.vws-fullpage .vwa-seg-opt.on,
+#vwSettings.vws-fullpage .vws-openbeh-btn.on {
+  background: var(--vw-chip-bg, rgba(255,255,255,.14)) !important;
+  color: var(--vw-text-strong, #fff) !important;
+}
+
+/* ── My Account ────────────────────────────────────────── */
+#vwSettings.vws-fullpage #vwSettingsNav > #vwsSecAccount {
+  margin-bottom: 0 !important;
+  padding-bottom: 8px !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  border-bottom: 0 !important;
+}
+#vwSettings.vws-fullpage #vwSettingsNav > #vwsSecAccountInfo {
+  margin-bottom: 10px !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+}
+#vwSettings.vws-fullpage #vwSettingsNav > #vwsSecAccountInfo > .vwa-sethead {
+  display: none !important;
+}
+#vwSettings.vws-fullpage .vws-account-hero .vws-acct-top {
+  padding: 1px 0 !important;
+  gap: 11px !important;
+  display: flex;
+  align-items: center;
+}
+#vwSettings.vws-fullpage .vws-acct-av {
+  width: 44px !important;
+  height: 44px !important;
+  font-size: 15px !important;
+  border: 1px solid var(--vw-chip-border, rgba(255,255,255,.12));
+}
+#vwSettings.vws-fullpage .vws-acct-name {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+}
+#vwSettings.vws-fullpage .vws-acct-handle {
+  margin-top: 1px !important;
+  font-size: 11px !important;
+}
+#vwSettings.vws-fullpage .vws-pill {
+  height: 27px;
+  padding: 0 11px !important;
+  font-size: 10.5px !important;
+  border-radius: 99px !important;
+  display: inline-flex;
+  align-items: center;
+}
+#vwSettings.vws-fullpage .vws-email {
+  gap: 6px !important;
+  flex-wrap: wrap;
+}
+#vwSettings.vws-fullpage .vws-email-addr {
+  font-size: 11.5px !important;
+}
+#vwSettings.vws-fullpage .vws-email-badge {
+  font-size: 10px !important;
+}
+#vwSettings.vws-fullpage .vws-eye {
+  height: 24px !important;
+  padding: 0 8px !important;
+  font-size: 10.2px !important;
+  border-radius: 99px !important;
+  border: 1px solid var(--vw-chip-border, rgba(255,255,255,.12)) !important;
+  background: var(--vw-chip-bg, rgba(255,255,255,.055)) !important;
+  color: var(--vw-text, #eaeaea) !important;
+}
+#vwSettings.vws-fullpage #vwsSecAccountInfo .vwa-setrow:last-child,
+#vwSettings.vws-fullpage .vw-account-logout {
+  border-bottom: 0 !important;
+  padding-bottom: 1px !important;
+}
+#vwSettings.vws-fullpage .vw-account-logout .app-sidebar-import-btn {
+  height: 26px !important;
+  padding: 0 10px !important;
+  font-size: 10.8px !important;
+  background: transparent !important;
+  color: var(--vw-text, #eaeaea) !important;
+  border-color: var(--vw-chip-border, rgba(255,255,255,.12)) !important;
+}
+#vwSettings.vws-fullpage .vw-account-logout .app-sidebar-import-btn:hover {
+  color: var(--bad, #ff8a8a) !important;
+  border-color: rgba(255,110,110,.35) !important;
+}
+#vwSettings.vws-fullpage .vws-signin-points {
+  grid-template-columns: 1fr !important;
+  gap: 6px !important;
+  margin: 10px 0 4px !important;
+}
+#vwSettings.vws-fullpage .vws-signin-point {
+  padding: 8px 10px !important;
+  font-size: 10.8px !important;
+  border-radius: 9px !important;
+}
+#vwSettings.vws-fullpage .vws-signin-card .vwa-setactions {
+  padding-top: 8px !important;
+}
+
+/* ── Profile (two-column compact form) ─────────────────── */
+#vwSettings.vws-fullpage #vwsSecProfile.vws-pane-on {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 10px;
+  align-items: start;
+}
+#vwSettings.vws-fullpage #vwsSecProfile > .vwa-sethead {
+  grid-column: 1 / -1;
+  margin-bottom: 0 !important;
+}
+#vwSettings.vws-fullpage #vwsSecProfile > .vwa-setrow {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  min-width: 0;
+}
+#vwSettings.vws-fullpage #vwsSecProfile > .vw-prof-pic {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "label label" "pic ctl";
+  align-items: center !important;
+  gap: 4px 9px !important;
+}
+#vwSettings.vws-fullpage #vwsSecProfile > .vw-prof-pic > .vwa-setlabel {
+  grid-area: label;
+  width: 100%;
+}
+#vwSettings.vws-fullpage #vwsSecProfile > .vw-prof-pic > .vwa-setpic {
+  grid-area: pic;
+}
+#vwSettings.vws-fullpage #vwsSecProfile > .vw-prof-pic > .vwa-picctl {
+  grid-area: ctl;
+}
+#vwSettings.vws-fullpage .vwa-profile-edit .vwa-setpic-av {
+  width: 44px !important;
+  height: 44px !important;
+  font-size: 15px !important;
+  border: 1px solid var(--vw-chip-border, rgba(255,255,255,.12));
+}
+#vwSettings.vws-fullpage .vwa-profile-edit .vwa-setpic-bn {
+  width: 184px !important;
+  height: 78px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--vw-border, rgba(255,255,255,.08));
+  background: var(--vw-input-bg, rgba(255,255,255,.035));
+  color: var(--vw-muted, rgba(255,255,255,.47));
+  font-size: 10px !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+#vwSettings.vws-fullpage .vwa-profile-edit .vwa-setpic-bn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#vwSettings.vws-fullpage .vwa-profile-edit .vwa-picctl {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px !important;
+  flex-wrap: nowrap;
+}
+#vwSettings.vws-fullpage .vwa-profile-edit .vwa-mini {
+  height: 25px !important;
+  padding: 0 10px !important;
+  font-size: 10.5px !important;
+}
+#vwSettings.vws-fullpage #vwsSecProfile > .vw-prof-field {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 3px !important;
+}
+#vwSettings.vws-fullpage #vwsSecProfile > .vw-prof-field > .vwa-setlabel {
+  width: 100%;
+}
+#vwSettings.vws-fullpage #vwsSecProfile .vwa-profile-edit .vwa-inline,
+#vwSettings.vws-fullpage #vwsSecProfile .vwa-inline {
+  width: 100% !important;
+  max-width: none !important;
+  display: block !important;
+}
+#vwSettings.vws-fullpage #vwsSecProfile .vwa-inline .vwa-input,
+#vwSettings.vws-fullpage #vwsSecProfile .vwa-setrow > .vwa-input {
+  width: 100% !important;
+  max-width: none !important;
+}
+#vwSettings.vws-fullpage #vwsSecProfile .vwa-inline .app-sidebar-import-btn,
+#vwSettings.vws-fullpage #vwsSecProfile .vwa-mini-btn {
+  display: none !important;
+}
+#vwSettings.vws-fullpage #vwsSecProfile > .vw-prof-about {
+  grid-column: 1 / -1;
+  padding-top: 0 !important;
+}
+#vwSettings.vws-fullpage #vwsSecProfile > .vwa-status,
+#vwSettings.vws-fullpage #vwsSecProfile > .vwa-setactions {
+  grid-column: 1 / -1;
+}
+#vwSettings.vws-fullpage #vwsSecProfile > .vwa-setactions {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+  border-top: 0 !important;
+}
+#vwSettings.vws-fullpage #vwsSecProfile > .vwa-setnote {
+  display: none !important;
+}
+
+/* ── Status pane ───────────────────────────────────────── */
+#vwSettings.vws-fullpage #vwsSecStatus .vwa-setrow {
+  gap: 16px !important;
+}
+#vwSettings.vws-fullpage #vwsSecStatus .vwa-setrow .vwa-input {
+  width: 260px !important;
+  flex: none;
+}
+#vwSettings.vws-fullpage #vwsSecStatus .vwa-setcheck:last-of-type {
+  border-bottom: 0;
+}
+
+/* ── Security / password ───────────────────────────────── */
+#vwSettings.vws-fullpage #vwsSecSecurity.vws-pane-on {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px 12px;
+  align-items: start;
+}
+#vwSettings.vws-fullpage #vwsSecSecurity > .vwa-sethead,
+#vwSettings.vws-fullpage #vwsSecSecurity > .anilist-hint,
+#vwSettings.vws-fullpage #vwsSecSecurity > .vwa-setactions,
+#vwSettings.vws-fullpage #vwsSecSecurity > .vwa-status {
+  grid-column: 1 / -1;
+}
+#vwSettings.vws-fullpage #vwsSecSecurity > .vwa-setrow {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 3px !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+#vwSettings.vws-fullpage #vwsSecSecurity > .vwa-setrow .vwa-input {
+  width: 100% !important;
+}
+#vwSettings.vws-fullpage #vwsSecSecurity > .vwa-setactions {
+  padding-top: 0 !important;
+}
+#vwSettings.vws-fullpage #vwaSecRecovery,
+#vwSettings.vws-fullpage #vwsSecRecovery {
+  margin-bottom: 10px !important;
+}
+#vwSettings.vws-fullpage .vwa-token {
+  margin: 8px 0 0 !important;
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+}
+
+/* ── Connections (AniList) ─────────────────────────────── */
+#vwSettings.vws-fullpage .vw-conn-body {
+  padding-top: 9px;
+}
+#vwSettings.vws-fullpage .vw-conn-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+#vwSettings.vws-fullpage .vw-conn-avatar {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #f3a56f, #e5566a 55%, #7f5bd6);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid rgba(255,255,255,.22);
+}
+#vwSettings.vws-fullpage .vw-conn-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#vwSettings.vws-fullpage .vw-conn-avatar.is-off {
+  filter: grayscale(1);
+  opacity: .7;
+}
+#vwSettings.vws-fullpage .vw-conn-copy {
+  flex: 1;
+  min-width: 0;
+}
+#vwSettings.vws-fullpage .vw-conn-name-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#vwSettings.vws-fullpage .vw-conn-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--vw-text-strong, #fff);
+}
+#vwSettings.vws-fullpage .vw-conn-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--vw-border, rgba(255,255,255,.12));
+  border-radius: 99px;
+  background: var(--vw-chip-bg, rgba(255,255,255,.045));
+  color: var(--vw-muted, rgba(255,255,255,.55));
+  font-size: 10.2px;
+  white-space: nowrap;
+}
+#vwSettings.vws-fullpage .vw-conn-pill.on {
+  color: var(--vw-text-strong, #fff);
+  background: var(--vw-chip-bg, rgba(255,255,255,.075));
+}
+#vwSettings.vws-fullpage .vw-conn-sub {
+  margin-top: 2px;
+  font-size: 10.8px;
+  line-height: 1.4;
+  color: var(--vw-muted, rgba(255,255,255,.47));
+}
+#vwSettings.vws-fullpage .vw-conn-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: none;
+}
+#vwSettings.vws-fullpage .vw-conn-actions .app-sidebar-import-btn {
+  height: 27px !important;
+  padding: 0 10px !important;
+  font-size: 10.8px !important;
+}
+#vwSettings.vws-fullpage .vw-conn-actions .vw-conn-out {
+  background: transparent !important;
+}
+#vwSettings.vws-fullpage .vw-conn-actions .vw-conn-out:hover {
+  color: var(--bad, #ff8a8a) !important;
+  border-color: rgba(255,110,110,.35) !important;
+}
+#vwSettings.vws-fullpage .vw-conn-desc {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--vw-border, rgba(255,255,255,.08));
+  font-size: 10.8px;
+  line-height: 1.5;
+  color: var(--vw-muted, rgba(255,255,255,.47));
+}
+#vwSettings.vws-fullpage .vw-sync-line {
+  margin-top: 4px;
+  font-size: 10.2px;
+  color: var(--vw-faint, rgba(255,255,255,.3));
+}
+#vwSettings.vws-fullpage .vw-connect-box {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--vw-border, rgba(255,255,255,.08));
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+#vwSettings.vws-fullpage .vw-connect-box[hidden] {
+  display: none !important;
+}
+#vwSettings.vws-fullpage .vw-connect-line {
+  font-size: 10.8px;
+  line-height: 1.5;
+  color: var(--vw-muted, rgba(255,255,255,.5));
+}
+#vwSettings.vws-fullpage .vw-connect-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#vwSettings.vws-fullpage .vw-connect-code {
+  flex: 1;
+  min-width: 170px;
+  max-width: 320px;
+  height: 30px !important;
+}
+#vwSettings.vws-fullpage .vw-connect-actions .app-sidebar-import-btn {
+  height: 30px !important;
+  font-size: 11px !important;
+}
+#vwSettings.vws-fullpage .vw-conn-status {
+  min-height: 0;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--vw-muted, rgba(255,255,255,.5));
+}
+#vwSettings.vws-fullpage .vw-conn-status:empty {
+  display: none;
+}
+#vwSettings.vws-fullpage .vw-connect-note {
+  font-size: 10.2px;
+  line-height: 1.45;
+  color: var(--vw-faint, rgba(255,255,255,.3));
+}
+
+/* ── Playback ──────────────────────────────────────────── */
+#vwSettings.vws-fullpage #vwsSecPlayback .vwa-setrow {
+  padding-top: 8px !important;
+  padding-bottom: 1px !important;
+  border-bottom: 0 !important;
+}
+#vwSettings.vws-fullpage #vwsSecPlayback .vws-openbeh {
+  flex: none;
+}
+
+/* ── Watchlist summary ─────────────────────────────────── */
+#vwSettings.vws-fullpage .vwl-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 9px;
+}
+#vwSettings.vws-fullpage .vwl-summary-num {
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--vw-text-strong, #fff);
+  font-variant-numeric: tabular-nums;
+}
+#vwSettings.vws-fullpage .vwl-summary-copy {
+  flex: 1;
+  min-width: 0;
+}
+#vwSettings.vws-fullpage .vwl-summary-title {
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--vw-text, #eaeaea);
+}
+#vwSettings.vws-fullpage .vwl-summary-sub {
+  margin-top: 1px;
+  font-size: 10.5px;
+  color: var(--vw-muted, rgba(255,255,255,.47));
+}
+#vwSettings.vws-fullpage .vwl-summary-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border: 1px solid var(--vw-border, rgba(255,255,255,.12));
+  border-radius: 99px;
+  background: var(--vw-chip-bg, rgba(255,255,255,.075));
+  color: var(--vw-text-strong, #fff);
+  font-size: 10.2px;
+  white-space: nowrap;
+}
+#vwSettings.vws-fullpage .vwl-settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px !important;
+  padding-top: 9px;
+  border-top: 1px solid var(--vw-border, rgba(255,255,255,.08));
+}
+#vwSettings.vws-fullpage .vwl-settings-actions .vwl-half-btn {
+  flex: 0 0 auto !important;
+  padding: 0 12px !important;
+  height: 30px !important;
+  min-height: 0 !important;
+  font-size: 11.5px !important;
+  border-radius: 99px !important;
+  margin: 0 !important;
+}
+
+/* ── Watch history ─────────────────────────────────────── */
+#vwSettings.vws-fullpage .vw-hist-card .vw-hist-row {
+  padding-top: 8px !important;
+  padding-bottom: 1px !important;
+  border-bottom: 0 !important;
+}
+
+/* ── Static toggles (Live / Continue / Experimental / TV) ─ */
+#vwSettings.vws-fullpage .vws-toggle-row {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px !important;
+  margin: 0 !important;
+  padding: 8px 0 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--vw-border, rgba(255,255,255,.06));
+  cursor: pointer;
+}
+#vwSettings.vws-fullpage .vws-toggle-row:last-child {
+  border-bottom: 0 !important;
+  padding-bottom: 1px !important;
+}
+#vwSettings.vws-fullpage .vws-toggle-text {
+  gap: 1px !important;
+  flex: 1;
+  min-width: 0;
+}
+#vwSettings.vws-fullpage .vws-toggle-title {
+  font-size: 12.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.35 !important;
+  color: var(--vw-text, #eaeaea) !important;
+}
+#vwSettings.vws-fullpage .vws-toggle-sub {
+  margin-top: 1px;
+  font-size: 10.8px !important;
+  line-height: 1.4 !important;
+  color: var(--vw-muted, rgba(255,255,255,.47)) !important;
+}
+#vwSettings.vws-fullpage .vws-toggle-row .vws-switch {
+  margin-left: auto;
+}
+#vwSettings.vws-fullpage .vws-num {
+  width: 74px !important;
+  height: 30px !important;
+  padding: 0 8px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--vw-border, rgba(255,255,255,.1)) !important;
+  background: var(--vw-input-bg, rgba(255,255,255,.042)) !important;
+  color: var(--vw-text, #eaeaea) !important;
+  font-size: 11.5px !important;
+  text-align: center;
+}
+#vwSettings.vws-fullpage .vws-num:focus {
+  border-color: var(--vw-border-strong, rgba(255,255,255,.24)) !important;
+  outline: none;
+}
+#vwSettings.vws-fullpage .vw-home-live-row .vws-openbeh {
+  flex: none;
+}
+
+/* ── Anime API options ─────────────────────────────────── */
+#vwSettings.vws-fullpage .vws-api-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 9px;
+}
+#vwSettings.vws-fullpage .vws-api-opt {
+  display: flex !important;
+  align-items: flex-start !important;
+  gap: 9px !important;
+  width: 100% !important;
+  padding: 9px 10px !important;
+  border: 1px solid var(--vw-border, rgba(255,255,255,.08)) !important;
+  border-radius: 10px !important;
+  background: var(--vw-input-bg, rgba(255,255,255,.022)) !important;
+  text-align: left;
+  cursor: pointer;
+  transition: background .14s, border-color .14s;
+}
+#vwSettings.vws-fullpage .vws-api-opt:hover {
+  background: var(--vw-hover, rgba(255,255,255,.045)) !important;
+}
+#vwSettings.vws-fullpage .vws-api-opt.vws-api-active,
+#vwSettings.vws-fullpage .vws-api-opt.on {
+  border-color: var(--vw-border-strong, rgba(255,255,255,.28)) !important;
+  background: var(--vw-chip-bg, rgba(255,255,255,.06)) !important;
+}
+#vwSettings.vws-fullpage .vws-api-radio {
+  width: 14px !important;
+  height: 14px !important;
+  margin-top: 2px !important;
+  border-radius: 50%;
+  border: 1.5px solid var(--vw-border-strong, rgba(255,255,255,.2)) !important;
+  flex: none;
+  position: relative;
+}
+#vwSettings.vws-fullpage .vws-api-opt.vws-api-active .vws-api-radio,
+#vwSettings.vws-fullpage .vws-api-opt.on .vws-api-radio {
+  border-color: var(--vw-text-strong, #fff) !important;
+}
+#vwSettings.vws-fullpage .vws-api-opt.vws-api-active .vws-api-radio::after,
+#vwSettings.vws-fullpage .vws-api-opt.on .vws-api-radio::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--vw-text-strong, #fff);
+}
+#vwSettings.vws-fullpage .vws-api-text {
+  gap: 2px !important;
+}
+#vwSettings.vws-fullpage .vws-api-name {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--vw-text-strong, #fff) !important;
+}
+#vwSettings.vws-fullpage .vws-api-desc {
+  font-size: 10.4px !important;
+  line-height: 1.4 !important;
+  color: var(--vw-muted, rgba(255,255,255,.47)) !important;
+}
+
+/* ── Appearance / themes ───────────────────────────────── */
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-search-wrap {
+  max-width: none !important;
+  margin-bottom: 9px !important;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-search {
+  width: 100%;
+  height: 30px !important;
+  padding: 0 10px 0 30px !important;
+  border-radius: 8px !important;
+  border: 1px solid var(--vw-border, rgba(255,255,255,.08)) !important;
+  background: var(--vw-input-bg, rgba(255,255,255,.042)) !important;
+  color: var(--vw-text, #eaeaea) !important;
+  font-size: 11.5px !important;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-right: 0 !important;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-card {
+  padding: 9px 10px 10px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--vw-border, rgba(255,255,255,.08)) !important;
+  background: var(--vw-input-bg, rgba(255,255,255,.022)) !important;
+  box-shadow: none !important;
+  cursor: default;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-card:hover {
+  background: var(--vw-hover, rgba(255,255,255,.045)) !important;
+  border-color: var(--vw-border-strong, rgba(255,255,255,.16)) !important;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-card--active {
+  border-color: var(--vw-border-strong, rgba(255,255,255,.28)) !important;
+  background: var(--vw-chip-bg, rgba(255,255,255,.055)) !important;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-card-body {
+  gap: 6px !important;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-card-name {
+  font-size: 11.8px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+  gap: 6px !important;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-card--active .sg-card-name::after {
+  content: "Active";
+  font-size: 8.8px !important;
+  font-weight: 400 !important;
+  letter-spacing: .04em !important;
+  text-transform: none !important;
+  color: var(--vw-text-strong, #fff) !important;
+  border: 1px solid var(--vw-chip-border, rgba(255,255,255,.12)) !important;
+  padding: 1px 6px !important;
+  border-radius: 99px !important;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-card-desc {
+  font-size: 10.2px !important;
+  line-height: 1.35 !important;
+  min-height: 2.7em;
+  color: var(--vw-muted, rgba(255,255,255,.47)) !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-card-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--c1), var(--c2) 55%, var(--c3));
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-card-actions {
+  gap: 5px !important;
+  padding-top: 1px !important;
+  margin-top: 1px !important;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-btn {
+  height: 25px !important;
+  padding: 0 8px !important;
+  border-radius: 99px !important;
+  font-size: 10.2px !important;
+  font-weight: 500 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-btn-download {
+  flex: 0 0 28px !important;
+  width: 28px;
+  padding: 0 !important;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-btn:active {
+  transform: none;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-empty {
+  padding: 18px 0 !important;
+  font-size: 11px !important;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .vws-api-hint {
+  display: none;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .app-sidebar-custom-list {
+  margin-top: 7px;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance #app-import-css-btn {
+  margin-top: 2px;
+  height: 28px !important;
+  font-size: 10.8px !important;
+}
+
+/* ── Links ─────────────────────────────────────────────── */
+#vwSettings.vws-fullpage #vwSettingsNav > .vws-site-card[data-vws-site="links"] {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+#vwSettings.vws-fullpage .vw-link-row {
+  padding: 9px 0 !important;
+}
+#vwSettings.vws-fullpage .vw-link-row:first-of-type {
+  padding-top: 2px !important;
+  border-top: 0 !important;
+}
+#vwSettings.vws-fullpage .vw-link-row:last-child {
+  border-bottom: 0 !important;
+  padding-bottom: 2px !important;
+}
+#vwSettings.vws-fullpage .vw-link-row .app-sidebar-import-btn {
+  height: 26px !important;
+  padding: 0 10px !important;
+  font-size: 10.8px !important;
+  background: transparent !important;
+}
+
+/* ── Legal & contact ───────────────────────────────────── */
+#vwSettings.vws-fullpage #vwSettingsNav > .vws-legal {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#vwSettings.vws-fullpage .vw-legal-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  margin-bottom: 9px;
+  border: 1px solid var(--vw-border, rgba(255,255,255,.08));
+  border-radius: 10px;
+  background: var(--vw-input-bg, rgba(255,255,255,.022));
+  font-size: 10.8px;
+  color: var(--vw-muted, rgba(255,255,255,.47));
+}
+#vwSettings.vws-fullpage .vw-legal-meta b {
+  color: var(--vw-text, #eaeaea);
+  font-weight: 500;
+}
+#vwSettings.vws-fullpage .vw-legal-contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+#vwSettings.vws-fullpage .vw-legal-contact-card {
+  padding: 10px 11px;
+  border: 1px solid var(--vw-border, rgba(255,255,255,.08));
+  border-radius: 10px;
+  background: var(--vw-input-bg, rgba(255,255,255,.022));
+  min-width: 0;
+}
+#vwSettings.vws-fullpage .vw-legal-kicker {
+  font-size: 9.6px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--vw-faint, rgba(255,255,255,.3));
+}
+#vwSettings.vws-fullpage .vw-legal-contact-title {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--vw-text-strong, #fff);
+}
+#vwSettings.vws-fullpage .vw-legal-contact-text {
+  margin: 3px 0 7px;
+  font-size: 10.5px;
+  line-height: 1.42;
+  color: var(--vw-muted, rgba(255,255,255,.47));
+}
+#vwSettings.vws-fullpage .vw-legal-contact-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#vwSettings.vws-fullpage .vw-legal-btn {
+  height: 25px !important;
+  padding: 0 9px !important;
+  font-size: 10.2px !important;
+}
+#vwSettings.vws-fullpage .vw-legal-list {
+  border: 1px solid var(--vw-border, rgba(255,255,255,.08));
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--vw-input-bg, rgba(255,255,255,.022));
+}
+#vwSettings.vws-fullpage .vw-legal-item + .vw-legal-item {
+  border-top: 1px solid var(--vw-border, rgba(255,255,255,.08));
+}
+#vwSettings.vws-fullpage .vw-legal-item summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 11.8px;
+  font-weight: 400;
+  color: var(--vw-text, #eaeaea);
+}
+#vwSettings.vws-fullpage .vw-legal-item summary::-webkit-details-marker {
+  display: none;
+}
+#vwSettings.vws-fullpage .vw-legal-item summary:hover {
+  background: var(--vw-hover, rgba(255,255,255,.03));
+}
+#vwSettings.vws-fullpage .vw-legal-num {
+  width: 18px;
+  flex: none;
+  font-size: 9.8px;
+  color: var(--vw-faint, rgba(255,255,255,.3));
+  font-variant-numeric: tabular-nums;
+}
+#vwSettings.vws-fullpage .vw-legal-title {
+  min-width: 0;
+}
+#vwSettings.vws-fullpage .vw-legal-chev {
+  margin-left: auto;
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-right: 1.5px solid var(--vw-muted, rgba(255,255,255,.47));
+  border-bottom: 1.5px solid var(--vw-muted, rgba(255,255,255,.47));
+  transform: rotate(-45deg);
+  transition: transform .16s;
+  margin-right: 2px;
+}
+#vwSettings.vws-fullpage .vw-legal-item[open] .vw-legal-chev {
+  transform: rotate(45deg);
+}
+#vwSettings.vws-fullpage .vw-legal-body {
+  padding: 0 12px 11px 39px;
+  font-size: 10.8px;
+  line-height: 1.58;
+  color: var(--vw-muted, rgba(255,255,255,.47));
+}
+#vwSettings.vws-fullpage .vw-legal-foot {
+  margin: 8px 2px 0;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--vw-faint, rgba(255,255,255,.3));
+}
+
+/* ── Responsive ────────────────────────────────────────── */
+@media (max-width: 1100px) {
+  #vwSettings.vws-fullpage .vws-page-main {
+    max-width: none;
+  }
+}
+@media (max-width: 900px) {
+  #vwSettings.vws-fullpage .vws-header {
+    height: 52px !important;
+    padding: 0 12px !important;
+    gap: 8px !important;
+  }
+  #vwSettings.vws-fullpage .vws-logo {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  #vwSettings.vws-fullpage .vws-title {
+    font-size: 16px !important;
+  }
+  #vwSettings.vws-fullpage .vws-sub {
+    display: none !important;
+  }
+  #vwSettings.vws-fullpage .vw-settings-account-chip {
+    height: 30px !important;
+    padding: 0 8px 0 3px !important;
+  }
+  #vwSettings.vws-fullpage .vw-settings-account-name {
+    display: none !important;
+  }
+  #vwSettings.vws-fullpage .vws-close.vws-back {
+    height: 30px !important;
+    padding: 0 10px !important;
+  }
+  #vwSettings.vws-fullpage .vws-page {
+    flex-direction: column !important;
+    padding: 0 12px 0 !important;
+    gap: 0 !important;
+    max-width: none !important;
+    overflow: hidden;
+  }
+  #vwSettings.vws-fullpage .vws-page-nav {
+    position: relative;
+    top: auto;
+    z-index: 20;
+    flex: none !important;
+    width: 100% !important;
+    padding: 8px 0 7px !important;
+    background: color-mix(in srgb, var(--vw-panel-2, #0b0c0f) 96%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--vw-border, rgba(255,255,255,.08)) !important;
+    overflow: visible !important;
+  }
+  #vwSettings.vws-fullpage .vws-navsearch {
+    display: none !important;
+  }
+  #vwSettings.vws-fullpage .vws-page-navlist {
+    flex-direction: row !important;
+    gap: 5px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 0 1px 1px !important;
+    scrollbar-width: none;
+    flex: none !important;
+  }
+  #vwSettings.vws-fullpage .vws-page-navlist::-webkit-scrollbar {
+    display: none;
+  }
+  #vwSettings.vws-fullpage .vws-navgroup {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 5px !important;
+    margin: 0 !important;
+    flex: none !important;
+  }
+  #vwSettings.vws-fullpage .vws-navgroup-label {
+    display: none !important;
+  }
+  #vwSettings.vws-fullpage .vws-navlink {
+    width: auto !important;
+    height: 28px !important;
+    margin: 0 !important;
+    padding: 0 10px !important;
+    flex: none !important;
+    gap: 6px !important;
+    font-size: 11.5px !important;
+    border-color: var(--vw-border, rgba(255,255,255,.08)) !important;
+    background: var(--vw-input-bg, rgba(255,255,255,.025)) !important;
+  }
+  #vwSettings.vws-fullpage .vws-nav-ico,
+  #vwSettings.vws-fullpage .vws-nav-ico svg {
+    width: 13px !important;
+    height: 13px !important;
+  }
+  #vwSettings.vws-fullpage .vws-nav-empty {
+    display: none !important;
+  }
+  #vwSettings.vws-fullpage .vws-page-main {
+    width: 100% !important;
+    padding-top: 10px;
+    flex: 1 1 auto !important;
+    min-height: 0;
+    overflow: hidden !important;
+  }
+  #vwSettings.vws-fullpage .vws-main-head {
+    min-height: 0;
+    padding: 0 1px 9px !important;
+    margin-bottom: 10px !important;
+  }
+  #vwSettings.vws-fullpage .vws-main-head h2 {
+    font-size: 19px !important;
+  }
+  #vwSettings.vws-fullpage .vws-main-head p {
+    font-size: 10.8px !important;
+  }
+  #vwSettings.vws-fullpage .vws-page-main .vws-body {
+    padding: 0 1px 24px !important;
+    overflow-y: auto !important;
+    min-height: 0;
+  }
+  #vwSettings.vws-fullpage #vwSettingsNav > .vws-section,
+  #vwSettings.vws-fullpage #vwSettingsNav > .vws-site-card,
+  #vwSettings.vws-fullpage #vwSettingsNav > .app-sidebar-custom-section,
+  #vwSettings.vws-fullpage #vwSettingsNav > .vwa-setblock {
+    margin-bottom: 9px !important;
+    padding: 10px 12px !important;
+    border-radius: 11px !important;
+  }
+  #vwSettings.vws-fullpage #vwsSecProfile {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #vwSettings.vws-fullpage #vwsSecProfile > .vw-prof-field,
+  #vwSettings.vws-fullpage #vwsSecProfile > .vw-prof-about,
+  #vwSettings.vws-fullpage #vwsSecProfile > .vwa-status,
+  #vwSettings.vws-fullpage #vwsSecProfile > .vwa-setactions {
+    grid-column: 1 / -1 !important;
+  }
+  #vwSettings.vws-fullpage .vwa-profile-edit .vwa-setpic-bn {
+    width: 148px !important;
+    height: 64px !important;
+  }
+  #vwSettings.vws-fullpage #vwsSecProfile .vwa-profile-edit .vwa-picctl,
+  #vwSettings.vws-fullpage #vwsSecProfile .vwa-picctl {
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center;
+  }
+  #vwSettings.vws-fullpage #vwsSecSecurity {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #vwSettings.vws-fullpage .vws-api-list {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #vwSettings.vws-fullpage #vwsSecAppearance .sg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+  }
+  #vwSettings.vws-fullpage #vwsSecAppearance .sg-card {
+    padding: 9px !important;
+  }
+  #vwSettings.vws-fullpage #vwsSecAppearance .sg-card-desc {
+    min-height: 2.7em;
+  }
+  #vwSettings.vws-fullpage .vw-legal-contact-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #vwSettings.vws-fullpage .vw-conn-main {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  #vwSettings.vws-fullpage .vw-conn-actions {
+    width: 100%;
+    justify-content: flex-start;
+    padding-left: 42px;
+  }
+  #vwSettings.vws-fullpage .vw-connect-code {
+    min-width: 150px;
+    max-width: none;
+  }
+  #vwSettings.vws-fullpage #vwsSecStatus .vwa-setrow {
+    flex-wrap: wrap;
+    gap: 8px !important;
+  }
+  #vwSettings.vws-fullpage .vwa-seg,
+  #vwSettings.vws-fullpage .vws-openbeh {
+    flex-wrap: wrap;
+  }
+  #vwSettings.vws-fullpage .vwa-setrow {
+    gap: 10px !important;
+  }
+  #vwSettings.vws-fullpage .vw-link-row {
+    gap: 10px !important;
+  }
+}

@@ -597,8 +597,8 @@
   z-index: 1001; /* above the settings popup */
 }
 .anl-modal {
-  width: min(420px, 100%);
-  max-height: min(70vh, 560px);
+  width: min(380px, 100%);
+  max-height: min(70vh, 520px);
 }
 .anl-logo {
   width: 34px;
@@ -676,9 +676,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 6px 9px 6px 6px;
   margin-bottom: 8px;
-  background: var(--vw-chip-bg, rgba(255, 255, 255, 0.06));
+  background: var(--vw-chip-bg, rgba(255, 255, 255, 0.05));
   border: 1px solid var(--vw-border, rgba(255, 255, 255, 0.09));
   border-radius: 99px;
 }
@@ -702,13 +702,14 @@
 .anilist-badge {
   flex-shrink: 0;
   font-family: "Kanit", sans-serif;
-  font-size: 0.58rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--vw-muted, rgba(255, 255, 255, 0.5));
-  border: 1px solid var(--vw-active-border, rgba(255, 255, 255, 0.2));
-  padding: 1px 7px;
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--vw-text, #eaeaea);
+  background: var(--vw-chip-bg, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--vw-border, rgba(255, 255, 255, 0.1));
+  padding: 3px 8px;
   border-radius: 99px;
 }
 /* ─── Watch party (watchparty.js) ───────────────────────────────────── */

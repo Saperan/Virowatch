@@ -1083,7 +1083,7 @@
       } : null);
     }
 
-    // Your star rating (same KazoQueue 1–10 ⇔ 5-star model).
+    // Your star rating (1–10 scale ⇔ 5-star model).
     if (identity && typeof window.vwlGet === "function" && typeof window.vwlSetRating === "function") {
       dRate.style.display = "";
       var rk = { key: identity.key, cat: identity.cat };

@@ -256,7 +256,7 @@
       });
   }
 
-  // KazoQueue/TMDB deep links point at the Vidnest/IMDB TV version of an
+  // TMDB deep links point at the Vidnest/IMDB TV version of an
   // anime ("?play=VDT_12971&sk=S1" = Dragon Ball Z), which gets hidden from
   // search because its Vidnest stream isn't guaranteed to work. When the
   // title is also in the anikoto catalog, prefer that (MegaPlay) version and

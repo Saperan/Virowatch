@@ -7,19 +7,18 @@
   'use strict';
 
   var STYLES = [
-    { name: 'Auto', description: 'Follows your screen size — desktop or mobile dark.', file: 'auto' },
-    { name: 'Desktop Dark', description: 'Default dark theme for widescreen.', file: 'virostyle.css' },
-    { name: 'Desktop Light', description: 'Blindingly bright desktop theme.', file: 'virostyle-light.css' },
-    { name: 'Mobile Dark', description: 'Mobile version', file: 'virostyle2.css' },
-    { name: 'Mobile Light', description: 'Mobile version²', file: 'virostyle2-light.css' },
-    { name: 'Virowatch+', description: 'Based off the Discord+ theme (suggested that you edit it yourself to add a different image https://github.com/PlusInsta/discord-plus)', file: 'extra_css/discordplus.css' },
-    { name: 'FVUI Dark', description: 'Based off the FVUI theme (https://betterdiscord.app/theme/FVUI)', file: 'extra_css/fvui_dark.css' },
-    { name: 'Lunora', description: 'Based off the Lunora website', file: 'extra_css/lunorastyle.css' },
-    { name: 'System24', description: 'Based off the System24 Discord theme https://github.com/refact0r/system24/blob/main/theme/system24.theme.css "This is what Virowatch should look like." -Saperan', file: 'extra_css/system24.css' },
-    { name: 'Frutiger Aero', description: 'Based off Frutiger Aero Images (one of the first custom CSS created for Virowatch in an idea to add customizability)', file: 'extra_css/virostyle-frutiger-aero.css' },
-    { name: 'Amoled PC', description: 'Extra dark version (theoretically should turn off your amoled screen pixels)', file: 'extra_css/virostyle-amoled.css' },
-    { name: 'Amoled Mobile', description: 'Extra dark version (theoretically should turn off your amoled screen pixels)', file: 'extra_css/virostyle-mobile-amoled.css' },
-    { name: 'Kazoqueue (light)', description: 'KazoQueue-inspired light theme — #f5d299 yellow accents, Manrope + Newsreader fonts', file: 'extra_css/virostyle-kazoqueue-light.css' },
+    { name: 'Auto', description: 'Follows your screen size — desktop or mobile dark.', file: 'auto', colors: ['#232630', '#16181e', '#0c0d10'] },
+    { name: 'Desktop Dark', description: 'Default dark theme for widescreen.', file: 'virostyle.css', colors: ['#2b2e38', '#1b1d23', '#0d0e11'] },
+    { name: 'Desktop Light', description: 'Blindingly bright desktop theme.', file: 'virostyle-light.css', colors: ['#e7e8ec', '#f5f5f8', '#d6d8df'] },
+    { name: 'Mobile Dark', description: 'Compact dark theme for mobile.', file: 'virostyle2.css', colors: ['#252832', '#14161c', '#0a0b0d'] },
+    { name: 'Mobile Light', description: 'Light theme for mobile.', file: 'virostyle2-light.css', colors: ['#eceef2', '#fafafa', '#dde0e6'] },
+    { name: 'Virowatch+', description: 'Based off the Discord+ theme (edit it yourself to add a different background image).', file: 'extra_css/discordplus.css', colors: ['#2c2f3b', '#191c24', '#0c0e13'] },
+    { name: 'FVUI Dark', description: 'Based off the FVUI theme (betterdiscord.app/theme/FVUI).', file: 'extra_css/fvui_dark.css', colors: ['#242a31', '#171b20', '#0d1013'] },
+    { name: 'Lunora', description: 'Based off the Lunora website.', file: 'extra_css/lunorastyle.css', colors: ['#34293b', '#1d1723', '#0f0c13'] },
+    { name: 'System24', description: 'Compact Discord-style dark preset.', file: 'extra_css/system24.css', colors: ['#2e3138', '#1d1f24', '#111214'] },
+    { name: 'Frutiger Aero', description: 'Glossy blue-and-green custom preset.', file: 'extra_css/virostyle-frutiger-aero.css', colors: ['#9ad7f5', '#57b7a5', '#1e6f85'] },
+    { name: 'Amoled PC', description: 'Extra dark widescreen version for OLED screens.', file: 'extra_css/virostyle-amoled.css', colors: ['#1b1b1f', '#0c0c0e', '#000000'] },
+    { name: 'Amoled Mobile', description: 'Extra dark mobile version for OLED screens.', file: 'extra_css/virostyle-mobile-amoled.css', colors: ['#18181b', '#0a0a0c', '#000000'] },
     /* ADD EXTRA CSS FILES HERE */
   ];
 
@@ -110,6 +109,7 @@
       '<div class="sg-card-body">' +
         '<div class="sg-card-name">' + esc(style.name) + '</div>' +
         (style.description ? '<div class="sg-card-desc">' + esc(style.description) + '</div>' : '') +
+        (style.colors ? '<div class="sg-card-bar" style="--c1:' + style.colors[0] + ';--c2:' + style.colors[1] + ';--c3:' + style.colors[2] + '"></div>' : '') +
         '<div class="sg-card-actions">' +
           '<button class="sg-btn sg-btn-apply" type="button">Apply</button>' +
           (style.file !== 'auto'

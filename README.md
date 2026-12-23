@@ -7,7 +7,7 @@ Virowatch is a lightweight browser front end for browsing and watching anime, mo
 - Unified search and home rows for anime, movies, TV shows and live events
 - Viro account sign-in with profile picture, banner and bio
 - Friends, user search and end-to-end encrypted direct messages on the Viro chat system
-- Local watchlist plus optional AniList and KazoQueue sync
+- Local watchlist plus optional two-way AniList sync
 - Custom player UI, subtitles, watch party and history
 - Desktop and TV layouts
 
@@ -26,4 +26,4 @@ Viro account and chat requests go to `https://virobox.cc/api` in production, or 
 ## Notes
 
 - No content is hosted in this repository; media comes from third-party sources.
-- AniList and KazoQueue sync are optional and only run after you connect an account.
+- AniList sync is optional and only runs after you connect an account.
