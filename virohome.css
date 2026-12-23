@@ -812,17 +812,16 @@ html[data-vw-theme*="light"] .hero-art::before {
     gap: 14px;
     animation: vw-rise 0.6s var(--vw-ease) both;
 }
-/* Home live strip sits inside the hero: extend the hero on desktop too so
-   the strip never covers the Newest added kicker or title. */
+/* Home live strip sits inside the hero: clear the strip without leaving a
+   large empty band below the actions. Height still auto-grows if a title wraps. */
 #hero.has-live-strip .hero {
     height: auto;
-    min-height: 484px;
+    min-height: 420px;
 }
 #hero.has-live-strip .hero-content {
     height: auto;
-    min-height: 484px;
-    justify-content: flex-start;
-    padding: 92px 48px 48px;
+    min-height: 420px;
+    padding: 92px 48px 32px;
 }
 .hero-kicker {
     font-size: 11px;
@@ -2469,10 +2468,10 @@ html[data-vw-theme*="light"] .hero-art::before {
     }
     #hero.has-live-strip .hero,
     #hero.has-live-strip .hero-content {
-        min-height: 430px;
+        min-height: 340px;
     }
     #hero.has-live-strip .hero-content {
-        padding: 92px 48px 40px;
+        padding: 88px 48px 28px;
     }
     .hero-title {
         font-size: 38px;
