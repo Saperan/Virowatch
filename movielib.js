@@ -1003,7 +1003,7 @@
           return;
         }
       }
-      STATE.cached = false;
+      if (reset) STATE.cached = false;
       renderNotice();
       STATE.error = true;
       renderBrowseError();
