@@ -771,22 +771,29 @@
 
   async function resolvePptv(entry) {
     const base = await backendBase();
-    let headers = {};
-    try { headers = (await Promise.resolve(window.viroApiHeaders ? window.viroApiHeaders() : {})) || {}; }
-    catch (_) {}
     const query = entry.embedUrl
       ? 'embed=' + encodeURIComponent(entry.embedUrl)
       : 'slug=' + encodeURIComponent(entry.slug || '');
     const url = base + '/pptv/hls?' + query;
-    try {
-      const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), 45000);
-      const r = await fetch(url, { headers, signal: ctrl.signal, cache: 'no-store' });
-      clearTimeout(tid);
-      if (!r.ok) return null;
-      const text = await r.text();
-      return text.indexOf('#EXTM3U') !== -1 ? url : null;
-    } catch (_) { return null; }
+    for (let attempt = 0; attempt < 2; attempt++) {
+      let headers = {};
+      try { headers = (await Promise.resolve(window.viroApiHeaders ? window.viroApiHeaders() : {})) || {}; }
+      catch (_) {}
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 45000);
+        const r = await fetch(url, { headers, signal: ctrl.signal, cache: 'no-store' });
+        clearTimeout(tid);
+        if (r.status === 401 && attempt === 0) {
+          try { if (window.viroClearApiToken) window.viroClearApiToken(); } catch (_) {}
+          continue;
+        }
+        if (!r.ok) return null;
+        const text = await r.text();
+        return text.indexOf('#EXTM3U') !== -1 ? url : null;
+      } catch (_) { return null; }
+    }
+    return null;
   }
 
   function hlsErrorText(d) {

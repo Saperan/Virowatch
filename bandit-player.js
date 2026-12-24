@@ -714,6 +714,35 @@
     try { localStorage.removeItem(STREAM_CACHE_PREFIX + streamKey(ctx)); } catch (_) {}
   }
   var hlsAuthHeaders = {};
+  var streamPauseUntil = 0;
+  function fetchStreamsResponse(url, signal, attempt) {
+    return Promise.resolve(window.viroApiHeaders ? window.viroApiHeaders() : {})
+      .catch(function () { return {}; })
+      .then(function (headers) {
+        hlsAuthHeaders = headers || {};
+        return fetch(url, {
+          headers: headers || {},
+          signal: signal,
+          mode: 'cors',
+          cache: 'no-store',
+        });
+      })
+      .then(function (r) {
+        if (attempt >= 1) return r;
+        if (r.status === 401 && window.viroClearApiToken) {
+          try { window.viroClearApiToken(); } catch (_) {}
+          return fetchStreamsResponse(url, signal, 1);
+        }
+        if (r.status === 429) {
+          var ra = parseInt(r.headers && r.headers.get && r.headers.get('Retry-After'), 10);
+          var wait = Math.min(5, Math.max(1, ra || 2));
+          streamPauseUntil = Math.max(streamPauseUntil, Date.now() + wait * 1000);
+          return new Promise(function (res) { setTimeout(res, wait * 1000); })
+            .then(function () { return fetchStreamsResponse(url, signal, 1); });
+        }
+        return r;
+      });
+  }
   function fetchStreamsRaw(ctx, force) {
     var key = streamKey(ctx);
     var cached = force ? null : streamCacheGet(ctx);
@@ -724,59 +753,57 @@
     }
     if (!force && streamInflight[key]) return streamInflight[key];
     var p = banditBase().then(function (base) {
-      return Promise.resolve(window.viroApiHeaders ? window.viroApiHeaders() : {}).catch(function () { return {}; })
-        .then(function (headers) {
-          hlsAuthHeaders = headers || {};
-          var qs = new URLSearchParams({ tmdb: String(ctx.tmdbId) });
-          if (ctx.kind === 'tv') {
-            qs.set('season', String(ctx.season));
-            qs.set('episode', String(ctx.episode));
+      var qs = new URLSearchParams({ tmdb: String(ctx.tmdbId) });
+      if (ctx.kind === 'tv') {
+        qs.set('season', String(ctx.season));
+        qs.set('episode', String(ctx.episode));
+      }
+      if (force) {
+        // Ask vwsearch for the full both-provider merge and bypass the
+        // ViroBox ext_api cache with a changing query key.
+        qs.set('full', '1');
+        qs.set('_', String(Date.now()));
+      }
+      var url = base + '/library/streams?' + qs.toString();
+      var wait = streamPauseUntil - Date.now();
+      return (wait > 0
+        ? new Promise(function (res) { setTimeout(res, Math.min(wait, 5000)); })
+        : Promise.resolve()
+      ).then(function () {
+        var ctrl = new AbortController();
+        var tid = setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 95000);
+        return fetchStreamsResponse(url, ctrl.signal, 0).then(function (r) {
+          if (r.status === 404) {
+            var e = new Error('no sources');
+            e.noSources = true;
+            throw e;
           }
-          if (force) {
-            // Ask vwsearch for the full both-provider merge and bypass the
-            // ViroBox ext_api cache with a changing query key.
-            qs.set('full', '1');
-            qs.set('_', String(Date.now()));
+          if (!r.ok) throw new Error('streams ' + r.status);
+          return r.json();
+        }).then(function (d) {
+          var list = d && Array.isArray(d.streams) ? d.streams.map(function (s) {
+            if (!s) return null;
+            if (!s.source) s.source = (d && d.server) || '';
+            if (s.available === false) { s._unavailable = true; return s; }
+            if (!s.url && s.proxyPath) { s.url = base + s.proxyPath; s._proxy = true; }
+            if (s.url) s.available = true;
+            return s;
+          }).filter(function (s) { return s && (s.available === false || s.url); }) : [];
+          if (!list.some(function (s) { return s && s.available !== false && s.url; })) {
+            var e = new Error('no sources');
+            e.noSources = true;
+            throw e;
           }
-          var ctrl = new AbortController();
-          var tid = setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 95000);
-          return fetch(base + '/library/streams?' + qs.toString(), {
-            headers: headers || {},
-            signal: ctrl.signal,
-            mode: 'cors',
-            cache: 'no-store',
-          }).then(function (r) {
-            if (r.status === 404) {
-              var e = new Error('no sources');
-              e.noSources = true;
-              throw e;
-            }
-            if (!r.ok) throw new Error('streams ' + r.status);
-            return r.json();
-          }).then(function (d) {
-            var list = d && Array.isArray(d.streams) ? d.streams.map(function (s) {
-              if (!s) return null;
-              if (!s.source) s.source = (d && d.server) || '';
-              if (s.available === false) { s._unavailable = true; return s; }
-              if (!s.url && s.proxyPath) { s.url = base + s.proxyPath; s._proxy = true; }
-              if (s.url) s.available = true;
-              return s;
-            }).filter(function (s) { return s && (s.available === false || s.url); }) : [];
-            if (!list.some(function (s) { return s && s.available !== false && s.url; })) {
-              var e = new Error('no sources');
-              e.noSources = true;
-              throw e;
-            }
-            var respAt = Number(d && d.at) || 0;
-            list._at = respAt || Date.now();
-            list._stale = list.some(function (s) { return s && s.available === false; }) &&
-              (!respAt || Date.now() - respAt > 60000);
-            streamCachePut(ctx, list);
-            return list;
-          }).finally(function () {
-            clearTimeout(tid);
-          });
+          var respAt = Number(d && d.at) || 0;
+          list._at = respAt || Date.now();
+          list._stale = list.some(function (s) { return s && s.available === false; }) &&
+            (!respAt || Date.now() - respAt > 60000);
+          streamCachePut(ctx, list);
+          return list;
+        }).finally(function () {
+          clearTimeout(tid);
         });
+      });
     });
     streamInflight[key] = p;
     p.then(function () { delete streamInflight[key]; }, function () { delete streamInflight[key]; });
@@ -789,13 +816,23 @@
   }
   // Warm a movie/TV stream from card hover/focus or the watchlist idle pass.
   // Shares the in-flight request with the real click and persists the result
-  // for 8 min so repeat clicks are instant.
+  // for 8 min so repeat clicks are instant. Coalesce fast hover sweeps into
+  // one trailing request so crossing a row cannot fire a dozen lookups at once.
+  var prefetchTimer = 0, prefetchNext = null;
   window.vwPrefetchStreams = function (input) {
     var ctx = normalize(input);
     if (!ctx) return;
-    if (streamCacheGet(ctx)) return;
-    try { loadHls(); } catch (_) {}
-    fetchStreamsRaw(ctx).catch(function () {});
+    if (Date.now() < streamPauseUntil || streamCacheGet(ctx)) return;
+    prefetchNext = ctx;
+    if (prefetchTimer) return;
+    prefetchTimer = setTimeout(function () {
+      prefetchTimer = 0;
+      var next = prefetchNext;
+      prefetchNext = null;
+      if (!next || Date.now() < streamPauseUntil || streamCacheGet(next)) return;
+      try { loadHls(); } catch (_) {}
+      fetchStreamsRaw(next).catch(function () {});
+    }, 220);
   };
 
   // Quality labels like "4K" do not parseInt; treat them as the best tier so
@@ -1499,9 +1536,16 @@
               if (!/\/api\/vw\//.test(url || '')) return;
               var applyAuth = function () {
                 if (xhr.readyState < 1) return; // must run after open()
-                for (var k in hlsAuthHeaders) {
-                  if (hlsAuthHeaders[k]) {
-                    try { xhr.setRequestHeader(k, hlsAuthHeaders[k]); } catch (_) {}
+                var auth = hlsAuthHeaders;
+                try {
+                  var tok = JSON.parse(sessionStorage.getItem('vw_api_token') || 'null');
+                  if (tok && tok.token && tok.exp > Date.now() + 60000) {
+                    auth = { Authorization: 'VWToken ' + tok.token };
+                  }
+                } catch (_) {}
+                for (var k in auth) {
+                  if (auth[k]) {
+                    try { xhr.setRequestHeader(k, auth[k]); } catch (_) {}
                   }
                 }
               };

@@ -244,10 +244,13 @@
       }
       var cond = {};
       if (SNAP.etag) cond["If-None-Match"] = SNAP.etag;
-      var fetchSnap = async function (url, hdrs) {
+      var fetchSnap = async function (url, hdrs, useAuth) {
         var ctrl = new AbortController();
         var timer = setTimeout(function () { ctrl.abort(); }, 12000);
         try {
+          if (useAuth && window.viroApiFetch) {
+            return await window.viroApiFetch(url, { headers: hdrs || {}, cache: "no-store", signal: ctrl.signal });
+          }
           return await fetch(url, { headers: hdrs, cache: "no-store", signal: ctrl.signal });
         } catch (_) {
           return null;
@@ -260,16 +263,10 @@
       // or a miss/error so existing deployments keep working.
       var r = await fetchSnap(base + "/public/anime-snapshot.jpg", cond);
       if (!r || (r.status !== 304 && !r.ok)) {
-        var headers = {};
-        Object.keys(cond).forEach(function (k) { headers[k] = cond[k]; });
-        try {
-          var auth = window.viroApiHeaders ? await window.viroApiHeaders() : {};
-          Object.keys(auth || {}).forEach(function (k) { headers[k] = auth[k]; });
-        } catch (_) {}
-        r = await fetchSnap(base + "/library/anime?view=all", headers);
+        r = await fetchSnap(base + "/library/anime?view=all", cond, true);
       } else if (r.status === 304 && !SNAP.items.length) {
         // Stale/empty body cache: fetch the full payload from the origin.
-        r = await fetchSnap(base + "/library/anime?view=all", {});
+        r = await fetchSnap(base + "/library/anime?view=all", null, true);
       }
       if (r && r.status === 304 && SNAP.items.length) {
         finishLoad();

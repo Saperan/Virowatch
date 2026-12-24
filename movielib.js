@@ -40,7 +40,7 @@
   var PAGE_PER = 20;
   var RAIL_PER = 30;
   var RAIL_GAP = 12;
-  var CAT_CONCURRENCY = 4;
+  var CAT_CONCURRENCY = 8;
 
   var STATE = {
     type: "movies",

@@ -67,10 +67,12 @@
     var data = null;
     try {
       var base = await endpoint();
-      var hdr = window.viroApiHeaders ? await window.viroApiHeaders() : {};
+      var url = base + "/search?q=" + encodeURIComponent(q);
       var ctrl = new AbortController();
       var timer = setTimeout(function () { ctrl.abort(); }, TIMEOUT);
-      var r = await fetch(base + "/search?q=" + encodeURIComponent(q), { signal: ctrl.signal, headers: hdr });
+      var r = window.viroApiFetch
+        ? await window.viroApiFetch(url, { signal: ctrl.signal })
+        : await fetch(url, { signal: ctrl.signal, headers: window.viroApiHeaders ? await window.viroApiHeaders() : {} });
       clearTimeout(timer);
       if (r.ok) data = await r.json();
     } catch (_) {}

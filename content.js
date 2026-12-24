@@ -64,7 +64,7 @@
   var TOKEN_KEY = "vw_api_token";
   // Account-bound auth: flip once Worker 2's CORS/proxy probe is green.
   var ACCOUNT_UPGRADE = false;
-  var pendingToken = null, pendingBase = "";
+  var pendingToken = null, pendingBase = "", tokenRefreshTimer = 0;
   function appKey() {
     var s = "";
     for (var i = 0; i < KEY_CODES.length; i++) s += String.fromCharCode(KEY_CODES[i] ^ KEY_XOR);
@@ -82,10 +82,29 @@
     } catch (_) {}
     return "";
   }
-  async function mintToken(base) {
-    var hit = cachedToken(base);
-    if (hit) return hit;
-    var ch = await (await fetch(base + "/challenge?app=virowatch", { cache: "no-store" })).json();
+  function clearCachedToken(base) {
+    clearTimeout(tokenRefreshTimer);
+    tokenRefreshTimer = 0;
+    try {
+      var v = JSON.parse(sessionStorage.getItem(TOKEN_KEY) || "null");
+      if (!base || !v || v.base === base) sessionStorage.removeItem(TOKEN_KEY);
+    } catch (_) {
+      try { sessionStorage.removeItem(TOKEN_KEY); } catch (_) {}
+    }
+  }
+  async function mintTokenOnce(base) {
+    var cr = await fetch(base + "/challenge?app=virowatch", { cache: "no-store" });
+    if (!cr.ok) {
+      var ce = new Error("challenge " + cr.status);
+      ce.status = cr.status;
+      throw ce;
+    }
+    var ch = await cr.json();
+    if (!ch || !ch.nonce || ch.ts == null) {
+      var ie = new Error("challenge invalid");
+      ie.retry = true;
+      throw ie;
+    }
     var enc = new TextEncoder();
     var k = await crypto.subtle.importKey("raw", enc.encode(appKey()),
       { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -96,16 +115,64 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ app: "virowatch", nonce: ch.nonce, ts: ch.ts, mac: mac }),
     });
-    if (!r.ok) throw new Error("token " + r.status);
+    if (!r.ok) {
+      var te = new Error("token " + r.status);
+      te.status = r.status;
+      throw te;
+    }
     var data = await r.json();
+    if (!data || !data.token) throw new Error("token missing");
+    var expiresIn = Number(data.expiresIn) || 1800;
     try {
       sessionStorage.setItem(TOKEN_KEY, JSON.stringify({
         base: base, token: data.token,
-        exp: Date.now() + (data.expiresIn || 1800) * 1000,
+        exp: Date.now() + expiresIn * 1000,
       }));
     } catch (_) {}
+    // Keep sessionStorage fresh ahead of expiry: HLS xhrSetup reads the token
+    // synchronously, so long playback must not be left holding an expired one.
+    clearTimeout(tokenRefreshTimer);
+    tokenRefreshTimer = setTimeout(function () {
+      clearCachedToken(base);
+      pendingToken = null;
+      window.viroApiHeaders().catch(function () {});
+    }, Math.max(60000, (expiresIn - 120) * 1000));
     return data.token;
   }
+  async function mintToken(base) {
+    var hit = cachedToken(base);
+    if (hit) return hit;
+    try {
+      return await mintTokenOnce(base);
+    } catch (e) {
+      // A used/expired challenge nonce (or a dropped token reply) 401s once;
+      // retry with a fresh challenge instead of leaving the page unauthenticated.
+      if (e && (e.retry || e.status === 401)) {
+        clearCachedToken(base);
+        return await mintTokenOnce(base);
+      }
+      throw e;
+    }
+  }
+  window.viroClearApiToken = function (base) {
+    clearCachedToken(base || "");
+    pendingToken = null;
+  };
+  // Fetch a guarded /api/vw URL, attaching the app token and retrying once
+  // with a fresh token if the server rejects it with 401.
+  window.viroApiFetch = async function (url, opts) {
+    opts = opts || {};
+    for (var attempt = 0; attempt < 2; attempt++) {
+      var auth = window.viroApiHeaders ? await window.viroApiHeaders() : {};
+      var headers = Object.assign({}, opts.headers || {}, auth || {});
+      var r = await fetch(url, Object.assign({}, opts, { headers: headers }));
+      if (r.status === 401 && attempt === 0) {
+        window.viroClearApiToken();
+        continue;
+      }
+      return r;
+    }
+  };
   window.viroApiHeaders = function () {
     if (ACCOUNT_UPGRADE) {
       try {
@@ -1734,8 +1801,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       try {
         const base = await window.viroBackendBase();
         const fetchMixed = async () => {
-          const hdr = window.viroApiHeaders ? await window.viroApiHeaders() : {};
-          const mr = await fetch(base + "/search?newest=1", { headers: hdr || {}, cache: "no-store" });
+          const mr = await window.viroApiFetch(base + "/search?newest=1", { cache: "no-store" });
           if (!mr.ok) return [];
           const md = await mr.json();
           return ((md && md.items) || []).map((it) => {
@@ -1768,8 +1834,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             try { r = await fetch(base + "/public/anime-snapshot.jpg", { cache: "no-store" }); } catch (_) {}
           }
           if (!r || !r.ok) {
-            const hdr = window.viroApiHeaders ? await window.viroApiHeaders() : {};
-            r = await fetch(base + "/library/anime?view=all", { headers: hdr });
+            r = await window.viroApiFetch(base + "/library/anime?view=all");
           }
           if (!r || !r.ok) return [];
           const data = await r.json();

@@ -200,11 +200,13 @@
     q = trim(q);
     if (q.length < 2) return;
     endpoint().then(function (base) {
-      return Promise.resolve(window.viroApiHeaders ? window.viroApiHeaders() : {}).then(function (hdr) {
-        fetch(base + "/search?track=" + encodeURIComponent(q) + "&_=" + Date.now(), {
-          headers: hdr || {}, cache: "no-store", keepalive: true,
-        }).catch(function () {});
-      });
+      var url = base + "/search?track=" + encodeURIComponent(q) + "&_=" + Date.now();
+      var p = window.viroApiFetch
+        ? window.viroApiFetch(url, { cache: "no-store", keepalive: true })
+        : Promise.resolve(window.viroApiHeaders ? window.viroApiHeaders() : {}).then(function (hdr) {
+            return fetch(url, { headers: hdr || {}, cache: "no-store", keepalive: true });
+          });
+      return p.catch(function () {});
     }).catch(function () {});
   }
   function refreshPopular(force) {
@@ -214,13 +216,15 @@
       if (!force && cached.t && Date.now() - cached.t < POPULAR_TTL) return;
     }
     endpoint().then(function (base) {
-      return Promise.resolve(window.viroApiHeaders ? window.viroApiHeaders() : {}).then(function (hdr) {
-        var ctrl = new AbortController();
-        var tid = setTimeout(function () { ctrl.abort(); }, 5000);
-        return fetch(base + "/search?popular=1", {
-          headers: hdr || {}, cache: "no-store", signal: ctrl.signal,
-        }).finally(function () { clearTimeout(tid); });
-      });
+      var url = base + "/search?popular=1";
+      var ctrl = new AbortController();
+      var tid = setTimeout(function () { ctrl.abort(); }, 5000);
+      var p = window.viroApiFetch
+        ? window.viroApiFetch(url, { cache: "no-store", signal: ctrl.signal })
+        : Promise.resolve(window.viroApiHeaders ? window.viroApiHeaders() : {}).then(function (hdr) {
+            return fetch(url, { headers: hdr || {}, cache: "no-store", signal: ctrl.signal });
+          });
+      return p.finally(function () { clearTimeout(tid); });
     }).then(function (r) { return r && r.ok ? r.json() : null; }).then(function (d) {
       var arr = ((d && d.items) || []).map(function (x) {
         return typeof x === "string" ? x : (x && x.q) || "";
@@ -328,11 +332,12 @@
     if (hit && Date.now() - hit.ts < 10 * 60 * 1000) return hit.results;
     var base = await endpoint();
     var url = base + "/search?q=" + encodeURIComponent(q);
-    var hdr = window.viroApiHeaders ? await window.viroApiHeaders() : {};
     var ctrl = new AbortController();
     var timer = setTimeout(function () { ctrl.abort(); }, timeout || 8000);
     try {
-      var r = await fetch(url, { signal: ctrl.signal, headers: hdr });
+      var r = window.viroApiFetch
+        ? await window.viroApiFetch(url, { signal: ctrl.signal })
+        : await fetch(url, { signal: ctrl.signal, headers: window.viroApiHeaders ? await window.viroApiHeaders() : {} });
       if (!r.ok) return null;
       var data = await r.json();
       if (!data || !Array.isArray(data.results)) return null;
@@ -355,11 +360,12 @@
     if (hit && Date.now() - hit.ts < 10 * 60 * 1000) return hit.results;
     var base = await endpoint();
     var url = base + "/search?genre=" + encodeURIComponent(name);
-    var hdr = window.viroApiHeaders ? await window.viroApiHeaders() : {};
     var ctrl = new AbortController();
     var timer = setTimeout(function () { ctrl.abort(); }, timeout || 8000);
     try {
-      var r = await fetch(url, { signal: ctrl.signal, headers: hdr });
+      var r = window.viroApiFetch
+        ? await window.viroApiFetch(url, { signal: ctrl.signal })
+        : await fetch(url, { signal: ctrl.signal, headers: window.viroApiHeaders ? await window.viroApiHeaders() : {} });
       if (!r.ok) return null;
       var data = await r.json();
       var raw = data && (Array.isArray(data.results) ? data.results : data.items);
