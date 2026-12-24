@@ -1013,8 +1013,8 @@
   function observeMovieList() {
     observeContainer(document.getElementById('movieList'));
     // These grids are built a moment after load (Anikoto's own catalog
-    // index, Vidnest's TMDB-backed sections) — wait for each to appear.
-    ['anikoto-grid', 'vidnest-movies-grid', 'vidnest-shows-grid'].forEach(function (id) {
+    // index) - wait for each to appear.
+    ['anikoto-grid'].forEach(function (id) {
       var tries = 0;
       (function waitGrid() {
         var g = document.getElementById(id);

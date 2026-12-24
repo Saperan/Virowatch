@@ -60,6 +60,8 @@
     catLoading: {},
     catGen: 0,
     error: false,
+    cached: false,
+    forceUntil: 0,
     ready: false
   };
   var USED_ART = Object.create(null);
@@ -153,7 +155,7 @@
   async function libPage(page, sort, genres, per) {
     if (typeof window.viroLibrary !== "function") return null;
     try {
-      return await window.viroLibrary(kind(), page, per, sort, genres || "");
+      return await window.viroLibrary(kind(), page, per, sort, genres || "", Date.now() < STATE.forceUntil);
     } catch (_) { return null; }
   }
   async function libPageRetry(page, sort, genres, per) {
@@ -192,6 +194,10 @@
             '<button type="button" class="al-view-btn" id="mlListBtn" aria-label="List view"></button>' +
           '</div>' +
         '</div>' +
+      '</div>' +
+      '<div class="ml-notice" id="mlNotice" hidden>' +
+        '<span id="mlNoticeText">Library server is slow &mdash; showing a saved copy.</span>' +
+        '<button type="button" class="ml-notice-btn" id="mlNoticeRefresh">Refresh</button>' +
       '</div>' +
       '<div class="al-pills" id="mlPills"></div>' +
       '<section class="al-section">' +
@@ -239,24 +245,8 @@
     $("mlCatArrow").addEventListener("click", function () {
       $("mlCats").scrollBy({ left: 420, behavior: "smooth" });
     });
-    $("mlRetry").addEventListener("click", function () {
-      STATE.cats[STATE.type] = null;
-      STATE.catLoading[STATE.type] = false;
-      STATE.gen++;
-      STATE.railGen++;
-      STATE.items = [];
-      STATE.page = 0;
-      STATE.total = 0;
-      STATE.hasNext = false;
-      STATE.error = false;
-      renderChrome();
-      renderBrowseLoading();
-      renderRailsLoading();
-      renderCats();
-      loadBrowse(true);
-      loadRails();
-      loadCats(true);
-    });
+    $("mlRetry").addEventListener("click", function () { reloadFromNetwork(); });
+    $("mlNoticeRefresh").addEventListener("click", function () { reloadFromNetwork(); });
     return page;
   }
 
@@ -315,6 +305,11 @@
     renderSortMenu();
     renderPills();
     renderViewButtons();
+    renderNotice();
+  }
+  function renderNotice() {
+    var n = $("mlNotice");
+    if (n) n.hidden = !STATE.cached;
   }
   function sortLabel(key) {
     var row = SORTS.filter(function (s) { return s[0] === key; })[0];
@@ -382,6 +377,7 @@
     STATE.genres = [];
     STATE.railCounts = {};
     STATE.railData = {};
+    STATE.cached = false;
     STATE.gen++;
     STATE.railGen++;
     STATE.items = [];
@@ -406,13 +402,37 @@
     STATE.hasNext = false;
     STATE.loading = false;
     STATE.error = false;
+    STATE.cached = false;
     STATE.railData = {};
     STATE.railCounts = {};
     renderPills();
+    renderNotice();
     renderBrowseLoading();
     renderRailsLoading();
     loadBrowse(true);
     loadRails();
+  }
+  function reloadFromNetwork() {
+    STATE.forceUntil = Date.now() + 2500;
+    STATE.cats[STATE.type] = null;
+    STATE.catLoading[STATE.type] = false;
+    STATE.gen++;
+    STATE.railGen++;
+    STATE.items = [];
+    STATE.page = 0;
+    STATE.total = 0;
+    STATE.hasNext = false;
+    STATE.loading = false;
+    STATE.error = false;
+    STATE.railData = {};
+    STATE.railCounts = {};
+    renderChrome();
+    renderBrowseLoading();
+    renderRailsLoading();
+    renderCats();
+    loadBrowse(true);
+    loadRails();
+    loadCats(true);
   }
 
   // ── category tiles ─────────────────────────────────────────────────
@@ -616,6 +636,10 @@
       return libPageRetry(1, def.key, genres, RAIL_PER);
     }));
     if (my !== STATE.railGen) return;
+    if (results.some(function (r) { return r && r._stale; })) {
+      STATE.cached = true;
+      renderNotice();
+    }
     STATE.railData = {};
     RAILS.forEach(function (def, i) {
       STATE.railData[def.key] = normaliseList(results[i] && results[i].items);
@@ -900,6 +924,52 @@
     var sentinel = $("mlSentinel");
     if (sentinel) sentinel.hidden = true;
   }
+  // Last-resort local copy when the phone server never answered and no page
+  // cache exists yet: reuse the recommendation pool the library already saved.
+  function localPoolFallback() {
+    try {
+      var o = JSON.parse(localStorage.getItem("vw_recs_pool_v3") || "null");
+      var p = o && o.p;
+      if (!p) return [];
+      var isTv = STATE.type === "shows";
+      var rawList = Array.isArray(p[isTv ? "shows" : "movies"]) ? p[isTv ? "shows" : "movies"] : [];
+      var want = STATE.genres.map(function (g) { return String(g || "").toLowerCase(); });
+      var seen = Object.create(null);
+      var items = [];
+      rawList.forEach(function (raw) {
+        if (!raw || !raw.title) return;
+        if (want.length) {
+          var gs = (Array.isArray(raw.genres) ? raw.genres : []).map(function (g) { return String(g || "").toLowerCase(); });
+          for (var i = 0; i < want.length; i++) if (gs.indexOf(want[i]) < 0) return;
+        }
+        var id = raw.id;
+        if (id == null) {
+          var m = /^VD[MT]_(\d+)$/.exec(String(raw.key || ""));
+          id = m ? Number(m[1]) : null;
+        }
+        var it = normalise({
+          t: isTv ? "tv" : "movie",
+          key: raw.key,
+          id: id,
+          title: raw.title,
+          img: raw.img || raw.image || "",
+          back: raw.banner || raw.back || "",
+          year: raw.year || null,
+          rating: raw.rating || 0,
+          genres: Array.isArray(raw.genres) ? raw.genres : []
+        });
+        if (!it || seen[it.key]) return;
+        seen[it.key] = 1;
+        items.push(it);
+      });
+      if (STATE.sort === "top") {
+        items.sort(function (a, b) { return (b.rating || 0) - (a.rating || 0); });
+      } else if (STATE.sort === "newest" || STATE.sort === "upcoming") {
+        items.sort(function (a, b) { return String(b.year || "").localeCompare(String(a.year || "")); });
+      }
+      return items.slice(0, 60);
+    } catch (_) { return []; }
+  }
   async function loadBrowse(reset) {
     if (STATE.loading) return;
     if (reset) {
@@ -918,11 +988,30 @@
     if (my !== STATE.gen) return;
     STATE.loading = false;
     if (!res) {
+      if (reset && next === 1) {
+        var local = localPoolFallback();
+        if (local.length) {
+          STATE.items = local;
+          STATE.page = 1;
+          STATE.total = local.length;
+          STATE.hasNext = false;
+          STATE.error = false;
+          STATE.cached = true;
+          renderNotice();
+          renderBrowse();
+          updateBrowseMeta();
+          return;
+        }
+      }
+      STATE.cached = false;
+      renderNotice();
       STATE.error = true;
       renderBrowseError();
       updateBrowseMeta();
       return;
     }
+    STATE.cached = !!res._stale;
+    renderNotice();
     var fresh = normaliseList(res.items);
     var seen = Object.create(null);
     STATE.items.forEach(function (it) { seen[it.key] = 1; });
@@ -1006,6 +1095,7 @@
       total: STATE.total,
       hasNext: STATE.hasNext,
       error: STATE.error,
+      cached: !!STATE.cached,
       cards: document.querySelectorAll("#mlGrid .ml-card, #mlGrid .ml-row").length,
       categories: (STATE.cats[STATE.type] || []).length,
       rails: document.querySelectorAll("#mlRails .ml-rail").length

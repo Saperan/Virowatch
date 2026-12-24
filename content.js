@@ -674,15 +674,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       Object.entries(mediaData.shows || {}).forEach(([key, info]) => {
         if (key.indexOf("VDT_") === 0) rows.push({ key, info, catKey: "shows" });
       });
-      // Trending TV rows (vidnest-loader.js): lightweight, fetched separately
-      // from mediaData so they stay out of search/watchlist duplicates.
-      const seen = new Set(
-        rows.filter((r) => !(r.info && r.info._hidden)).map((r) => r.key),
-      );
-      (window.vidnestTvBrowse || []).forEach((b) => {
-        if (b && b.key && !seen.has(b.key))
-          rows.push({ key: b.key, info: b, catKey: "shows" });
-      });
     } else if (category === "shows") {
       Object.entries(mediaData.shows || {}).forEach(([key, info]) => {
         if (LIVE_ONLY_KEYS.includes(key))
@@ -1011,10 +1002,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     movieList.appendChild(page);
   }
 
+  // The legacy Vidnest TMDB browse grids are retired; remove any nodes left by
+  // an old cached loader so they never appear under the new library page.
+  function dropLegacyVidnest() {
+    ["vidnest-movies-sep", "vidnest-movies-section", "vidnest-shows-sep", "vidnest-shows-section"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+  }
+
   // Render list for a specific category (Menu clicks)
   function renderList(category) {
     cat = category;
     window._vwlCurrentCat = category;
+    dropLegacyVidnest();
     if (window.animelibHide) window.animelibHide();
     if (window.movielibHide) window.movielibHide();
     movieList.innerHTML = "";
@@ -1080,33 +1081,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (heroSection) heroSection.style.display = "none";
     if (categoryContainer) categoryContainer.style.display = "none";
     if (movieListWrapper) movieListWrapper.style.display = "block";
-    if (category === "shows") {
-      // Live is live-only on every page. Hide any retired Vidnest TV strip
-      // left by a stale cached loader; setTimeout runs after its observers.
-      const hideRetiredTv = () => {
-        ["vidnest-shows-sep", "vidnest-shows-section"].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) el.style.display = "none";
-        });
-      };
-      hideRetiredTv();
-      setTimeout(hideRetiredTv, 0);
-    }
     if (window.setRailActive) window.setRailActive(category);
-    if (category === "movies") window.vidnestPrimeTvBrowse?.();
     // Loader sections watch this instead of the removed category nav bar.
     window.dispatchEvent(new CustomEvent("vwcattab", { detail: category }));
 
     const clContainer = document.getElementById("changelog-container");
     if (clContainer) clContainer.style.marginTop = "20px";
   }
-
-  // Trending-TV browse rows arrive after the tab paints; repaint Movies.
-  window.vwRefreshBrowse = () => {
-    if (cat !== "movies" || movieListWrapper?.style.display === "none") return;
-    if (document.getElementById("searchInput")?.value.trim()) return;
-    renderList("movies");
-  };
 
   // Last-watched spot for a title, from the continue-watching store that
   // saveState keeps fresh. Live entries are skipped.
