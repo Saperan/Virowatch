@@ -17,11 +17,23 @@
   var inflight = new Map(); // same key -> in-flight network promise
 
   // Saved pages give the new library UI something to show while the phone
-  // tunnel is slow or down, instead of dropping to an error / legacy grid.
-  var PERSIST_PREFIX = "vw_lib_v1_";
-  var PERSIST_INDEX = "vw_lib_v1_index";
+  // tunnel is slow or down. Stored in IndexedDB: localStorage's 5 MB quota is
+  // shared with playback state and watchlist data, which must never be evicted.
+  var DB_NAME = "vw-library-cache";
+  var DB_STORE = "pages";
   var PERSIST_TTL = 7 * 24 * 60 * 60 * 1000;
-  var PERSIST_MAX = 100;
+  var dbPromise = null, dbPutTick = 0;
+
+  // Older builds kept saved pages in localStorage; free those keys at boot so
+  // lastState / vw_continue writes cannot hit QuotaExceededError.
+  try {
+    var oldKeys = [];
+    for (var ki = 0; ki < localStorage.length; ki++) {
+      var lk = localStorage.key(ki);
+      if (lk && lk.indexOf("vw_lib_v1_") === 0) oldKeys.push(lk);
+    }
+    oldKeys.forEach(function (k) { localStorage.removeItem(k); });
+  } catch (_) {}
 
   // The ViroBox gateway rate-limits per IP; a Movies open asks for rails + 19
   // category tiles at once. Pace requests and queue them instead of bursting.
@@ -88,46 +100,62 @@
     }
   }
 
+  function idbOpen() {
+    if (dbPromise) return dbPromise;
+    if (!window.indexedDB) return Promise.resolve(null);
+    dbPromise = new Promise(function (resolve) {
+      var req;
+      try { req = indexedDB.open(DB_NAME, 1); } catch (_) { return resolve(null); }
+      req.onupgradeneeded = function () {
+        if (!req.result.objectStoreNames.contains(DB_STORE)) req.result.createObjectStore(DB_STORE);
+      };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { resolve(null); };
+      req.onblocked = function () { resolve(null); };
+    });
+    return dbPromise;
+  }
   function persistRead(ck) {
-    try {
-      var raw = localStorage.getItem(PERSIST_PREFIX + ck);
-      if (!raw) return null;
-      var o = JSON.parse(raw);
-      if (!o || !o.data || !Array.isArray(o.data.items)) return null;
-      if (Date.now() - (Number(o.ts) || 0) > PERSIST_TTL) {
-        try { localStorage.removeItem(PERSIST_PREFIX + ck); } catch (_) {}
-        return null;
-      }
-      return { ts: Number(o.ts) || 0, data: o.data };
-    } catch (_) { return null; }
+    return idbOpen().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(DB_STORE, "readonly");
+          var r = tx.objectStore(DB_STORE).get(ck);
+          r.onsuccess = function () {
+            var o = r.result;
+            if (!o || !o.data || !Array.isArray(o.data.items)) return resolve(null);
+            if (Date.now() - (Number(o.ts) || 0) > PERSIST_TTL) {
+              try { db.transaction(DB_STORE, "readwrite").objectStore(DB_STORE).delete(ck); } catch (_) {}
+              return resolve(null);
+            }
+            resolve({ ts: Number(o.ts) || 0, data: o.data });
+          };
+          r.onerror = function () { resolve(null); };
+        } catch (_) { resolve(null); }
+      });
+    }).catch(function () { return null; });
   }
   function persistWrite(ck, data) {
-    try {
-      var now = Date.now();
-      var idx = [];
-      try { idx = JSON.parse(localStorage.getItem(PERSIST_INDEX) || "[]") || []; } catch (_) { idx = []; }
-      if (!Array.isArray(idx)) idx = [];
-      idx = idx.filter(function (e) { return e && e.k && e.k !== ck; });
-      idx.push({ k: ck, ts: now });
-      while (idx.length > PERSIST_MAX) {
-        var old = idx.shift();
-        try { localStorage.removeItem(PERSIST_PREFIX + old.k); } catch (_) {}
-      }
-      localStorage.setItem(PERSIST_PREFIX + ck, JSON.stringify({ ts: now, data: data }));
-      localStorage.setItem(PERSIST_INDEX, JSON.stringify(idx));
-    } catch (_) {
-      // Quota hit: drop the oldest half and retry once.
+    idbOpen().then(function (db) {
+      if (!db) return;
       try {
-        var idx2 = JSON.parse(localStorage.getItem(PERSIST_INDEX) || "[]") || [];
-        if (Array.isArray(idx2)) {
-          idx2.splice(0, Math.ceil(idx2.length / 2)).forEach(function (e) {
-            try { localStorage.removeItem(PERSIST_PREFIX + e.k); } catch (_) {}
-          });
+        var tx = db.transaction(DB_STORE, "readwrite");
+        var store = tx.objectStore(DB_STORE);
+        store.put({ ts: Date.now(), data: data }, ck);
+        // Every 50 writes, drop entries past the 7-day fallback window.
+        if (++dbPutTick % 50 === 0) {
+          var now = Date.now();
+          var cur = store.openCursor();
+          cur.onsuccess = function () {
+            var c = cur.result;
+            if (!c) return;
+            if (now - (Number(c.value && c.value.ts) || 0) > PERSIST_TTL) c.delete();
+            c.continue();
+          };
         }
-        localStorage.setItem(PERSIST_PREFIX + ck, JSON.stringify({ ts: Date.now(), data: data }));
-        localStorage.setItem(PERSIST_INDEX, JSON.stringify(idx2));
       } catch (_) {}
-    }
+    }).catch(function () {});
   }
   function markStale(data) {
     if (!data) return data;
@@ -189,7 +217,7 @@
       if (hit && now - hit.ts < CACHE_TTL) return hit.data;
       var saved = hit || null;
       if (!saved) {
-        saved = persistRead(ck);
+        saved = await persistRead(ck);
         if (saved) remember(ck, saved.ts, saved.data);
       }
       if (saved && saved.data) {
@@ -205,7 +233,7 @@
     if (!force) return fresh;
     var data = await fresh;
     if (data) return data;
-    var fallback = cache.get(ck) || persistRead(ck);
+    var fallback = cache.get(ck) || await persistRead(ck);
     return fallback && fallback.data ? markStale(fallback.data) : null;
   };
 })();

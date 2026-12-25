@@ -436,10 +436,12 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Save and Load State
   function saveState() {
-    localStorage.setItem(
-      "lastState",
-      JSON.stringify({ cat, mov, season, ep, dubbed }),
-    );
+    try {
+      localStorage.setItem(
+        "lastState",
+        JSON.stringify({ cat, mov, season, ep, dubbed }),
+      );
+    } catch (_) {} // quota full must never block opening playback
     updateContinueWatching();
     syncUrlToState();
     // Lets other modules (megaplay-backup.js, watchparty.js) know what's
@@ -512,7 +514,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     };
     // IP TV is temporarily removed (Phase 5); Live is PitSport only.
     // history.js keeps the full per-episode log (this list is per-title)
-    if (window.vwHistoryAdd) window.vwHistoryAdd(entry);
+    try { if (window.vwHistoryAdd) window.vwHistoryAdd(entry); } catch (_) {}
     let list = [];
     try {
       list = JSON.parse(localStorage.getItem(CW_KEY) || "[]");
@@ -520,7 +522,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     list = list.filter((i) => !(i.cat === cat && i.mov === mov));
     list.unshift(entry);
     // 100 is a storage guard, not a display cap — the rail shows vw_cw_count
-    localStorage.setItem(CW_KEY, JSON.stringify(list.slice(0, 100)));
+    try { localStorage.setItem(CW_KEY, JSON.stringify(list.slice(0, 100))); } catch (_) {}
     window.dispatchEvent(new CustomEvent("vw-cw-updated"));
   }
 
