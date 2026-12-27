@@ -1640,12 +1640,18 @@
   }
 
   function downloadVideoHandler(setStatus) {
-    if (!currentCtx || !activeStream || !activeStream.source) {
-      toast('Start playback before downloading');
-      return Promise.reject(new Error('nothing playing'));
+    if (!currentCtx) {
+      toast('Open a movie or episode before downloading');
+      return Promise.reject(new Error('nothing selected'));
     }
     var ctx = currentCtx;
-    var source = String(activeStream.source);
+    var source = (activeStream && activeStream.source) ? String(activeStream.source) : 'auto';
+    if (source === 'auto' && Array.isArray(currentStreams)) {
+      for (var si = 0; si < currentStreams.length; si++) {
+        var cs = currentStreams[si];
+        if (cs && cs.available !== false && cs.source) { source = String(cs.source); break; }
+      }
+    }
     var baseUrl = '';
     return banditBase().then(function (base) {
       baseUrl = base;
