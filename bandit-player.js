@@ -29,6 +29,7 @@
   var playerUI = null;
   var currentCtx = null;
   var currentStreams = null; // last fetched streams[] (module scope: registerTranslate reads it)
+  var activeStream = null; // source currently selected for playback (download uses its name)
   var currentKey = '';
   var currentResolve = null;
   var resumeApplied = false;
@@ -101,6 +102,9 @@
     if (window.VWPlayerUI) {
       try {
         playerUI = window.VWPlayerUI.attach(v, fr);
+        if (playerUI && playerUI.setDownloadHandler) {
+          playerUI.setDownloadHandler(downloadVideoHandler);
+        }
       } catch (_) {
         v.controls = true;
       }
@@ -1475,6 +1479,7 @@
           failFinal(NO_SOURCES);
           return;
         }
+        activeStream = best;
         triedUrls[best.url] = true;
         function sourceOpts(list) {
           return list.map(function (s, i) {
@@ -1634,6 +1639,57 @@
     attempt();
   }
 
+  function downloadVideoHandler(setStatus) {
+    if (!currentCtx || !activeStream || !activeStream.source) {
+      toast('Start playback before downloading');
+      return Promise.reject(new Error('nothing playing'));
+    }
+    var ctx = currentCtx;
+    var source = String(activeStream.source);
+    var baseUrl = '';
+    return banditBase().then(function (base) {
+      baseUrl = base;
+      var qs = new URLSearchParams({
+        tmdb: String(ctx.tmdbId),
+        source: source,
+      });
+      var label = ctx.title || (ctx.kind === 'tv' ? ('TV ' + ctx.tmdbId) : ('Movie ' + ctx.tmdbId));
+      if (ctx.kind === 'tv') {
+        var s = Number(ctx.season) || 1;
+        var ep = Number(ctx.episode) || 1;
+        qs.set('season', String(s));
+        qs.set('episode', String(ep));
+        label += ' S' + String(s).padStart(2, '0') + 'E' + String(ep).padStart(2, '0');
+      }
+      qs.set('name', label);
+      return Promise.resolve(window.viroApiHeaders ? window.viroApiHeaders() : {})
+        .catch(function () { return {}; })
+        .then(function (hdr) {
+          return fetch(base + '/download-link?' + qs.toString(), {
+            headers: hdr || {},
+            cache: 'no-store',
+          });
+        });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('download ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!d || !d.url) throw new Error('no download link');
+      var href = /^https?:\/\//i.test(d.url) ? d.url : baseUrl + d.url;
+      var a = document.createElement('a');
+      a.href = href;
+      a.download = d.filename || '';
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { a.remove(); } catch (_) {} }, 1500);
+      return { direct: true };
+    }).catch(function (err) {
+      toast('Download failed');
+      throw err;
+    });
+  }
+
   function vwBanditPlay(input) {
     var ctx = normalize(input);
     if (!ctx) {
@@ -1654,6 +1710,7 @@
     var v = document.getElementById('vwBanditPlayer');
     if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (_) {} }
     currentCtx = ctx;
+    activeStream = null;
     currentKey = posKey(ctx);
     resumeApplied = false;
     lastSave = 0;
@@ -1701,6 +1758,7 @@
     }
     spinnerOff();
     currentCtx = null;
+    activeStream = null;
     currentKey = '';
     resumeApplied = false;
     if (sideKey || sideMovie) resetTvSidebar();
