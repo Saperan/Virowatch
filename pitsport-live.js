@@ -788,10 +788,17 @@
           try { if (window.viroClearApiToken) window.viroClearApiToken(); } catch (_) {}
           continue;
         }
+        if (r.status >= 500 && attempt === 0) {
+          await new Promise(res => setTimeout(res, 250));
+          continue;
+        }
         if (!r.ok) return null;
         const text = await r.text();
         return text.indexOf('#EXTM3U') !== -1 ? url : null;
-      } catch (_) { return null; }
+      } catch (_) {
+        if (attempt === 0) { await new Promise(res => setTimeout(res, 250)); continue; }
+        return null;
+      }
     }
     return null;
   }
@@ -929,7 +936,7 @@
         if (settled) return;
 
         // A stream that never reaches its first frame must not hang the loop.
-        timer = setTimeout(() => { if (!started) fail('start timeout'); }, 18000);
+        timer = setTimeout(() => { if (!started) fail('start timeout'); }, 45000);
         // Autoplay/duplicate-restart can pause a ready stream before its first
         // frame. Nudge only until 'playing' lands, never after playback began,
         // so a deliberate user pause is respected.
@@ -953,7 +960,7 @@
             liveSyncDurationCount: 4,
             maxBufferLength: 60,
             backBufferLength: 10,
-            manifestLoadingTimeOut: 15000,
+            manifestLoadingTimeOut: 30000,
             fragLoadingMaxRetry: 6,
             loader: imageLoader(Hls),
             // PPTV plays through the token-gated virobox proxy; hls.js XHRs
