@@ -559,8 +559,29 @@
     let pvSeekTid = null;
     let pvWantT = null;
 
+    function playPreview() {
+      if (!pvSrc) return;
+      const p = pv.play();
+      if (p && p.catch) p.catch(() => {});
+    }
+    function applyPreviewSeek() {
+      if (!pvSrc || pvWantT == null) return;
+      if (pv.readyState < 1 || !isFinite(pv.duration)) {
+        playPreview();
+        return;
+      }
+      const t = Math.max(0, Math.min(pv.duration - 0.1, pvWantT));
+      pvWantT = null;
+      try { pv.currentTime = t; } catch (_) {}
+      playPreview();
+    }
+    pv.addEventListener("loadedmetadata", applyPreviewSeek);
+    pv.addEventListener("durationchange", applyPreviewSeek);
     function teardownPreview() {
       if (pvHls) { try { pvHls.destroy(); } catch (_) {} pvHls = null; }
+      clearTimeout(pvSeekTid);
+      pvSeekTid = null;
+      pvWantT = null;
       pv.removeAttribute("src");
       try { pv.load(); } catch (_) {}
       pvSrc = null;
@@ -574,7 +595,11 @@
       if (pvSrc === direct) return true;
       teardownPreview();
       pvSrc = direct;
-      const isHls = /\.m3u8($|\?)/i.test(direct) || /\/pptv\/hls(\?|$)/i.test(direct);
+      const fromManifest = video.dataset.vwPreviewSrc === direct;
+      const isHls =
+        /\.m3u8($|\?)/i.test(direct) ||
+        /\/pptv\/hls(\?|$)/i.test(direct) ||
+        (fromManifest && !/\.(mp4|webm|mkv|mov)(\?|$)/i.test(direct));
       if (isHls && window.Hls && window.Hls.isSupported()) {
         pvHls = new window.Hls({
           startLevel: 0,
@@ -583,6 +608,21 @@
           maxMaxBufferLength: 4,
           backBufferLength: 0,
           fragLoadingMaxRetry: 2, // don't hammer the same CDN the main player needs
+          xhrSetup: (xhr, requestUrl) => {
+            if (!requestUrl || requestUrl.indexOf('/api/vw/') === -1) return;
+            let tok = '';
+            try {
+              const v = JSON.parse(sessionStorage.getItem('vw_api_token') || 'null');
+              if (v && v.token && v.exp > Date.now() + 60000) tok = v.token;
+            } catch (_) {}
+            if (!tok) return;
+            const origOpen = xhr.open.bind(xhr);
+            xhr.open = function () {
+              const r = origOpen.apply(xhr, arguments);
+              try { xhr.setRequestHeader('Authorization', 'VWToken ' + tok); } catch (_) {}
+              return r;
+            };
+          },
           // Live PNG-disguised segments (PitSport/PPTV) need pit's decoder;
           // it passes plain TS through untouched for other sources.
           ...(typeof window._vwPitImageLoader === "function"
@@ -593,7 +633,10 @@
         pvHls.attachMedia(pv);
         // MSE needs a play() to start buffering some live variants; seek
         // alone left the thumbnail black (readyState stayed 0).
-        pvHls.on(window.Hls.Events.MANIFEST_PARSED, () => { pv.play().catch(() => {}); });
+        pvHls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          if (pvWantT != null) applyPreviewSeek();
+          else playPreview();
+        });
       } else {
         pv.src = direct;
       }
@@ -604,22 +647,11 @@
       if (pvSeekTid) return;
       pvSeekTid = setTimeout(() => {
         pvSeekTid = null;
-        if (pvWantT == null) return;
+        if (pvWantT == null || !pvSrc) return;
         // Seeking an MSE element before its manifest lands poisons the
-        // start position (live previews stayed black forever). Wait for
-        // metadata, then seek once.
-        if (!isFinite(pv.duration)) {
-          const onMeta = () => {
-            pv.removeEventListener("loadedmetadata", onMeta);
-            if (pvWantT == null) return;
-            try { pv.currentTime = pvWantT; } catch (_) {}
-            pvWantT = null;
-          };
-          pv.addEventListener("loadedmetadata", onMeta);
-          return;
-        }
-        try { pv.currentTime = pvWantT; } catch (_) {}
-        pvWantT = null;
+        // start position (live previews stayed black forever). Keep the
+        // requested time until metadata/duration is ready, then seek once.
+        applyPreviewSeek();
       }, 180);
     }
     seek.addEventListener("mousemove", (e) => {
@@ -637,7 +669,10 @@
       tip.classList.toggle("noframe", !ensurePreview());
       if (pvSrc) previewSeek(t);
     });
-    seek.addEventListener("mouseleave", () => tip.classList.remove("show"));
+    seek.addEventListener("mouseleave", () => {
+      tip.classList.remove("show");
+      try { pv.pause(); } catch (_) {}
+    });
     // New episode/source: rebuild the preview lazily on next hover
     video.addEventListener("loadedmetadata", teardownPreview);
     // Sources (HLS swaps, reloads) can reset playbackRate — reapply the

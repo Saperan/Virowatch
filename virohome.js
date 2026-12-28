@@ -192,23 +192,20 @@
       rateFill.style.width = (v / 5 * 100) + "%";
       rateLabel.textContent = v > 0 ? "Your rating: " + v : "Rate it";
     };
-    for (var ri = 0; ri < 5; ri++) {
+    for (var ri = 0; ri < 10; ri++) {
       (function (idx) {
         var b = document.createElement("button");
+        var halfValue = (idx + 1) / 2;
         b.type = "button";
-        b.setAttribute("aria-label", (idx + 1) + " star" + (idx ? "s" : ""));
-        function valFrom(e) {
-          var r = b.getBoundingClientRect();
-          if (e.detail === 0) return idx + 1;
-          var x = (e.clientX != null ? e.clientX : r.left + r.width / 2) - r.left;
-          return idx + (x >= r.width / 2 ? 1 : 0.5);
-        }
-        b.addEventListener("mousemove", function (e) { wlShowRate(valFrom(e)); });
+        b.setAttribute("aria-label", "Rate " + halfValue + " star" + (halfValue === 1 ? "" : "s"));
+        b.title = halfValue + " / 5";
+        b.addEventListener("mousemove", function () { wlShowRate(halfValue); });
+        b.addEventListener("mouseenter", function () { wlShowRate(halfValue); });
         b.addEventListener("click", function (e) {
           e.stopPropagation();
-          var v = valFrom(e);
           var key = wlMenuKey;
           if (!key) return;
+          var v = halfValue;
           var cur = wlRating(key);
           if (window.vwlHas && !window.vwlHas(key) && window.vwlToggle) {
             window.vwlToggle(wlMenuItem || { key: key });
