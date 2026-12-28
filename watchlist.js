@@ -38,6 +38,78 @@
   }
 
   var listKeySet = null;
+  var wlMem = null; // in-memory source of truth after quota fallback
+  var WL_DB = 'vw-watchlist';
+  var wlDbPromise = null;
+  function wlClone(list) {
+    try { return JSON.parse(JSON.stringify(list)); } catch (_) { return list; }
+  }
+  function wlDb() {
+    if (wlDbPromise) return wlDbPromise;
+    wlDbPromise = new Promise(function (resolve) {
+      if (!window.indexedDB) return resolve(null);
+      try {
+        var req = indexedDB.open(WL_DB, 1);
+        req.onupgradeneeded = function () {
+          if (!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv');
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = req.onblocked = function () { resolve(null); };
+      } catch (_) { resolve(null); }
+    });
+    return wlDbPromise;
+  }
+  function wlDbRead() {
+    return wlDb().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction('kv', 'readonly');
+          var r = tx.objectStore('kv').get('list');
+          r.onsuccess = function () { resolve(r.result || null); };
+          r.onerror = function () { resolve(null); };
+        } catch (_) { resolve(null); }
+      });
+    }).catch(function () { return null; });
+  }
+  function wlDbWrite(value) {
+    wlDb().then(function (db) {
+      if (!db) return;
+      try {
+        db.transaction('kv', 'readwrite').objectStore('kv').put(value, 'list');
+      } catch (_) {}
+    }).catch(function () {});
+  }
+  function wlMaxUpdated(list) {
+    var m = 0;
+    (list || []).forEach(function (it) {
+      var u = Number(it && it.updatedAt) || 0;
+      if (u > m) m = u;
+    });
+    return m;
+  }
+  var WL_CACHE_PREFIX = /^(anikotoIndex_|aniSeries_v1_|anikotoRecent_v1|vw_banner_cache_|vw_newest_mixed_|vw_newest_cache_|vw_streams_v3_|vw_airing_|vw_ani_meta_|vw_age_persist_|vw_lib_v1_)/;
+  function wlEvictCaches() {
+    var out = [];
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k || k === STORE_KEY || !WL_CACHE_PREFIX.test(k)) continue;
+        out.push([k, (localStorage.getItem(k) || '').length]);
+      }
+    } catch (_) {}
+    out.sort(function (a, b) { return b[1] - a[1]; });
+    return out;
+  }
+  function wlStoreRaw(raw) {
+    try { localStorage.setItem(STORE_KEY, raw); return true; } catch (_) {}
+    var caches = wlEvictCaches();
+    for (var i = 0; i < caches.length; i++) {
+      try { localStorage.removeItem(caches[i][0]); } catch (_) {}
+      try { localStorage.setItem(STORE_KEY, raw); return true; } catch (_) {}
+    }
+    return false;
+  }
   function keysOf(list) {
     var s = new Set();
     for (var i = 0; i < (list || []).length; i++) {
@@ -47,14 +119,36 @@
     return s;
   }
   function getList() {
-    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
-    catch (_) { return []; }
+    if (!wlMem) {
+      try {
+        var parsed = JSON.parse(localStorage.getItem(STORE_KEY) || '[]');
+        wlMem = Array.isArray(parsed) ? parsed : [];
+      } catch (_) { wlMem = []; }
+    }
+    return wlClone(wlMem) || [];
   }
 
   function setList(list) {
-    localStorage.setItem(STORE_KEY, JSON.stringify(list));
+    list = Array.isArray(list) ? list : [];
+    var raw = JSON.stringify(list);
+    wlMem = wlClone(list) || [];
+    var saved = wlStoreRaw(raw);
+    if (!saved) wlDbWrite(wlMem);
     listKeySet = keysOf(list);
     wlScheduleFlush();
+  }
+
+  function wlRestoreQuotaBackup() {
+    wlDbRead().then(function (saved) {
+      if (!Array.isArray(saved) || !saved.length) return;
+      var local = getList();
+      if (wlMaxUpdated(saved) <= wlMaxUpdated(local)) return;
+      wlMem = wlClone(saved) || [];
+      var raw = JSON.stringify(saved);
+      if (wlStoreRaw(raw)) wlDbWrite(wlMem);
+      listKeySet = keysOf(saved);
+      refreshSidebar();
+    });
   }
 
   /* ── Viro account sync (WATCHLIST-PLAN §3) ──────────────────────────
@@ -206,8 +300,7 @@
           else wlSynced[s.key] = Math.max(wlSynced[s.key] || 0, s.updated_at);
         });
         if (changed) {
-          localStorage.setItem(STORE_KEY, JSON.stringify(list));
-          listKeySet = keysOf(list);
+          setList(list);
           refreshSidebar();
         }
         wlSyncedSave(uid);
@@ -1092,8 +1185,9 @@
     window.addEventListener("vwl-updated", syncPlayerBtn);
     window.addEventListener("vwl-updated", function () { listKeySet = null; });
     window.addEventListener("storage", function (e) {
-      if (e.key === STORE_KEY || e.key === null) listKeySet = null;
+      if (e.key === STORE_KEY || e.key === null) { wlMem = null; listKeySet = null; }
     });
+    wlRestoreQuotaBackup();
     // Viro account sync triggers (WATCHLIST-PLAN §3)
     function wlPullSoon() {
       var run = function () { setTimeout(wlPull, 300); };
