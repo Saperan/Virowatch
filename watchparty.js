@@ -10,8 +10,8 @@
  * third-party embeds sync per episode only. A small draggable overlay shows
  * live chat without covering the player, with one-click Disconnect.
  *
- * Requires an AniList login (vw_anilist) — chat/host names and avatars
- * come from the AniList profile. BETA: sync uses a public MQTT relay
+ * Requires a Viro account login (window.vwAccount) — chat/host names and
+ * avatars come from the Viro profile. BETA: sync uses a public MQTT relay
  * (broker.emqx.io over WSS) — no Virowatch backend. Messages are not
  * encrypted; don't share secrets in chat. Private parties are simply
  * unlisted (join needs the code).
@@ -59,11 +59,19 @@
   var pipWin = null; // Document Picture-in-Picture window holding the chat
   var fsHintShown = false;
 
-  /* ── AniList identity (the beta gate) ─────────────────────────── */
+  /* ── Viro account identity (the beta gate) ─────────────────────── */
   function getAuth() {
     try {
-      var a = JSON.parse(localStorage.getItem('vw_anilist') || 'null');
-      return a && a.userId ? a : null;
+      var acc = window.vwAccount;
+      if (!acc || typeof acc.session !== 'function' || typeof acc.user !== 'function') return null;
+      if (!acc.session()) return null;
+      var u = acc.user();
+      if (!u) return null;
+      var name = String(u.name || u.displayName || u.username || 'Viro user').trim();
+      var avatar = '';
+      try { avatar = acc.avatarUrl ? acc.avatarUrl() : ''; } catch (_) {}
+      if (!avatar) avatar = u.avatar || u.avatarUrl || u.profilePicture || u.pfp || '';
+      return { name: name, avatar: avatar, userId: u.id || u.username || '' };
     } catch (_) {
       return null;
     }
@@ -755,17 +763,21 @@
     body.innerHTML = '';
     var a = getAuth();
 
-    /* Gate: AniList login required (beta) */
+    /* Gate: Viro account login required (beta) */
     if (!a) {
       body.appendChild(el('div', 'anl-step',
-        'Watch parties are in beta and need an AniList login — your AniList ' +
+        'Watch parties are in beta and need a Viro account — your Viro profile ' +
         'name and avatar are your identity in the party chat.'));
-      var loginBtn = el('button', 'app-sidebar-import-btn anl-go', 'Log in with AniList');
+      var loginBtn = el('button', 'app-sidebar-import-btn anl-go', 'Log in with Viro account');
       loginBtn.type = 'button';
       loginBtn.addEventListener('click', function () {
         closeModal();
-        var b = document.getElementById('railAniListBtn');
-        if (b) b.click();
+        if (window.vwAccount && typeof window.vwAccount.open === 'function') {
+          window.vwAccount.open();
+        } else {
+          var b = document.getElementById('railAniListBtn');
+          if (b) b.click();
+        }
       });
       body.appendChild(loginBtn);
       return;
@@ -927,6 +939,9 @@
     btn.addEventListener('click', function () {
       if (modal && modal.classList.contains('vws-open')) closeModal();
       else openModal();
+    });
+    window.addEventListener('vw-account-changed', function () {
+      if (modal && modal.classList.contains('vws-open') && !party) renderModal();
     });
   }
 
