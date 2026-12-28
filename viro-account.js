@@ -58,14 +58,6 @@
       var o = localStorage.getItem(BASE_OVERRIDE_KEY);
       if (o) return String(o).replace(/\/+$/, "");
     } catch (_) {}
-    // Loopback dev pages default to the local auth bridge
-    // (Shared/vwsearch/auth-proxy.js) while production /api/vc* has no CORS
-    // yet and this network's DNS hijacks virobox.cc. Production origins
-    // keep the direct base. Remove once the CORS patch deploys.
-    try {
-      var h = location.hostname;
-      if (h === "127.0.0.1" || h === "localhost") return "http://127.0.0.1:8790/api";
-    } catch (_) {}
     return AUTH_BASE;
   }
 
@@ -2267,7 +2259,7 @@
     ["status", "Status", "account", "presence custom status"],
     ["security", "Security", "account", "password recovery"],
     ["imports", "Connections", "account", "anilist anime sync linked account"],
-    ["appearance", "Appearance", "app", "theme dark light css"],
+    ["appearance", "Appearance", "app", "theme dark light css content tags badges labels"],
     ["playback", "Playback", "app", "click open title"],
     ["watchlist", "Watchlist", "app", "saved titles export import"],
     ["history", "Watch history", "app", "episodes resume"],
@@ -2525,6 +2517,20 @@
     });
     if (settingsSite.appearance) {
       addStaticHead(settingsSite.appearance, "Themes", "Pick a theme and fine-tune how Virowatch looks.");
+      var row = el("label", "vws-toggle-row");
+      var text = el("span", "vws-toggle-text");
+      text.appendChild(el("span", "vws-toggle-title", "Content tags"));
+      text.appendChild(el("span", "vws-toggle-sub", "Show labels like Anime, Movie, TV and Darts on cards."));
+      var tags = el("input", "vws-switch");
+      tags.type = "checkbox";
+      tags.id = "contentTagsToggle";
+      tags.checked = document.documentElement.hasAttribute("data-content-tags");
+      tags.onchange = function () {
+        document.documentElement.toggleAttribute("data-content-tags", tags.checked);
+        try { localStorage.setItem("vw_content_tags", tags.checked ? "1" : "0"); } catch (_) {}
+      };
+      row.append(text, tags);
+      settingsSite.appearance.prepend(row);
     }
     if (settingsSite.api) {
       var apiHint = settingsSite.api.querySelector(".vws-api-hint");

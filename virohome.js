@@ -134,6 +134,15 @@
   /* ── Watch-status menu (one shared element, portaled to <body>) ── */
   var wlMenu = null;
   var wlMenuKey = null;
+  var wlMenuItem = null;
+
+  function wlRating(key) {
+    var list = typeof window.vwlGet === "function" ? window.vwlGet() : [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].key === key) return Number(list[i].rating) || 0;
+    }
+    return 0;
+  }
 
   function ensureWlMenu() {
     if (wlMenu) return;
@@ -160,6 +169,68 @@
       });
       wlMenu.appendChild(opt);
     });
+    var rateRow = document.createElement("div");
+    rateRow.className = "wl-rate-row";
+    var rateLabel = document.createElement("span");
+    rateLabel.className = "vw-rate-label";
+    var rateStars = document.createElement("div");
+    rateStars.className = "vw-rate-stars";
+    rateStars.setAttribute("role", "radiogroup");
+    rateStars.setAttribute("aria-label", "Your rating");
+    var rateBase = document.createElement("div");
+    rateBase.className = "vw-rate-base";
+    rateBase.textContent = "★★★★★";
+    rateBase.setAttribute("aria-hidden", "true");
+    var rateFill = document.createElement("div");
+    rateFill.className = "vw-rate-fill";
+    rateFill.textContent = "★★★★★";
+    rateFill.setAttribute("aria-hidden", "true");
+    var rateHit = document.createElement("div");
+    rateHit.className = "vw-rate-hit";
+    var wlShowRate = function (v) {
+      v = Math.round(v * 2) / 2;
+      rateFill.style.width = (v / 5 * 100) + "%";
+      rateLabel.textContent = v > 0 ? "Your rating: " + v : "Rate it";
+    };
+    for (var ri = 0; ri < 5; ri++) {
+      (function (idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-label", (idx + 1) + " star" + (idx ? "s" : ""));
+        function valFrom(e) {
+          var r = b.getBoundingClientRect();
+          if (e.detail === 0) return idx + 1;
+          var x = (e.clientX != null ? e.clientX : r.left + r.width / 2) - r.left;
+          return idx + (x >= r.width / 2 ? 1 : 0.5);
+        }
+        b.addEventListener("mousemove", function (e) { wlShowRate(valFrom(e)); });
+        b.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var v = valFrom(e);
+          var key = wlMenuKey;
+          if (!key) return;
+          var cur = wlRating(key);
+          if (window.vwlHas && !window.vwlHas(key) && window.vwlToggle) {
+            window.vwlToggle(wlMenuItem || { key: key });
+          }
+          if (v === cur) window.vwlSetRating(key, 0, wlMenuItem || { key: key });
+          else window.vwlSetRating(key, v, wlMenuItem || { key: key });
+          rateStars.classList.remove("pop");
+          void rateStars.offsetWidth;
+          rateStars.classList.add("pop");
+          wlShowRate(wlRating(key));
+        });
+        rateHit.appendChild(b);
+      })(ri);
+    }
+    rateStars.addEventListener("mouseleave", function () { wlShowRate(wlRating(wlMenuKey)); });
+    rateStars.appendChild(rateBase);
+    rateStars.appendChild(rateFill);
+    rateStars.appendChild(rateHit);
+    rateRow.appendChild(rateLabel);
+    rateRow.appendChild(rateStars);
+    wlMenu.appendChild(rateRow);
+    wlMenu._rateShow = wlShowRate;
     var dHead = document.createElement("div");
     dHead.className = "wl-status-menu-label wl-dates-head";
     dHead.textContent = "Dates watched";
@@ -520,6 +591,8 @@
   function openWlMenu(pill, item) {
     ensureWlMenu();
     wlMenuKey = item.key;
+    wlMenuItem = item;
+    if (wlMenu._rateShow) wlMenu._rateShow(wlRating(item.key));
     wlDateStartVal = item.startedAt || null;
     wlDateFinishVal = item.completedAt || null;
     wlSyncDateBtns();
@@ -560,6 +633,7 @@
   function closeWlMenu() {
     if (wlMenu) wlMenu.classList.remove("open");
     wlMenuKey = null;
+    wlMenuItem = null;
   }
 
   function wlProgressPct(item) {
@@ -1207,12 +1281,15 @@
     var cardSize = Math.max(120, Math.min(280, Number(prefs.cardSize) || 200));
     ml.classList.add("wl-sized");
     ml.style.setProperty("--wl-card", cardSize + "px");
+    $("wlToolbar")?.classList.toggle("wl-empty", !list.length);
     wlRenderStats(list, prefs);
     ml.innerHTML = "";
     if (!list.length) {
       ml.innerHTML =
-        '<p style="grid-column:1/-1;text-align:center;padding:40px 0;opacity:.55;">' +
-        "Your watchlist is empty — hover a poster and press + to add titles.</p>";
+        '<div class="wl-start"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>' +
+        '<h3>Save something for later</h3><p>Use + on a poster to add it to your watchlist.</p>' +
+        '<button type="button" class="btn-primary">Browse movies &amp; series</button></div>';
+      ml.querySelector(".wl-start button").onclick = () => document.querySelector('.rail-item[data-cat="movies"]')?.click();
       return;
     }
     var filtered = filterWlList(list, prefs.show);

@@ -75,7 +75,7 @@
         var timer = setTimeout(function () { ctrl.abort(); }, TIMEOUT);
         var r;
         try {
-          r = await fetch(url, { signal: ctrl.signal, headers: hdr });
+          r = await fetch(url, { signal: ctrl.signal, headers: hdr, cache: "no-store" });
         } catch (_) {
           return null;
         } finally {

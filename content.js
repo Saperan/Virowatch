@@ -43,6 +43,9 @@
       } catch (_) { finish(false); }
     });
   }
+  try {
+    document.documentElement.toggleAttribute("data-content-tags", localStorage.getItem("vw_content_tags") === "1");
+  } catch (_) {}
   window.viroBackendBase = function () {
     var o = override();
     if (o) return Promise.resolve(o);
@@ -165,7 +168,7 @@
     for (var attempt = 0; attempt < 2; attempt++) {
       var auth = window.viroApiHeaders ? await window.viroApiHeaders() : {};
       var headers = Object.assign({}, opts.headers || {}, auth || {});
-      var r = await fetch(url, Object.assign({}, opts, { headers: headers }));
+      var r = await fetch(url, Object.assign({ cache: "no-store" }, opts, { headers: headers }));
       if (r.status === 401 && attempt === 0) {
         window.viroClearApiToken();
         continue;
@@ -1925,7 +1928,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       // AniList banner (landscape) when we have it, poster otherwise
       const art = bannerFor(item) || info.image;
       heroArt.style.backgroundImage = art ? `url("${art}")` : "";
-      heroTitle.textContent = info.title || key;
+      heroTitle.title = heroTitle.textContent = info.title || key;
       if (heroTags) {
         heroTags.innerHTML = "";
         const labels = [catKey === "anime" ? "Anime" : catKey === "movies" ? "Movie" : "TV Show"];

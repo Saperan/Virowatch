@@ -66,7 +66,7 @@
   ].join(",");
   var BROWSE_SEL = [
     ".rail-item", "#searchInput",
-    "#heroWatchBtn", "#heroWlBtn", "#newestSeeAll",
+    "#heroWatchBtn", "#heroWlBtn", ".wl-start button", "#newestSeeAll",
     "#newestAddedList .poster",
     ".vw-pal-action", ".vw-pal-chip", ".vw-pal-feature-card",
     ".vw-pal-result", ".vw-pal-see-all",

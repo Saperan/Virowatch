@@ -455,8 +455,8 @@
   // reuse it rather than duplicating the lastEmbedSrc-restore logic.
   window.vwUseEmbed = function () { useEmbed(); };
 
-  function useEmbed() {
-    preferBackup = false;
+  function useEmbed(keepPreference) {
+    if (!keepPreference) preferBackup = false;
     mode = "embed";
     playToken++; // cancel any in-flight resolve / failover
     skipSegments = { intro: null, outro: null };
@@ -556,7 +556,7 @@
       if (!onVidnest && mode === "backup" && current) {
         if (/upstream|403|resolve failed|playback error/i.test(why || "")) backupDead = true;
         toast("Backup blocked — using embed");
-        useEmbed();
+        useEmbed(true);
       } else {
         toast("All backup servers unavailable — " + why);
       }
@@ -711,6 +711,7 @@
     const nextId = m[2], nextType = m[3].toLowerCase();
     if (!current || current.id !== nextId || current.type !== nextType) {
       clearSkipSegments(); // next/prev episode: nothing stale until its own resolve
+      backupDead = false; // a new episode/track gets its own Cloudflare retry
     }
     current = { id: nextId, type: nextType };
     lastEmbedSrc = src;

@@ -94,10 +94,6 @@
       var o = localStorage.getItem("vw_auth_base");
       if (o) return String(o).replace(/\/+$/, "");
     } catch (_) {}
-    try {
-      var host = location.hostname;
-      if (host === "127.0.0.1" || host === "localhost") return "http://127.0.0.1:8790/api";
-    } catch (_) {}
     return "https://virobox.cc/api";
   }
 

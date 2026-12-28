@@ -139,6 +139,8 @@
           logo      : "",
           background: safeBg(s.poster),
           embedUrl  : s.iframe,
+          sdUrl     : Array.isArray(s.substreams) && s.substreams.find(
+            sub => sub?.iframe === s.iframe + '_540p')?.iframe,
         };
         if (Number(s.always_live) === 1 || start === 0) out.always.push(ev);
         else if (start > now) out.upcoming.push(ev);
@@ -220,7 +222,7 @@
       // Every PPV/PPTV event goes through the relay by full embed URL, never
       // by host-specific regex; a future iframe host change keeps working.
       if (ev.ppv && /^https?:\/\//i.test(url)) {
-        pitEntries.push({ kind: 'taifood', slug: '', embedUrl: url, title: ev.title });
+        pitEntries.push({ kind: 'taifood', slug: '', embedUrl: url, sdUrl: ev.sdUrl, title: ev.title });
         window._pitSourceOf[pitEntries.length - 1] = 'PPTV';
         return 'about:blank#vwpit-' + (pitEntries.length - 1);
       }
@@ -751,9 +753,6 @@
     } catch (_) { return null; }
   }
 
-  // PPTV/taifood: the sealed stream resolves server-side (server/pptv-server.py
-  // — headless capture + HLS proxy; the CDN 403s our Origin direct). Returns
-  // the proxy master URL, or null so the caller falls back to the embed iframe.
   function backendBase() {
     try {
       if (typeof window.viroBackendBase === 'function') {
@@ -774,33 +773,8 @@
     const query = entry.embedUrl
       ? 'embed=' + encodeURIComponent(entry.embedUrl)
       : 'slug=' + encodeURIComponent(entry.slug || '');
-    const url = base + '/pptv/hls?' + query;
-    for (let attempt = 0; attempt < 2; attempt++) {
-      let headers = {};
-      try { headers = (await Promise.resolve(window.viroApiHeaders ? window.viroApiHeaders() : {})) || {}; }
-      catch (_) {}
-      try {
-        const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 45000);
-        const r = await fetch(url, { headers, signal: ctrl.signal, cache: 'no-store' });
-        clearTimeout(tid);
-        if (r.status === 401 && attempt === 0) {
-          try { if (window.viroClearApiToken) window.viroClearApiToken(); } catch (_) {}
-          continue;
-        }
-        if (r.status >= 500 && attempt === 0) {
-          await new Promise(res => setTimeout(res, 250));
-          continue;
-        }
-        if (!r.ok) return null;
-        const text = await r.text();
-        return text.indexOf('#EXTM3U') !== -1 ? url : null;
-      } catch (_) {
-        if (attempt === 0) { await new Promise(res => setTimeout(res, 250)); continue; }
-        return null;
-      }
-    }
-    return null;
+    // Let hls.js own the first request so it can consume and cancel it directly.
+    return base + '/pptv/hls?' + query;
   }
 
   function hlsErrorText(d) {
@@ -936,7 +910,8 @@
         if (settled) return;
 
         // A stream that never reaches its first frame must not hang the loop.
-        timer = setTimeout(() => { if (!started) fail('start timeout'); }, 45000);
+        const ppv = entry.kind === 'taifood';
+        timer = setTimeout(() => { if (!started) fail('start timeout'); }, ppv ? 60000 : 45000);
         // Autoplay/duplicate-restart can pause a ready stream before its first
         // frame. Nudge only until 'playing' lands, never after playback began,
         // so a deliberate user pause is respected.
@@ -960,30 +935,17 @@
             liveSyncDurationCount: 4,
             maxBufferLength: 60,
             backBufferLength: 10,
-            manifestLoadingTimeOut: 30000,
+            manifestLoadingTimeOut: ppv ? 45000 : 30000,
             fragLoadingMaxRetry: 6,
             loader: imageLoader(Hls),
-            // PPTV plays through the token-gated virobox proxy; hls.js XHRs
-            // don't carry the fetch headers resolvePptv used. Token was just
-            // minted by resolvePptv (sessionStorage vw_api_token). Gated to
-            // taifood entries + pptv paths so the token never leaks to a CDN.
-            xhrSetup: entry.kind === 'taifood' ? (xhr, url) => {
-              if (url && url.indexOf('/pptv/hls') === -1) return;
-              let tok = '';
-              try {
-                const v = JSON.parse(sessionStorage.getItem('vw_api_token') || 'null');
-                if (v && v.token && v.exp > Date.now() + 60000) tok = v.token;
-              } catch (_) {}
-              if (!tok) return;
-              // hls.js 1.6 calls xhrSetup before xhr.open() on some loaders,
-              // where setRequestHeader throws InvalidStateError. Hook open()
-              // so the header lands after OPENED, before send().
-              const origOpen = xhr.open.bind(xhr);
-              xhr.open = function () {
-                const r = origOpen.apply(xhr, arguments);
-                try { xhr.setRequestHeader('Authorization', 'VWToken ' + tok); } catch (_) {}
-                return r;
-              };
+            xhrSetup: ppv ? async (xhr, requestUrl) => {
+              const target = new URL(requestUrl, location.href);
+              const proxy = new URL(url, location.href);
+              if (target.origin !== proxy.origin || target.pathname !== proxy.pathname) return;
+              const headers = await window.viroApiHeaders?.();
+              if (!headers?.Authorization || token !== playToken) return;
+              if (!xhr.readyState) xhr.open('GET', requestUrl, true);
+              xhr.setRequestHeader('Authorization', headers.Authorization);
             } : undefined,
           });
           hls = instance;
@@ -992,7 +954,7 @@
           instance.on(Hls.Events.MANIFEST_PARSED, () => {
             if (token !== playToken || instance !== hls) return;
             v.play().catch(() => {});
-            if (playerUI && playerUI.setQualityOptions && instance.levels?.length > 1) {
+            if (!entry.sdUrl && playerUI && playerUI.setQualityOptions && instance.levels?.length > 1) {
               const heights = [...new Set(instance.levels.map(l => l.height).filter(Boolean))].sort((a, b) => b - a);
               const opts = [{ value: 'auto', label: 'Auto' }]
                 .concat(heights.map(h => ({ value: String(h), label: h + 'p' })));
@@ -1008,7 +970,8 @@
             }
           });
           instance.on(Hls.Events.ERROR, (_e, d) => {
-            if (token !== playToken || !d) return;
+            if (token !== playToken || instance !== hls || !d) return;
+            if (ppv && d.response?.code === 401) window.viroClearApiToken?.();
             if (!d.fatal) {
               // Keep one line per error kind so a silent stall names itself
               // (buffer stalls, frag retries, playlist status codes).
@@ -1034,7 +997,7 @@
     });
   }
 
-  async function playPit(entry) {
+  async function playPit(entry, quality) {
     if (!entry || entry.kind === 'embed' || !entry.kind) {
       currentPit = -1;
       if (spinner()) spinner().style.display = 'none';
@@ -1053,17 +1016,28 @@
     stopHls();
     showPit();
     const v = pitVideo();
-    if (playerUI && playerUI.setQualityOptions) {
-      playerUI.setQualityOptions([{ value: 'auto', label: 'Auto' }], 'auto', () => {});
+    let feed = entry;
+    if (entry.sdUrl) {
+      // COWS advertises 1.09 Mbps at 720p but 1.45 Mbps at 540p.
+      quality ||= entry.embedUrl.endsWith('/247-cows') ? 'hd' : '540p';
+      if (quality === '540p') feed = { ...entry, embedUrl: entry.sdUrl, _url: null };
+      playerUI?.setQualityOptions?.([
+        { value: '540p', label: '540p' }, { value: 'hd', label: 'HD' }
+      ], quality, next => {
+        if (token === playToken && next !== quality) playPit(entry, next);
+      });
+    } else {
+      playerUI?.setQualityOptions?.([{ value: 'auto', label: 'Auto' }], 'auto', () => {});
     }
     if (spinner()) spinner().style.display = 'block';
     const done = () => { if (token === playToken && spinner()) spinner().style.display = 'none'; };
     const restartUi = () => { stopHls(); showPit(); if (spinner()) spinner().style.display = 'block'; };
 
     while (token === playToken) {
-      const res = await tryDirect(entry, token, v, attempt + restarts + 1, () => { startedOnce = true; done(); }, msg => { why = msg; });
+      const res = await tryDirect(feed, token, v, attempt + restarts + 1, () => { startedOnce = true; done(); }, msg => { why = msg; });
       if (token !== playToken) return;
       if (res === 'closed') return;
+      if (feed !== entry && !startedOnce) return playPit(entry, 'hd');
 
       if (res === 'fatal' || (startedOnce && res === 'failed')) {
         restarts++;

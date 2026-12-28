@@ -896,16 +896,11 @@
   // (custom-player-ui.js); the row is hidden when no handler is registered.
   var subFetchToken = 0;
 
-  // Mirrors viro-account.js authBase(): loopback dev rides the :8790
-  // bridge, production goes direct to virobox.cc (CORS in place).
+  // Mirrors viro-account.js authBase().
   function ssBase() {
     try {
       var o = localStorage.getItem("vw_auth_base");
       if (o) return String(o).replace(/\/+$/, "");
-    } catch (_) {}
-    try {
-      var h = location.hostname;
-      if (h === "127.0.0.1" || h === "localhost") return "http://127.0.0.1:8790/api";
     } catch (_) {}
     return "https://virobox.cc/api";
   }

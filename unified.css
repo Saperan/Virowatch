@@ -1,0 +1,256 @@
+/* Virowatch Unified preview. Keep the active theme's palette and native TV focus. */
+:root {
+  --u-field: 10px;
+  --u-card: 13px;
+  --u-panel: 18px;
+  --u-soft: color-mix(in srgb, var(--vw-text-strong) 5%, var(--vw-bg));
+  --u-sub: color-mix(in srgb, var(--vw-text-strong) 65%, var(--vw-bg));
+  --u-motion: 180ms var(--vw-ease);
+  --u-heading: clamp(29px, 2.8vw, 40px);
+  --u-gutter: 32px;
+  --u-header-h: 71px;
+}
+body:not(.vw-tv) :is(button, input, select, textarea) { font-family: inherit }
+body:not(.vw-tv) :is(button, a, [tabindex]):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+body :is(.al-rail, .al-cats, .poster-grid, .wl-rail, .vw-live-row, .vws-body, #episodeSidebar) {
+  scrollbar-color: transparent transparent;
+}
+body :is(.al-rail, .al-cats, .poster-grid, .wl-rail, .vw-live-row, .vws-body, #episodeSidebar):hover {
+  scrollbar-color: var(--vw-active-border) transparent;
+}
+
+/* Shell */
+.main .header { background:var(--vw-bg); padding-block:12px; height:var(--u-header-h); box-sizing:border-box }
+.main .ml-head { top:var(--u-header-h); background:var(--vw-bg); backdrop-filter:none; -webkit-backdrop-filter:none }
+.header #headerBrand { letter-spacing:-.035em; font-weight:400; font-size:26px }
+.header .search-area { justify-content:center; min-width:0 }
+.header .search-field { max-width:520px }
+@media (min-width:801px) {
+  .main .header { display:grid; grid-template-columns:1fr minmax(0,min(60%,520px)) 1fr }
+  .header #headerBrand { justify-self:start }
+  .header .search-area { grid-column:2 }
+}
+.header .search-field input, .wl-head .wl-search, .vws-navsearch input, .vw-sr .vw-sr-bar {
+  border-radius:var(--u-field);
+  border:1px solid var(--vw-input-border);
+  background:var(--u-soft);
+  color:var(--vw-text-strong);
+}
+.header .search-field input { padding-block:10px; font-size:14px; height:42px }
+.header .search-field input:focus { border-color:var(--vw-input-border-focus); background:var(--vw-input-bg) }
+.header .search-field input::placeholder { color:var(--u-sub) }
+.header .search-field .glass {
+  width:17px; height:17px; font-size:0; background:var(--u-sub);
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15 15 6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.rail .rail-item { border-radius:12px; color:var(--u-sub) }
+.rail .rail-item.active, #vwSettings.vws-fullpage .vws-navlink.on {
+  background:var(--vw-chip-bg); border-color:var(--vw-chip-border); color:var(--vw-text-strong)
+}
+.rail-item.active .icon { color:var(--vw-text-strong) }
+.rail-item .icon svg { width:21px; height:21px; stroke-width:1.75 }
+.rail .rail-cw-head, .rail .cw-item { color:var(--u-sub) }
+
+/* The schedule has its own line, leaving the full image clear. */
+#hero #vwLivePanel {
+  z-index:44;
+  top:0; left:var(--u-gutter); right:var(--u-gutter);
+  background:var(--vw-bg); border:0; border-radius:0; box-shadow:none;
+}
+#hero #vwLivePanel:has(.is-open) {
+  border-radius:0 0 var(--u-panel) var(--u-panel);
+  box-shadow:0 18px 38px #0005;
+}
+#vwLivePanel .vwLive-bar { padding:6px 0; min-height:52px; border:0; gap:18px }
+#vwLivePanel .vwLive-slot { align-items:center; justify-content:flex-start }
+#vwLivePanel .vwLive-slot + .vwLive-slot { border-left:1px solid var(--vw-border-strong); padding-left:18px }
+#vwLivePanel .vwLive-title { font-weight:400; font-size:13px }
+#vwLivePanel .vwLive-watch { border-radius:8px; padding:5px 12px; font-size:12px; box-shadow:none }
+#vwLivePanel .vwLive-kind, #vwLivePanel .vwLive-badge { font-size:10px; letter-spacing:.09em; text-transform:uppercase }
+#hero.has-live-strip { padding-top:52px }
+#hero #heroBanner, .vw-live-page .vw-live-hero, .wl-hero .wl-hero-slide {
+  border-radius:var(--u-panel); overflow:hidden; border:1px solid var(--vw-border);
+}
+#hero #heroBanner {
+  margin:16px var(--u-gutter) 0; height:auto; min-height:0;
+  background:#101010; isolation:isolate;
+}
+#hero.has-live-strip #heroBanner { margin-top:0 }
+#heroBanner .hero-art::before { content:none }
+#heroBanner .hero-art { background-position:65% 30% }
+#heroBanner .hero-scrim {
+  background:linear-gradient(90deg,rgba(8,8,10,.94),rgba(8,8,10,.63) 34%,transparent 77%),
+             linear-gradient(0deg,rgba(5,5,7,.69),transparent 52%);
+}
+#hero #heroBanner .hero-content {
+  min-height:0; height:clamp(390px,43vh,490px); max-width:690px; box-sizing:border-box;
+  justify-content:flex-end; gap:14px; padding:clamp(26px,3vw,48px); color:#fff;
+}
+.wl-hero .wl-hero-chip, .vw-pal-feature-kicker {
+  display:flex; align-items:center; gap:10px; color:#ffffffdb; font-size:11px;
+  font-weight:500; text-transform:uppercase; letter-spacing:.17em;
+}
+#heroBanner .hero-title {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden;
+  color:white; font-size:clamp(36px,3.8vw,61px); font-weight:500; letter-spacing:-.035em;
+  line-height:1.05; text-wrap:balance; overflow-wrap:anywhere; text-shadow:0 2px 18px #0003;
+}
+#heroBanner .hero-tags { gap:0 }
+#heroBanner .tag {
+  background:none; padding:0; border:0; font-size:14px; font-weight:300; color:#eee;
+}
+#heroBanner .tag + .tag::before { content:"·"; margin:0 10px; color:#ccc }
+.main :is(.hero-actions,.vw-live-actions) { gap:10px; margin-top:8px }
+.main :is(.hero-actions,.vw-live-actions) button {
+  border-radius:var(--u-field); padding:0 21px; min-height:44px;
+  font-size:14px; font-weight:500; box-shadow:none;
+}
+#heroBanner .btn-primary { background:white; color:#111 }
+#heroBanner .btn-ghost {
+  background:#191919a6; border:1px solid #ffffff40; color:white; backdrop-filter:blur(10px);
+}
+#heroBanner .btn-ghost:hover { background:#444d; border-color:#fffa }
+
+/* Shelves and libraries */
+#hero .home-toggle { border:0; gap:24px; margin-top:20px; padding-inline:var(--u-gutter) }
+#hero .home-tab { font-size:17px; font-weight:500; color:var(--u-sub); padding:5px 0 }
+#hero .home-tab.active, #hero .home-tab:hover { color:var(--vw-text-strong) }
+#hero .home-section { padding-inline:var(--u-gutter); padding-top:16px }
+.main :is(.al-head,.wl-head) { align-items:center; margin:10px 0 18px }
+.main :is(.al-title,.wl-title,.vw-live-title,.vw-sr-label) {
+  font-size:var(--u-heading); line-height:1.1; font-weight:400; letter-spacing:-.035em;
+}
+.main :is(.al-sub,.wl-count,.vw-live-tagline,.vw-sr-count,.al-count,.vw-live-count) {
+  font-size:14px; font-weight:300; color:var(--u-sub); letter-spacing:0;
+}
+.main :is(.al-section-title,.wl-group-header,.vw-live-row-title,.vw-live-head h2) {
+  font-size:19px; font-weight:500; letter-spacing:-.015em; line-height:1.3;
+}
+.main :is(.al-section-head,.vw-live-head) { align-items:center; margin-bottom:13px }
+.main :is(.al-see,.vw-live-more,.wl-seeall,.more) { font-size:13px; color:var(--u-sub); font-weight:400 }
+.main :is(.al-sort-btn,.wl-search,.al-views,.ml-seg,.wl-view-toggle,.wl-sort-toggle,.vw-sr-drop) {
+  border-radius:var(--u-field); background:var(--u-soft); border-color:var(--vw-input-border);
+}
+.main :is(.ml-seg-btn,.al-view-btn,.wl-view-btn) { border-radius:7px }
+.main :is(.al-pill,.wl-tab,.wl-genre-chip,.vw-sr-chip,.vw-pal-chip) {
+  border-radius:9px; font-size:13px; font-weight:400; padding:6px 13px;
+  border:1px solid var(--vw-border-strong);
+}
+.main :is(.al-pill,.wl-tab,.wl-genre-chip,.vw-sr-chip):not(.active,.on,[aria-selected=true]) {
+  background:var(--u-soft); color:var(--vw-text);
+}
+.main :is(.al-pill,.wl-tab,.wl-genre-chip,.vw-sr-chip):is(.active,.on,[aria-selected=true]) {
+  background:var(--vw-accent-bg); color:var(--vw-accent-fg);
+}
+.main :is(.al-pill,.wl-tab,.wl-genre-chip,.vw-sr-chip):hover { border-color:var(--vw-icon) }
+body .main :is(.poster,.al-poster,.al-cat,.ml-card,.ml-wide,.vw-live-card,.wl-cw-card,.al-skeleton,.ml-rail-skel-card) {
+  border-radius:var(--u-card); border-color:var(--vw-border); box-shadow:none;
+  transition:transform var(--u-motion),border-color var(--u-motion),box-shadow var(--u-motion);
+}
+.main :is(.poster-grid,.al-rail,.al-cats,.wl-rail,.vw-live-row) { gap:16px }
+html:not([data-content-tags]) :is(.poster .badge,.al-card-badge,.ml-type-badge,.wl-type-badge,.vw-live-card-league) {
+  display:none !important;
+}
+.main :is(.poster .badge,.ml-type-badge,.wl-type-badge,.vw-live-card-league) {
+  background:#101012d9; color:white; border:1px solid #ffffff24; border-radius:6px;
+  font-size:10px; font-weight:500; text-transform:uppercase; letter-spacing:.045em; padding:2px 7px;
+}
+.main .poster .title { background:linear-gradient(transparent,#070709f5); padding:35px 11px 10px; font-size:13px }
+.main :is(.ml-card-title,.vw-live-card-title,.al-row-title,.wl-cw-title) { font-weight:500; line-height:1.3 }
+.main .vwl-add-btn { background:#101012b8; color:white; border-radius:7px }
+#wlToolbar.wl-empty > :not(.wl-head), #wlToolbar.wl-empty .wl-head-actions { display:none }
+#movieList .wl-start {
+  grid-column:1/-1; width:100%; display:grid; justify-items:center; text-align:center;
+  padding:clamp(48px,12vh,130px) 20px; color:var(--u-sub);
+  border:1px solid var(--vw-border); border-radius:var(--u-panel); background:var(--vw-panel);
+}
+.wl-start h3 { margin:18px 0 4px; font-size:24px; font-weight:400; color:var(--vw-text-strong) }
+.wl-start p { margin:0; font-size:15px; font-weight:300 }
+.wl-start .btn-primary { margin-top:24px; border-radius:var(--u-field); box-shadow:none }
+@media (hover:hover) {
+  body .main :is(.poster,.al-poster,.al-cat,.ml-card,.ml-wide,.vw-live-card,.wl-cw-card):hover {
+    transform:translateY(-2px); border-color:var(--vw-icon); box-shadow:0 7px 15px #0003;
+  }
+}
+
+/* Search, account, settings, menus and playback */
+#vwSrPage :is(.vw-sr-back,.vw-sr-chip,.vw-sr-go,.vw-sr-watch,.vw-sr-more,.vw-sr-see) { border-radius:var(--u-field); box-shadow:none }
+#vwSrPage :is(.vw-sr-lcard,.vw-sr-mcard,.vw-sr-hero) { border-radius:var(--u-card); border-color:var(--vw-border) }
+#vwSrPage .vw-sr-label { font-weight:400; font-size:clamp(18px,2vw,28px); letter-spacing:-.02em }
+#vwSrPage .vw-sr-row-title { font-weight:500; font-size:19px }
+body :is(.vw-pal,.vws-modal,.al-menu,.wl-sort-panel,.vw-player-menu-panel,.wl-status-menu) {
+  border-radius:var(--u-card); border-color:var(--vw-border-strong); box-shadow:0 18px 54px #0004;
+}
+body :is(.vw-pal-result,.al-menu-item,.vw-player-menu-row,.vw-player-menu-option,.wl-status-opt,.vws-navlink) {
+  border-radius:9px; font-weight:400;
+}
+body .vws-fullpage .vws-modal { border-radius:0; box-shadow:none }
+#vwSettings.vws-fullpage :is(.vws-title,.vws-main-head h2) { font-weight:400; letter-spacing:-.025em }
+#vwSettings.vws-fullpage .vws-navgroup-label { color:var(--u-sub); text-transform:uppercase; letter-spacing:.12em; font-size:10px }
+#vwSettings.vws-fullpage #vwSettingsNav > .vws-site-card,
+#vwSettings.vws-fullpage :is(.vwa-setblock,.vws-api-opt,.vw-legal-item) {
+  border-radius:var(--u-card); border-color:var(--vw-border); box-shadow:none;
+}
+/* The compact settings sheet pins its overrides with !important. */
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-card {
+  background:var(--vw-bg) !important; border:1px solid var(--vw-border-strong) !important;
+  border-radius:var(--u-card) !important; padding:14px !important;
+}
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-card:is(:hover,.sg-card--active) { border-color:var(--vw-icon) !important }
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-btn,
+#vwSettings.vws-fullpage :is(.app-sidebar-import-btn,.vwa-input,.vws-close,.vws-navsearch input,.vw-settings-account-chip),
+#episodeContainer :is(.modal-back-btn,.modal-header-actions button,.player-controls button,.episode,.vw-player-icon-btn,.vw-player-tvbtn) {
+  border-radius:var(--u-field) !important; box-shadow:none;
+}
+#vwSettings.vws-fullpage :is(.vwa-sethint,.vws-toggle-sub,.vws-api-desc,.vws-sub,.vwa-set-hint),
+#vwSettings.vws-fullpage #vwsSecAppearance .sg-card-desc { color:var(--u-sub); font-weight:300 }
+#episodeContainer .modal-title { font-weight:500; letter-spacing:-.02em }
+#episodeContainer .modal-header { border-bottom:1px solid var(--vw-border) }
+#episodeContainer #episodeSidebar { background:var(--vw-panel); border-color:var(--vw-border) }
+#episodeContainer .vw-player-menu-panel { background:rgba(18,18,18,.97); border:1px solid #ffffff24 }
+
+@media (max-width:900px) {
+  :root { --u-gutter:18px }
+  #hero #heroBanner .hero-content { padding:26px 24px; max-width:75% }
+  #vwLivePanel .vwLive-bar { gap:8px }
+  .main :is(.al-head,.wl-head) { align-items:flex-start }
+}
+@media (max-width:680px) {
+  :root { --u-gutter:14px; --u-panel:14px; --u-card:11px; --u-header-h:61px }
+  .main .header { padding:10px var(--u-gutter); gap:12px }
+  .header #headerBrand { font-size:21px }
+  .header .search-field input { padding-right:32px; font-size:13px; height:40px }
+  #hero #heroBanner .hero-content { height:345px; max-width:100%; padding:70px 18px 20px; gap:10px }
+  #heroBanner .hero-scrim { background:linear-gradient(0deg,#070709fa,#09090aad 45%,#09090a14 92%) }
+  #heroBanner .hero-title { font-size:clamp(27px,7vw,36px) }
+  #hero #vwLivePanel .vwLive-slot + .vwLive-slot { display:none }
+  #hero #vwLivePanel .vwLive-watch { display:inline-flex; min-height:32px; align-items:center }
+  #hero #vwLivePanel .vwLive-title { max-width:none; flex:1 }
+  .main .vw-live-head { flex-wrap:wrap; gap:4px 12px }
+  .main .vw-live-count { order:3; width:100%; font-size:13px }
+  .main .vw-live-more { white-space:nowrap }
+  .main .al-pills {
+    display:flex; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;
+    padding-block:4px; scroll-snap-type:x proximity;
+  }
+  .main .al-pill { flex:none; scroll-snap-align:start }
+  .main .al-controls { gap:6px; flex-wrap:wrap }
+  .main :is(.al-sort-btn,.ml-seg-btn) { padding-inline:9px; font-size:12px }
+  .main .ml-controls { justify-content:space-between; width:100% }
+  .main .ml-controls .ml-seg { flex-basis:100% }
+  .main .ml-controls .ml-seg-btn { flex:1 }
+  #heroBanner .hero-actions { gap:8px }
+  #heroBanner .hero-actions button { padding:0 13px; font-size:13px; min-height:42px }
+  #hero .home-toggle { gap:16px; margin-top:12px }
+  #hero .home-tab { font-size:14px }
+  .main :is(.poster-grid,.al-rail,.al-cats,.wl-rail,.vw-live-row) { gap:11px }
+  .main :is(.al-pill,.wl-tab,.wl-genre-chip,.vw-sr-chip) { font-size:12px; padding:6px 10px }
+}
+@media (prefers-reduced-motion:reduce) {
+  body .main :is(.poster,.al-poster,.al-cat,.ml-card,.ml-wide,.vw-live-card,.wl-cw-card,.hero-content) {
+    transition:none; animation:none; transform:none;
+  }
+}
