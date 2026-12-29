@@ -1328,6 +1328,8 @@
     var finished = false;
     var stallTimer = null;
     var attemptCleanup = null;
+    var refreshTimer = null;
+    var refreshSeq = 0;
     var v = document.getElementById('vwBanditPlayer');
     if (!v) {
       if (resolvePlay) resolvePlay(false);
@@ -1340,6 +1342,8 @@
 
     sessionCleanup = function () {
       stopStallGuard();
+      if (refreshTimer) { clearTimeout(refreshTimer); refreshTimer = null; }
+      refreshSeq++;
       if (attemptCleanup) { attemptCleanup(); attemptCleanup = null; }
     };
 
@@ -1354,6 +1358,7 @@
     }
 
     function failFinal(message) {
+      forcedSourceIdx = null;
       destroyHls();
       if (!started && currentCtx) streamCacheClear(currentCtx);
       spinnerOff();
@@ -1427,6 +1432,8 @@
     function attempt() {
       if (token !== playToken) return;
       attempts++;
+      var myRefresh = ++refreshSeq;
+      if (refreshTimer) { clearTimeout(refreshTimer); refreshTimer = null; }
       if (attemptCleanup) { attemptCleanup(); attemptCleanup = null; }
       var attemptStarted = false;
       var nudge = null;
@@ -1441,6 +1448,7 @@
       function onAttemptPlaying() {
         if (token !== playToken) return;
         attemptStarted = true;
+        forcedSourceIdx = null;
         clearAttemptTimers();
         spinnerOff();
         v.style.width = '100%';
@@ -1469,7 +1477,7 @@
         currentStreams = streams;
         var best = (forcedSourceIdx != null && streams[forcedSourceIdx] && streams[forcedSourceIdx].available !== false)
           ? streams[forcedSourceIdx] : pickStream(streams, triedUrls);
-        forcedSourceIdx = null;
+        if (forcedSourceIdx != null && best !== streams[forcedSourceIdx]) forcedSourceIdx = null;
         if (!best) {
           failFinal(NO_SOURCES);
           return;
@@ -1479,7 +1487,7 @@
         function sourceOpts(list) {
           return list.map(function (s, i) {
             var name = s.source || ('Source ' + (i + 1));
-            var state = s.available === false ? 'Unavailable' : 'Available';
+            var state = s.available === false ? (s.pending ? 'Loading…' : 'Unavailable') : 'Available';
             return { label: name + ' |-| ' + state, disabled: s.available === false };
           });
         }
@@ -1487,16 +1495,18 @@
           playerUI.setSourceOptions(sourceOpts(streams), streams.indexOf(best), function (idx) { switchSource(idx); });
         }
         if (streams._stale || streams.some(function (s) { return s && s.pending; })) {
-          setTimeout(function () {
-            if (token !== playToken) return;
+          var refreshLeft = 2;
+          var refreshFull = function () {
+            refreshTimer = null;
+            if (token !== playToken || myRefresh !== refreshSeq) return;
             fetchStreamsRaw(ctx, true).then(function (fresh) {
-              if (token !== playToken || !fresh || !fresh.length) return;
+              if (token !== playToken || myRefresh !== refreshSeq || !fresh || !fresh.length) return;
               currentStreams = fresh;
               var pickIdx = 0;
               for (var fi = 0; fi < fresh.length; fi++) {
                 if (fresh[fi] && fresh[fi].available !== false &&
-                    fresh[fi].source === best.source &&
-                    (fresh[fi].quality || '') === (best.quality || '')) { pickIdx = fi; break; }
+                    fresh[fi].source === activeStream.source &&
+                    (fresh[fi].quality || '') === (activeStream.quality || '')) { pickIdx = fi; break; }
               }
               if (!fresh[pickIdx] || fresh[pickIdx].available === false) {
                 for (var fj = 0; fj < fresh.length; fj++) {
@@ -1506,8 +1516,12 @@
               if (playerUI && playerUI.setSourceOptions) {
                 playerUI.setSourceOptions(sourceOpts(fresh), pickIdx, function (idx) { switchSource(idx); });
               }
+              if (fresh.some(function (s) { return s && s.pending; }) && refreshLeft-- > 0) {
+                refreshTimer = setTimeout(refreshFull, 2500);
+              }
             }).catch(function () {});
-          }, 1800);
+          };
+          refreshTimer = setTimeout(refreshFull, 1800);
         }
         v.dataset.vwPreviewSrc = best.url; // seek-hover preview thumbnail
         loadHls().then(function (Hls) {
@@ -1530,7 +1544,8 @@
             lowLatencyMode: false,
             maxBufferLength: 30,
             backBufferLength: 10,
-            manifestLoadingTimeOut: 15000,
+            manifestLoadingTimeOut: 25000,
+            levelLoadingTimeOut: 30000,
             fragLoadingMaxRetry: 4,
             xhrSetup: function (xhr, url) {
               if (!/\/api\/vw\//.test(url || '')) return;
@@ -1578,7 +1593,7 @@
             startTimer = null;
             if (token !== playToken || instance !== hls) return;
             if (!attemptStarted) retryOrFail('Playback failed');
-          }, 20000);
+          }, best && best._proxy ? 35000 : 20000);
           instance.on(Hls.Events.MANIFEST_PARSED, function () {
             if (token !== playToken || instance !== hls) return;
             v.play().catch(function () {});
